@@ -21,6 +21,13 @@ crooked blocks snap onto dashed margin guides, a full-bleed edge texture on ever
 background (Meta border guard), the lower-third `orbit` imagery, and sfx
 send/pop/scan/fix/snap.
 
+Batch-05 added the running `hourglass` (draining sand, grains, mound, flips), the
+time-pressure `checklist` (throbbing empty boxes, draw-on ticks, highlighter swipe, progress
+bar, a WhatsApp CTA row), the particle `morph` (a line dissolves into grains sampled from
+its glyphs and re-forms elsewhere as another line — Arabic into English across a seam),
+the presentation `deck` (slides turned over one by one), moods pressure/bridge and sfx
+sand/flip/morph/clock.
+
 Batch-02 added self-drawing ("dynamic") elements — path, chart, typewriter,
 scatter, burst — plus box/stamp sprites, the slam/drop/wipe animations, a
 scene camera (push-in + shake on impact), hard cuts, per-reel music moods
@@ -1701,10 +1708,421 @@ class DynOrbit:
         place(frame, spr, e["x"], e["y"], al)
 
 
+# ------------------------------------------------------------------ batch-05 elements
+# hourglass — a glass that is really running: sand drains from the top bulb as a curved
+#             surface, a thin stream with falling grains, a mound that grows below, and
+#             a `flips` list that turns the whole glass over (sand restarts) with a shake.
+# checklist — a clipboard sheet under time pressure: rows wait as hollow boxes that throb
+#             pink while time runs, then each one is ticked — the box fills, the tick is
+#             drawn on, a highlighter swipes the row right to left and the progress bar
+#             at the foot of the sheet advances. A `cta` row turns WhatsApp-green and
+#             carries the number: the CTA lands *inside* the checklist.
+# morph     — one line of text dissolves into particles that travel (in RTL order) to
+#             another place and re-form as a different line: Arabic → English across a
+#             split-screen seam. Particles are sampled from the real glyph masks.
+# deck      — a presentation deck: a stack of 16:9 slides where each slide is turned
+#             over on its vertical axis to reveal the next, with stacked edges behind and
+#             progress dots below. Slide kinds: title, bars, bullets, cta.
+
+def _mask_points(spr, step=3, thr=120):
+    a = np.asarray(spr.getchannel("A"))
+    ys, xs = np.nonzero(a[::step, ::step] > thr)
+    return np.stack([xs * step - spr.width / 2, ys * step - spr.height / 2], axis=1).astype(np.float32)
+
+
+class DynHourglass:
+    K = 2
+
+    def __init__(self, e):
+        self.e = e
+        self.h = e.get("h", 380)
+        self.w = self.h * 0.62
+        self.t0 = e.get("t", 0.0)
+        self.run = e.get("run", 8.0)          # seconds for the top bulb to empty
+        self.flips = sorted(e.get("flips", []))
+        self.alpha = e.get("alpha", 1.0)
+
+    def times(self):
+        return [(f, "flip") for f in self.flips] + [(self.t0 + 0.05, "sand")]
+
+    def _state(self, t):
+        """(fill fraction of the top bulb 0..1, rotation degrees)."""
+        start, rot = self.t0, 0.0
+        if self.flips and t < self.flips[0]:
+            return 0.0, 0.0          # before the first turn, the sand sits in the bottom bulb
+        for f in self.flips:
+            if t >= f + 0.45:
+                start = f + 0.45
+            elif t >= f:
+                q = (t - f) / 0.45
+                q = q * q * (3 - 2 * q)
+                return None, 180 * q
+        el = max(0.0, t - start)
+        return clamp(1 - el / self.run), rot
+
+    def _glass(self, fill, k):
+        W, H = int(self.w + 60), int(self.h + 40)
+        lay = Image.new("RGBA", (W * k, H * k), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        cx = W * k / 2
+        top, bot = 30 * k, (H - 30) * k
+        mid = (top + bot) / 2
+        hw = self.w * k / 2 - 14 * k
+        neck = 9 * k
+
+        def outline(y):          # half width of the glass at height y
+            u = abs(y - mid) / (mid - top)
+            return neck + (hw - neck) * (math.sin(u * math.pi / 2) ** 0.8)
+
+        ys = np.linspace(top, bot, 80)
+        left = [(cx - outline(y), y) for y in ys]
+        right = [(cx + outline(y), y) for y in ys[::-1]]
+        d.polygon(left + right, fill=(255, 255, 255, 46))
+        sand = rgb(C["yellow"])
+        sand2 = rgb(C["orange"])
+        if fill is not None:
+            # top bulb sand: from level down to the neck
+            lvl = mid - (mid - top - 10 * k) * fill
+            if fill > 0.01:
+                ys2 = np.linspace(lvl, mid - 4 * k, 40)
+                pts = [(cx - outline(y) + 6 * k, y) for y in ys2] + [(cx + outline(y) - 6 * k, y) for y in ys2[::-1]]
+                d.polygon(pts, fill=sand)
+                # dip in the surface over the neck
+                d.ellipse([cx - 22 * k, lvl - 6 * k, cx + 22 * k, lvl + 10 * k], fill=(255, 255, 255, 46))
+            # bottom mound grows with what has fallen
+            got = 1 - fill
+            mh = (bot - mid - 18 * k) * (0.15 + 0.85 * got) if got > 0.002 else 0
+            if mh > 0:
+                ys3 = np.linspace(bot - 8 * k - mh * 0.55, bot - 8 * k, 30)
+                pts = [(cx - outline(y) + 6 * k, y) for y in ys3] + [(cx + outline(y) - 6 * k, y) for y in ys3[::-1]]
+                d.polygon(pts, fill=sand2)
+                d.polygon([(cx - outline(ys3[0]) + 6 * k, ys3[0]), (cx, ys3[0] - mh * 0.45),
+                           (cx + outline(ys3[0]) - 6 * k, ys3[0])], fill=sand2)
+            if 0.003 < fill < 0.999:
+                d.line([(cx, mid - 4 * k), (cx, bot - 8 * k - mh)], fill=sand, width=4 * k)
+        # glass rims and caps
+        d.line(left, fill=(255, 255, 255, 200), width=4 * k)
+        d.line(right, fill=(255, 255, 255, 200), width=4 * k)
+        for yy in (top - 4 * k, bot + 4 * k):
+            d.rounded_rectangle([cx - hw - 26 * k, yy - 14 * k, cx + hw + 26 * k, yy + 14 * k],
+                                radius=10 * k, fill=rgb(C["purple"]))
+            d.rounded_rectangle([cx - hw - 26 * k, yy - 14 * k, cx + hw + 26 * k, yy - 4 * k],
+                                radius=6 * k, fill=rgb(C["pink"]))
+        # highlight
+        d.line([(cx - hw * 0.55, top + 40 * k), (cx - hw * 0.35, mid - 60 * k)], fill=(255, 255, 255, 120), width=6 * k)
+        return lay
+
+    def draw(self, frame, t):
+        if t < self.e.get("appear", self.t0):
+            return
+        fill, rot = self._state(t)
+        k = self.K
+        if fill is None:   # mid-flip: show the emptied state turning
+            lay = self._glass(0.0, k).rotate(-rot, resample=Image.BICUBIC, expand=True)
+        else:
+            lay = self._glass(fill, k)
+            # falling grains along the stream
+            if 0.003 < fill < 0.999:
+                d = ImageDraw.Draw(lay)
+                cx = lay.width / 2
+                mid = lay.height / 2
+                rng = np.random.default_rng(int(t * 30))
+                for _ in range(10):
+                    gy = mid + rng.uniform(0, self.h * 0.42) * k
+                    gx = cx + rng.uniform(-6, 6) * k
+                    d.ellipse([gx - 3 * k, gy - 3 * k, gx + 3 * k, gy + 3 * k], fill=rgb(C["yellow"]))
+        img = lay.resize((lay.width // k, lay.height // k), Image.LANCZOS)
+        place(frame, img, self.e.get("x", 540), self.e.get("y", 960), self.alpha)
+
+
+class DynChecklist:
+    K = 2
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = e.get("w", 860), e.get("h", 820)
+        self.t0 = e.get("t", 0.0)
+        self.rows = e["rows"]
+        self.title = e.get("title", "")
+        self.row_h = e.get("row_h", 118)
+        self.top = e.get("first", 190)
+        self.size = e.get("size", 34)
+        self._base = None
+
+    def times(self):
+        out = []
+        for r in self.rows:
+            out.append((self.t0 + r["t"], "ding" if r.get("cta") else "tick"))
+            out.append((self.t0 + r["t"] + 0.05, "pen"))
+        return out
+
+    def _sheet(self):
+        if self._base is not None:
+            return self._base
+        k = self.K
+        w, h = self.w * k, self.h * k
+        img = Image.new("RGBA", (w, h + 60 * k), (0, 0, 0, 0))
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([10 * k, 70 * k, w - 10 * k, h + 50 * k], radius=34 * k, fill=(20, 6, 28, 110))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18 * k)))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([0, 40 * k, w - 1, h + 40 * k - 1], radius=34 * k, fill="#FFFFFF")
+        # clipboard clip
+        d.rounded_rectangle([w / 2 - 120 * k, 0, w / 2 + 120 * k, 84 * k], radius=24 * k, fill=rgb(C["plum"]))
+        d.ellipse([w / 2 - 20 * k, 18 * k, w / 2 + 20 * k, 58 * k], fill="#FFFFFF")
+        # header
+        d.text((w - 60 * k, 140 * k), self.title, font=font("kufi", 52, 900), fill=rgb(C["plum"]),
+               anchor="rm", direction="rtl", language="ar")
+        d.line([(60 * k, 186 * k), (w - 60 * k, 186 * k)], fill=rgb("#E7E0EC"), width=3 * k)
+        self._base = img
+        return img
+
+    def draw(self, frame, t):
+        lt = t - self.t0
+        if lt < 0:
+            return
+        k = self.K
+        lay = self._sheet().copy()
+        d = ImageDraw.Draw(lay)
+        w = self.w * k
+        f = font("almarai-xb", self.size)
+        done = 0
+        for i, r in enumerate(self.rows):
+            y = (40 + self.top + 30 + i * self.row_h) * k
+            appear = r.get("appear", 0.15 + i * 0.12)
+            if lt < appear:
+                continue
+            a = clamp((lt - appear) / 0.3)
+            p = lt - r["t"]
+            ticked = p >= 0
+            bx = w - 92 * k
+            cta = r.get("cta")
+            if ticked:
+                done += 1
+                q = clamp(p / 0.35)
+                # highlighter swipe right → left
+                hl = rgb("#DDF5E6") if cta else rgb("#FFF0B8")
+                if cta:
+                    hl = rgb(C["green"])
+                x1 = w - 52 * k
+                x0 = x1 - (w - 104 * k) * ease_out_cubic(q)
+                d.rounded_rectangle([x0, y - 44 * k, x1, y + 44 * k], radius=22 * k, fill=hl)
+            # box
+            col_wait = rgb(C["pink"]) if (not ticked and lt > appear + 0.6 and int(lt * 4) % 2 == 0) else rgb("#C9BED2")
+            if ticked:
+                d.rounded_rectangle([bx - 26 * k, y - 26 * k, bx + 26 * k, y + 26 * k], radius=10 * k,
+                                    fill="#FFFFFF" if cta else rgb(C["purple"]))
+                q = clamp(p / 0.3)
+                pts = [(bx - 14 * k, y + 1 * k), (bx - 4 * k, y + 12 * k), (bx + 16 * k, y - 13 * k)]
+                seg = _partial(pts, q)[0] if q < 1 else pts
+                if len(seg) >= 2:
+                    d.line(seg, fill=rgb(C["green"]) if cta else "#FFFFFF", width=7 * k, joint="curve")
+            else:
+                d.rounded_rectangle([bx - 26 * k, y - 26 * k, bx + 26 * k, y + 26 * k], radius=10 * k,
+                                    outline=col_wait, width=5 * k)
+            txt = r["text"]
+            col = rgb(C["ink"]) if ticked else rgb("#8E8398")
+            if cta and ticked:
+                col = (255, 255, 255, 255)
+            fx = font("latin", self.size) if r.get("latin") else f
+            kw = {} if r.get("latin") else {"direction": "rtl", "language": "ar"}
+            tl = Image.new("RGBA", lay.size, (0, 0, 0, 0))
+            ImageDraw.Draw(tl).text((bx - 56 * k, y), txt, font=fx, fill=col[:3] + (int(255 * a),),
+                                    anchor="rm", **kw)
+            lay.alpha_composite(tl)
+        # progress bar at the foot
+        n = len(self.rows)
+        py = (40 + self.h - 64) * k
+        d.rounded_rectangle([60 * k, py - 10 * k, w - 60 * k, py + 10 * k], radius=10 * k, fill=rgb("#EEE8F2"))
+        target = done / n
+        # ease the bar toward the target over the last tick
+        last = max([r["t"] for r in self.rows if lt >= r["t"]], default=None)
+        if last is not None:
+            prev = (done - 1) / n
+            target = prev + (target - prev) * ease_out_cubic(clamp((lt - last) / 0.5))
+        if target > 0:
+            x1 = w - 60 * k
+            x0 = x1 - (w - 120 * k) * target
+            grad = linear_gradient((max(2, int(x1 - x0)), 20 * k), RING, 0)
+            m = Image.new("L", grad.size, 0)
+            ImageDraw.Draw(m).rounded_rectangle([0, 0, grad.width - 1, grad.height - 1], radius=10 * k, fill=255)
+            lay.paste(grad, (int(x0), int(py - 10 * k)), m)
+        img = lay.resize((lay.width // k, lay.height // k), Image.LANCZOS)
+        al = ease_out_cubic(clamp(lt / 0.35))
+        place(frame, img, self.e.get("x", 540), self.e.get("y", 960) + (1 - al) * 80, al)
+
+
+class DynMorph:
+    def __init__(self, e):
+        self.e = e
+        tf = e.get("to_font", "latin")
+        self.src = sprite_text(e["src"], e.get("font", "kufi"), e.get("size", 46), e.get("wght", 900),
+                               e.get("color", "#FFFFFF"), shadow=False)
+        self.dst = sprite_text(e["dst"], tf, e.get("to_size", e.get("size", 46)), e.get("to_wght"),
+                               e.get("to_color", e.get("color", "#FFFFFF")), shadow=False)
+        self.t0 = e.get("t", 0.0)            # source shown from `appear`; dissolves at t
+        self.go = e.get("go", 1.1)           # travel time
+        A, B = _mask_points(self.src), _mask_points(self.dst)
+        n = min(e.get("n", 900), max(len(A), len(B)))
+        rng = np.random.default_rng(e.get("seed", 3))
+        self.A = A[rng.integers(0, len(A), n)] + [e["x"], e["y"]]
+        self.B = B[rng.integers(0, len(B), n)] + [e.get("x2", e["x"]), e["y2"]]
+        # RTL: the rightmost grains leave first
+        order = 1 - (self.A[:, 0] - self.A[:, 0].min()) / max(1, np.ptp(self.A[:, 0]))
+        self.delay = order * 0.45 + rng.uniform(0, 0.12, n)
+        self.bend = rng.uniform(-160, 160, n).astype(np.float32)
+        cols = np.array([rgb(c)[:3] for c in RING], dtype=np.uint8)
+        self.col = cols[rng.integers(0, len(cols), n)]
+
+    def times(self):
+        return [(self.t0, "morph"), (self.t0 + self.go + 0.5, "fix")]
+
+    def draw(self, frame, t):
+        e = self.e
+        if t < e.get("appear", 0.0):
+            return
+        lt = t - self.t0
+        if lt < 0:
+            a = clamp((t - e.get("appear", 0.0)) / 0.3)
+            place(frame, self.src, e["x"], e["y"], a)
+            return
+        span = self.go + 0.57
+        if lt < 0.25:
+            place(frame, self.src, e["x"], e["y"], 1 - lt / 0.25)
+        if lt > span - 0.05:
+            place(frame, self.dst, e.get("x2", e["x"]), e["y2"], clamp((lt - span + 0.05) / 0.3))
+            if lt > span + 0.3:
+                return
+        u = np.clip((lt - self.delay) / self.go, 0, 1)
+        u = u * u * (3 - 2 * u)
+        P = self.A + (self.B - self.A) * u[:, None]
+        P[:, 0] += self.bend * np.sin(np.pi * u)
+        fade = 1.0 if lt < span else max(0.0, 1 - (lt - span) / 0.3)
+        xs = P[:, 0].astype(int)
+        ys = P[:, 1].astype(int)
+        ok = (xs > 1) & (xs < RW - 3) & (ys > 1) & (ys < RH - 3)
+        xs, ys, cl = xs[ok], ys[ok], self.col[ok]
+        x0, x1 = max(xs.min() - 2, 0) if len(xs) else 0, min(xs.max() + 4, RW) if len(xs) else 1
+        y0, y1 = max(ys.min() - 2, 0) if len(ys) else 0, min(ys.max() + 4, RH) if len(ys) else 1
+        if len(xs) == 0:
+            return
+        buf = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
+        for dx in range(3):
+            for dy in range(3):
+                buf[ys - y0 + dy, xs - x0 + dx, :3] = cl
+                buf[ys - y0 + dy, xs - x0 + dx, 3] = int(235 * fade)
+        frame.alpha_composite(Image.fromarray(buf, "RGBA"), (int(x0), int(y0)))
+
+
+class DynDeck:
+    K = 2
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = e.get("w", 840), e.get("h", 472)
+        self.t0 = e.get("t", 0.0)
+        self.slides = e["slides"]
+        self.flips = e.get("flips", [1.5 + 1.5 * i for i in range(len(self.slides) - 1)])
+        self._spr = [self._slide(s) for s in self.slides]
+        self._edge = sprite_box(self.w, self.h, 28, "#FFFFFF", shadow=True)
+
+    def times(self):
+        return [(self.t0 + f, "flick") for f in self.flips] + [(self.t0 + 0.05, "whoosh")]
+
+    def _slide(self, s):
+        k = self.K
+        w, h = self.w * k, self.h * k
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        kind = s.get("kind", "title")
+        if kind == "cta":
+            d.rounded_rectangle([0, 0, w - 1, h - 1], radius=28 * k, fill=rgb(C["green"]))
+        else:
+            d.rounded_rectangle([0, 0, w - 1, h - 1], radius=28 * k, fill="#FFFFFF")
+        ar = {"direction": "rtl", "language": "ar"}
+        if kind == "title":
+            g = linear_gradient((w, int(h * 0.5)), [C["purple"], C["plum"]], 0)
+            m = Image.new("L", g.size, 0)
+            ImageDraw.Draw(m).rounded_rectangle([0, 0, w - 1, g.height + 40 * k], radius=28 * k, fill=255)
+            img.paste(g, (0, 0), m)
+            d.text((w / 2, h * 0.25), s["text"], font=font("kufi", 56, 900), fill="#FFFFFF", anchor="mm", **ar)
+            d.text((w / 2, h * 0.64), s.get("sub", ""), font=font("almarai-xb", 38), fill=rgb(C["plum"]), anchor="mm", **ar)
+            for i, c in enumerate(RING):
+                d.rounded_rectangle([w / 2 - 150 * k + i * 62 * k, h * 0.8, w / 2 - 102 * k + i * 62 * k, h * 0.8 + 12 * k],
+                                    radius=6 * k, fill=rgb(c))
+        elif kind == "bars":
+            d.text((w - 50 * k, 60 * k), s["text"], font=font("kufi", 46, 900), fill=rgb(C["plum"]), anchor="rm", **ar)
+            base = h - 60 * k
+            vals = s.get("bars", [0.45, 0.7, 0.55, 0.9])
+            bw = (w - 200 * k) / len(vals)
+            for i, v in enumerate(vals):
+                x0 = 100 * k + i * bw + bw * 0.18
+                d.rounded_rectangle([x0, base - (h - 190 * k) * v, x0 + bw * 0.64, base], radius=10 * k,
+                                    fill=rgb(RING[i % len(RING)]))
+            d.line([(80 * k, base), (w - 80 * k, base)], fill=rgb("#CFC6D8"), width=4 * k)
+        elif kind == "bullets":
+            d.text((w - 50 * k, 70 * k), s["text"], font=font("kufi", 46, 900), fill=rgb(C["plum"]), anchor="rm", **ar)
+            for i, b in enumerate(s.get("items", [])):
+                yy = 170 * k + i * 96 * k
+                d.ellipse([w - 76 * k, yy - 13 * k, w - 50 * k, yy + 13 * k], fill=rgb(RING[i * 2 % 5]))
+                d.text((w - 100 * k, yy), b, font=font("almarai-xb", 38), fill=rgb(C["ink"]), anchor="rm", **ar)
+        elif kind == "cta":
+            d.text((w / 2, h * 0.24), s["text"], font=font("kufi", 54, 900), fill="#FFFFFF", anchor="mm", **ar)
+            d.rounded_rectangle([w / 2 - 300 * k, h * 0.42, w / 2 + 300 * k, h * 0.42 + 104 * k], radius=52 * k, fill="#FFFFFF")
+            d.text((w / 2, h * 0.42 + 54 * k), kit.CONTACT["whatsapp"], font=font("latin", 46), fill=rgb(C["green"]), anchor="mm")
+            d.text((w / 2, h * 0.84), s.get("sub", ""), font=font("almarai-xb", 38), fill="#FFFFFF", anchor="mm", **ar)
+        sh = Image.new("RGBA", (w + 80 * k, h + 80 * k), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([40 * k, 56 * k, w + 40 * k, h + 56 * k], radius=28 * k, fill=(20, 6, 28, 120))
+        sh = sh.filter(ImageFilter.GaussianBlur(16 * k))
+        sh.alpha_composite(img, (40 * k, 40 * k))
+        return sh.resize((sh.width // k, sh.height // k), Image.LANCZOS)
+
+    def draw(self, frame, t):
+        lt = t - self.t0
+        if lt < 0:
+            return
+        x, y = self.e.get("x", 540), self.e.get("y", 800)
+        al = ease_out_cubic(clamp(lt / 0.4))
+        dy = (1 - al) * 120
+        # current slide index and flip progress
+        idx, q = 0, None
+        for i, f in enumerate(self.flips):
+            if lt >= f + 0.5:
+                idx = i + 1
+            elif lt >= f:
+                idx, q = i, (lt - f) / 0.5
+                break
+        left = len(self.slides) - 1 - idx
+        for j in range(min(left, 3), 0, -1):       # stacked edges behind
+            place(frame, self._edge, x + 14 * j, y + dy - 16 * j, al * (0.8 - 0.18 * j), 1 - 0.015 * j)
+        if q is None:
+            place(frame, self._spr[idx], x, y + dy, al)
+        else:
+            qq = q * q * (3 - 2 * q)
+            if qq < 0.5:
+                place(frame, self._spr[idx], x, y + dy, al, 1.0 + 0.04 * qq, max(math.cos(qq * math.pi), 0.02))
+            else:
+                place(frame, self._spr[idx + 1], x, y + dy, al, 1.0 + 0.04 * (1 - qq), max(-math.cos(qq * math.pi), 0.02))
+        # progress dots
+        n = len(self.slides)
+        cur = idx + (1 if (q is not None and q > 0.5) else 0)
+        dot = self.e.get("dots_y", y + self.h / 2 + 70)
+        lay = Image.new("RGBA", (n * 44 * 2, 40), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        for i in range(n):
+            cx = lay.width - 22 - i * 44 * 2 // 2 * 1
+            cx = lay.width / 2 + (n - 1) * 22 - i * 44
+            c = rgb(C["yellow"]) if i == cur else (255, 255, 255, 110) if self.e.get("dark", True) else rgb("#CFC6D8")
+            r = 11 if i == cur else 8
+            d.ellipse([cx - r, 20 - r, cx + r, 20 + r], fill=c)
+        place(frame, lay, x, dot + dy, al)
+
+
 DYNAMIC = {"path": DynPath, "chart": DynChart, "typewriter": DynTypewriter, "scatter": DynScatter, "burst": DynBurst,
            "likert": DynLikert, "mark": DynMark, "fly": DynFly,
            "split": DynSplit, "timer": DynTimer,
-           "phone": DynPhone, "proof": DynProof, "snap": DynSnap, "orbit": DynOrbit}
+           "phone": DynPhone, "proof": DynProof, "snap": DynSnap, "orbit": DynOrbit,
+           "hourglass": DynHourglass, "checklist": DynChecklist, "morph": DynMorph, "deck": DynDeck}
 
 
 # ------------------------------------------------------------------ animation
@@ -1910,7 +2328,7 @@ class Reel:
                                  for i in range(len(e["items"]))]
                 elif e.get("anim") == "iris":
                     self.sfx.append((t0, "whoosh"))
-                elif e["type"] in ("phone", "proof", "snap"):   # batch-04: scene-local (time, sfx) pairs
+                elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck"):   # batch-04/05: scene-local (time, sfx) pairs
                     self.sfx += [(sc["start"] + tt, kd) for tt, kd in DYNAMIC[e["type"]](e).times()]
                 if "press" in e:
                     self.sfx.append((sc["start"] + e["press"], "tap"))
@@ -2046,6 +2464,10 @@ MOODS = {
     "glass": [[138.59, 164.81, 207.65], [110.0, 138.59, 164.81], [164.81, 207.65, 246.94], [123.47, 155.56, 185.0]],
     # batch-04 — D major, light and chatty: D - Bm - G - A (a conversation that gets answered)
     "chat": [[146.83, 185.0, 220.0], [123.47, 146.83, 185.0], [196.0, 246.94, 293.66], [110.0, 138.59, 164.81]],
+    # batch-05 — A minor with a raised 7th, ticking/urgent: Am - F - E - Am (a deadline closing in)
+    "pressure": [[110.0, 130.81, 164.81], [87.31, 110.0, 130.81], [82.41, 103.83, 123.47], [110.0, 130.81, 164.81]],
+    # batch-05 — Eb major, wide and bridging: Eb - Cm - Ab - Bb (one language crossing into another)
+    "bridge": [[155.56, 196.0, 233.08], [130.81, 155.56, 196.0], [103.83, 130.81, 155.56], [116.54, 146.83, 174.61]],
     # batch-03 — G major, open/bright: G - D - Em - C (a library opening up)
     "lift": [[196.0, 246.94, 293.66], [146.83, 185.0, 220.0], [164.81, 196.0, 246.94], [130.81, 164.81, 196.0]],
 }
@@ -2135,6 +2557,30 @@ def _sfx(out, sr, kind, t0):
         pt = np.arange(ln) / sr
         sig = 0.3 * np.exp(-pt * 60) * np.sin(2 * np.pi * (140 + 200 * np.exp(-pt * 80)) * pt)
         sig += 0.12 * np.exp(-pt * 400) * rng.standard_normal(ln)
+    elif kind == "sand":     # batch-05: hourglass running — fine grainy hiss that thins out
+        ln = min(int(1.6 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        grains = (rng.random(ln) > 0.985) * rng.standard_normal(ln)
+        sig = 0.10 * np.minimum(1, pt / 0.15) * np.exp(-pt * 1.2) * np.convolve(grains, np.ones(3) / 3, mode="same")
+    elif kind == "flip":     # batch-05: hourglass turned over — wooden knock + airy turn
+        ln = min(int(0.5 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = 0.35 * np.exp(-pt * 35) * np.sin(2 * np.pi * (180 + 90 * np.exp(-pt * 50)) * pt)
+        sig += 0.08 * np.sin(np.pi * np.minimum(pt / 0.45, 1)) * np.convolve(rng.standard_normal(ln), np.ones(20) / 20, mode="same")
+    elif kind == "morph":    # batch-05: letters dissolve — shimmering upward glissando of tiny bells
+        ln = min(int(1.4 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = np.zeros(ln)
+        for j in range(9):
+            s0 = int(j * 0.11 * sr)
+            if s0 >= ln:
+                break
+            qt = pt[: ln - s0]
+            sig[s0:] += 0.045 * np.exp(-qt * 14) * np.sin(2 * np.pi * (1046.5 * 2 ** (j / 12 * 2)) * qt)
+    elif kind == "clock":    # batch-05: clock tick under the time-pressure checklist
+        ln = min(int(0.05 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = 0.16 * np.exp(-pt * 160) * np.sin(2 * np.pi * 3200 * pt)
     else:
         return
     out[p0:p0 + ln] += sig

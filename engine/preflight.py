@@ -28,6 +28,8 @@ import numpy as np
 TOP, BOTTOM, SIDE = 0.14, 0.35, 0.06
 # batch-04: elements whose whole box carries readable text (a chat screen, a page)
 BOX_TYPES = {"phone", "proof", "snap",
+             # batch-05: the time-pressure checklist sheet and the presentation deck
+             "checklist", "deck",
              # asa batch-04: cards whose whole box carries readable text
              "varnode", "steprow", "modelmini", "datasheet"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
@@ -79,6 +81,11 @@ def spec_safe_zone(spec, w=1080, h=1920):
             ex = e.get("x", w / 2)
             if cy - eh / 2 < top or cy + eh / 2 > bot or ex - ew / 2 < left or ex + ew / 2 > right:
                 bad.append(f'{where}: {e["type"]} box y {cy - eh / 2:.0f}-{cy + eh / 2:.0f} x {ex - ew / 2:.0f}-{ex + ew / 2:.0f}')
+            return
+        if e.get("type") == "morph":            # batch-05: text at both ends of the journey
+            for yy, sz in ((cy, e.get("size", 46)), (e.get("y2", cy), e.get("to_size", e.get("size", 46)))):
+                if yy - sz * 0.75 < top or yy + sz * 0.75 > bot:
+                    bad.append(f'{where}: morph "{e.get("src")}" end at y={yy:.0f}')
             return
         if e.get("type") not in TEXT_TYPES:
             return

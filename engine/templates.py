@@ -909,6 +909,244 @@ def quartile_stairs(p):
     return c
 
 
+# ------------------------------------------------------------------ batch-05
+def _note(w, h, rot, color, lines, f, ink):
+    """A sticky note (2x), slightly curled shadow, rotated."""
+    from PIL import Image as _I, ImageDraw as _D, ImageFilter as _F
+    from kit import S as _S, rgb as _rgb
+    W2, H2, pad = int(w * _S), int(h * _S), 60 * _S
+    img = _I.new("RGBA", (W2 + 2 * pad, H2 + 2 * pad), (0, 0, 0, 0))
+    sh = _I.new("L", img.size, 0)
+    _D.Draw(sh).polygon([(pad + 10 * _S, pad + 20 * _S), (pad + W2, pad + 26 * _S),
+                         (pad + W2 - 6 * _S, pad + H2 + 22 * _S), (pad + 16 * _S, pad + H2 + 12 * _S)], fill=110)
+    img.paste((20, 6, 28, 255), (0, 0), sh.filter(_F.GaussianBlur(16 * _S)))
+    d = _D.Draw(img)
+    d.rectangle([pad, pad, pad + W2, pad + H2], fill=_rgb(color))
+    d.rectangle([pad + W2 * 0.3, pad - 14 * _S, pad + W2 * 0.7, pad + 22 * _S], fill=(255, 255, 255, 150))
+    yy = pad + 70 * _S
+    for ln in lines:
+        d.text((pad + W2 - 30 * _S, yy), ln, font=f, fill=_rgb(ink), anchor="rm", direction="rtl", language="ar")
+        yy += 58 * _S
+    return img.rotate(rot, resample=_I.BICUBIC, expand=True)
+
+
+def thesis_cover(p):
+    """Dark: a bound thesis standing in 3-D (cover, spine, page block) whose cover carries
+    crossed-out draft titles and one glowing final title — the title is the focal point
+    (journal/thesis cover mock-up). A sticky note and three ticks sit beside it."""
+    from kit import S as _S
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], "#3A1250", C["plum"]], angle=120)
+    c.glow(330, 760, 420, C["magenta"], 120)
+    c.glow(900, 300, 260, C["purple"], 120)
+    c.dots(880, 1080, 6, 3, gap=22, color="#FFFFFF", alpha=70)
+    c.plus(990, 420, color="#FFFFFF")
+    c.tri(70, 330, 18, color=C["gold"], rot=20)
+
+    c.logo(150, 112, 150)
+    c.text((W - 66, 40), p["title1"], font("kufi", 80, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=90, color="#000000"))
+    c.text((W - 66, 160), p["title2"], font("kufi", 70, 900), gradient=list(reversed(WARM)), angle=0, anchor="ra")
+
+    # the book: page block (right), cover face, spine (left)
+    x0, y0, x1, y1 = 120, 360, 590, 1080
+    dep = 46
+    c.shape("poly", [(x1, y0), (x1 + dep, y0 + dep * 0.6), (x1 + dep, y1 + dep * 0.6), (x1, y1)], fill="#EFE8F3")
+    for k in range(9):
+        yy = y0 + 40 + k * (y1 - y0 - 80) / 8
+        c.line([(x1 + 4, yy), (x1 + dep - 4, yy + dep * 0.6)], "#D6CBE0", 1.5)
+    c.shape("poly", [(x0, y1), (x1, y1), (x1 + dep, y1 + dep * 0.6), (x0 + dep, y1 + dep * 0.6)], fill="#2A0C38")
+    c.shape("round", [x0, y0, x1, y1], gradient=[C["violet"], C["plum"]], angle=90, radius=14,
+            shadow=dict(offset=(0, 30), blur=40, alpha=150, color="#000000"))
+    c.shape("rect", [x0, y0, x0 + 38, y1], gradient=["#3A1250", C["violet"]], angle=0)
+    c.shape("round", [x0 + 66, y0 + 34, x1 - 30, y1 - 34], outline=C["gold"], width=3, radius=10)
+    c.shape("round", [x0 + 78, y0 + 46, x1 - 42, y1 - 46], outline=(255, 212, 92, 255), width=1, radius=8)
+    cx = (x0 + 38 + x1) / 2
+    c.text((cx, y0 + 110), p["cover_kicker"], font("almarai-xb", 28), fill=C["gold"], anchor="mm")
+    c.shape("rect", [cx - 60, y0 + 146, cx + 60, y0 + 150], fill=C["gold"])
+    # crossed-out drafts
+    df = font("almarai-bold", 28)
+    yy = y0 + 220
+    for dft in p["drafts"]:
+        c.text((cx, yy), dft, df, fill="#B9A3C8", anchor="mm")
+        wv, _ = measure(dft, df)
+        c.line([(cx - wv / 2 - 10, yy + 4), (cx + wv / 2 + 10, yy - 2)], C["pink"], 4)
+        yy += 70
+    # the final title, glowing
+    c.glow(cx, yy + 120, 170, C["yellow"], 70)
+    tf = font("kufi", 40, 900)
+    for i, ln in enumerate(p["final"]):
+        c.text((cx, yy + 70 + i * 74), ln, tf, fill="#FFFFFF", anchor="mm",
+               shadow=dict(offset=(0, 6), blur=12, alpha=110, color="#000000"))
+    c.shape("round", [cx - 150, yy + 70 + len(p["final"]) * 74 - 10, cx + 150, yy + 70 + len(p["final"]) * 74],
+            gradient=RING, angle=0, radius=5)
+    c.text((cx, y1 - 92), p["cover_foot"], font("almarai-bold", 24), fill="#D9C8E6", anchor="mm")
+
+    # right column: ticks
+    bf = font("almarai-xb", 36)
+    xr, by = W - 66, 420
+    for b in p["bullets"]:
+        check_bullet(c, xr, by, b, bf, "#FFFFFF", gap=62)
+        by += 92
+    # sticky note
+    note = _note(360, 250, 5, C["gold"], p["note"], font("almarai-xb", 30), C["plum"])
+    c.im.alpha_composite(note, (int(820 * _S - note.width / 2), int(900 * _S - note.height / 2)))
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def _bez(p0, p1, p2, p3, n=40):
+    out = []
+    for i in range(n + 1):
+        t = i / n
+        a = (1 - t) ** 3
+        b = 3 * (1 - t) ** 2 * t
+        cc = 3 * (1 - t) * t ** 2
+        d = t ** 3
+        out.append((a * p0[0] + b * p1[0] + cc * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + cc * p2[1] + d * p3[1]))
+    return out
+
+
+def route_timeline(p):
+    """Vivid purple: a winding road climbs the post in an S from bottom to top, four
+    numbered stations on it and the finished data sheet as the flag at the summit —
+    the journey of one questionnaire (path / timeline)."""
+    from PIL import Image as _I, ImageDraw as _D
+    from kit import S as _S, rgb as _rgb
+    c = Canvas(C["purple"])
+    c.gradient_bg([C["purple"], C["violet"], "#5E1A7E"], angle=135)
+    c.glow(780, 420, 360, C["pink"], 110)
+    c.glow(200, 1050, 300, C["orange"], 70)
+    c.dots(860, 1040, 6, 3, gap=22, color="#FFFFFF", alpha=80)
+    c.plus(1000, 1150, color="#FFFFFF")
+    c.tri(60, 880, 16, color=C["gold"], rot=10)
+
+    c.logo(150, 112, 150)
+    c.text((W - 66, 40), p["title1"], font("kufi", 84, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=90, color="#2A0838"))
+    c.text((W - 66, 160), p["title2"], font("kufi", 64, 900), fill=C["gold"], anchor="ra")
+
+    st = [(250, 1080), (820, 900), (260, 690), (800, 480)]
+    pts = _bez((-20, 1120), (100, 1100), (170, 1090), st[0])
+    pts += _bez(st[0], (520, 1060), (640, 960), st[1])[1:]
+    pts += _bez(st[1], (980, 820), (420, 780), st[2])[1:]
+    pts += _bez(st[2], (100, 600), (560, 520), st[3])[1:]
+    pts += _bez(st[3], (920, 450), (980, 400), (1040, 370))[1:]
+    c.line(pts, "#3B0F55", 74)
+    lay = _I.new("L", c.im.size, 0)
+    _D.Draw(lay).line([(x * _S, y * _S) for x, y in pts], fill=255, width=60 * _S, joint="curve")
+    c.paste_masked(c.grad_for(lay, list(reversed(RING)), 90), lay)
+    # dashed centre line
+    acc = 0.0
+    for a, b in zip(pts, pts[1:]):
+        seg = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+        if int(acc / 26) % 2 == 0:
+            c.line([a, b], "#FFFFFF", 5)
+        acc += seg
+    lf = font("almarai-xb", 34)
+    sf = font("almarai-bold", 25)
+    for i, ((x, y), lab, sub) in enumerate(zip(st, p["stations"], p["subs"])):
+        c.shape("ellipse", [x - 50, y - 50, x + 50, y + 50], fill="#FFFFFF",
+                shadow=dict(offset=(0, 10), blur=16, alpha=110, color="#2A0838"))
+        c.ring(x, y, 50, 8, stops=RING, angle=45)
+        c.text((x, y + 3), str(i + 1), font("latin", 44), fill=C["plum"], anchor="mm")
+        right = x < 540
+        tx = x + 78 if right else x - 78
+        wv = max(measure(lab, lf)[0], measure(sub, sf)[0]) + 50
+        bx0, bx1 = (tx, tx + wv) if right else (tx - wv, tx)
+        c.shape("round", [bx0, y - 62, bx1, y + 62], fill="#FFFFFF", radius=26,
+                shadow=dict(offset=(0, 10), blur=16, alpha=90, color="#2A0838"))
+        c.text((bx1 - 25, y - 18), lab, lf, fill=C["plum"], anchor="rm")
+        c.text((bx1 - 25, y + 28), sub, sf, fill=C["muted"], anchor="rm")
+    # summit flag: a little data sheet
+    fx, fy = 990, 372
+    c.shape("round", [fx - 52, fy - 70, fx + 52, fy + 50], fill="#FFFFFF", radius=12,
+            shadow=dict(offset=(0, 10), blur=14, alpha=110, color="#2A0838"))
+    c.shape("rect", [fx - 52, fy - 70, fx + 52, fy - 44], fill=C["green"])
+    for r in range(4):
+        for k in range(3):
+            c.shape("round", [fx - 40 + k * 28, fy - 30 + r * 18, fx - 20 + k * 28, fy - 22 + r * 18], fill="#E1D7E9", radius=3)
+    # chip
+    gf = font("almarai-xb", 30)
+    chip = p["chip"]
+    wv, _ = measure(chip, gf)
+    c.shape("round", [66, 330, 66 + wv + 50, 386], fill=(255, 255, 255, 40), outline=C["gold"], width=2.5, radius=28)
+    c.text((91 + wv / 2, 358), chip, gf, fill="#FFFFFF", anchor="mm")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def laptop_class(p):
+    """Light: an open laptop is the focal point; on its screen a live online class —
+    a lesson slide, a big play disc in the ring gradient, a LIVE badge, a progress bar
+    and a lesson rail — with floating chips around it (device mock-up)."""
+    c = Canvas("#FFFFFF")
+    c.gradient_bg(["#FFFFFF", C["paper"], C["mist"]], angle=90)
+    c.glow(540, 700, 430, C["purple"], 55)
+    c.glow(930, 330, 220, C["orange"], 45)
+    c.dots(140, 1050, 6, 3, gap=22, color=C["purple"], alpha=90)
+    c.plus(80, 1010, color=C["ink"])
+    c.tri(70, 370, 18, color=C["pink"], rot=0)
+
+    c.logo(150, 112, 150)
+    c.text((W - 66, 40), p["title1"], font("kufi", 84, 900), fill=C["ink"], anchor="ra")
+    c.text((W - 66, 160), p["title2"], font("kufi", 84, 900), gradient=[C["violet"], C["purple"], C["magenta"]],
+           angle=0, anchor="ra")
+
+    # laptop
+    sx0, sy0, sx1, sy1 = 150, 380, 930, 860
+    c.shape("round", [sx0 - 22, sy0 - 22, sx1 + 22, sy1 + 22], fill="#2B2230", radius=30,
+            shadow=dict(offset=(0, 24), blur=34, alpha=90, color="#2A0F3A"))
+    c.shape("ellipse", [535, sy0 - 15, 545, sy0 - 5], fill="#5A4E60")
+    c.shape("rect", [sx0, sy0, sx1, sy1], gradient=[C["plum"], C["night"]], angle=120)
+    c.shape("poly", [(sx0 - 70, sy1 + 30), (sx1 + 70, sy1 + 30), (sx1 + 120, sy1 + 78), (sx0 - 120, sy1 + 78)],
+            gradient=["#E6DFEA", "#C9BFD0"], angle=90)
+    c.shape("round", [470, sy1 + 30, 610, sy1 + 44], fill="#B5A9BE", radius=6)
+    # lesson rail (right side of screen, RTL)
+    rx0 = sx1 - 230
+    c.shape("rect", [rx0, sy0, sx1, sy1], fill=(255, 255, 255, 20))
+    rf = font("almarai-xb", 24)
+    for i, lab in enumerate(p["rail"]):
+        yy = sy0 + 50 + i * 82
+        on = i == 0
+        c.shape("round", [rx0 + 16, yy - 30, sx1 - 16, yy + 30], fill=C["purple"] if on else (255, 255, 255, 28), radius=14)
+        c.text((sx1 - 32, yy), lab, rf, fill="#FFFFFF", anchor="rm")
+    # player
+    px0, px1 = sx0 + 26, rx0 - 26
+    pcx, pcy = (px0 + px1) / 2, sy0 + 200
+    c.text((px1 - 6, sy0 + 46), p["lesson"], font("kufi", 34, 900), fill="#FFFFFF", anchor="rm")
+    c.shape("ellipse", [pcx - 92, pcy - 92, pcx + 92, pcy + 92], fill=(255, 255, 255, 34))
+    c.ring(pcx, pcy, 92, 10, stops=RING, angle=45)
+    c.shape("poly", [(pcx - 26, pcy - 40), (pcx - 26, pcy + 40), (pcx + 44, pcy)], fill="#FFFFFF")
+    c.shape("round", [px0 + 6, sy0 + 22, px0 + 120, sy0 + 66], fill="#E5394B", radius=22)
+    c.shape("ellipse", [px0 + 20, sy0 + 37, px0 + 34, sy0 + 51], fill="#FFFFFF")
+    c.text((px0 + 78, sy0 + 45), p["live"], font("almarai-xb", 24), fill="#FFFFFF", anchor="mm")
+    by = sy1 - 60
+    c.shape("round", [px0 + 6, by - 6, px1 - 6, by + 6], fill=(255, 255, 255, 50), radius=6)
+    c.shape("round", [px1 - 6 - (px1 - px0) * 0.42, by - 6, px1 - 6, by + 6], gradient=list(reversed(RING)), angle=0, radius=6)
+    c.shape("ellipse", [px1 - 6 - (px1 - px0) * 0.42 - 14, by - 14, px1 - 6 - (px1 - px0) * 0.42 + 14, by + 14], fill="#FFFFFF")
+    for k in range(3):
+        c.shape("round", [px0 + 40, sy0 + 330 + k * 26, px1 - 40 - k * 90, sy0 + 342 + k * 26], fill=(255, 255, 255, 60), radius=6)
+
+    # floating chips around the laptop
+    cf = font("almarai-xb", 30)
+    for (txt, x, y, grad) in ((p["chips"][0], 900, 340, True), (p["chips"][1], 210, 930, False)):
+        wv, _ = measure(txt, cf)
+        x0 = x - wv / 2 - 32
+        if grad:
+            c.shape("round", [x0, y - 34, x0 + wv + 64, y + 34], gradient=RING, angle=0, radius=34,
+                    shadow=dict(offset=(0, 10), blur=16, alpha=80, color="#5B1A78"))
+            c.text((x, y), txt, cf, fill="#FFFFFF", anchor="mm")
+        else:
+            c.shape("round", [x0, y - 34, x0 + wv + 64, y + 34], fill="#FFFFFF", radius=34,
+                    shadow=dict(offset=(0, 10), blur=16, alpha=60, color="#5B1A78"))
+            c.text((x, y), txt, cf, fill=C["plum"], anchor="mm")
+    c.text((W - 70, 1000), p["line"], font("kufi", 46, 900), fill=C["ink"], anchor="ra")
+    c.text((W - 70, 1072), p["line2"], font("almarai-bold", 34), fill=C["muted"], anchor="ra")
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
 TEMPLATES = {
     "spotlight_dark": spotlight_dark,
     "steps_light": steps_light,
@@ -924,4 +1162,7 @@ TEMPLATES = {
     "big_number": big_number,
     "layered_papers": layered_papers,
     "quartile_stairs": quartile_stairs,
+    "thesis_cover": thesis_cover,
+    "route_timeline": route_timeline,
+    "laptop_class": laptop_class,
 }

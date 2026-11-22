@@ -222,14 +222,22 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    bubble), the `proof` page (magnifying `loupe` that leaves corrected words behind it / `scan` beam with
    highlighter strokes and source tags), the `snap` page whose crooked blocks snap onto margin guides, the
    lower-third `orbit` imagery, a full-bleed edge texture on every background (Meta border guard), moods
-   glass/chat and sfx send/pop/scan/fix/snap (batch-04). Formats used:
+   glass/chat and sfx send/pop/scan/fix/snap (batch-04); the running `hourglass` (draining sand, falling grains, growing mound,
+   `flips` that turn it over), the time-pressure `checklist` sheet (empty boxes throb pink, draw-on ticks, highlighter
+   swipe, progress bar, a WhatsApp `cta` row), the particle `morph` (a line dissolves into grains sampled from its own
+   glyphs and re-forms elsewhere as another line), the presentation `deck` (slides turned over one by one), moods
+   pressure/bridge and sfx sand/flip/morph/clock (batch-05). Formats used:
    batch-01 text cards + table; batch-02 chart drawing itself (statistics), journal cover
    assembling → stamp climax (Scopus); batch-03 document filling itself in → red-pen review →
    submit-button CTA (study tools), unexpected scale reveal / powers-of-ten pull-back → cards
    sorted → research gap filled (references); batch-04 question fired and answered — three
    sub-questions answered on a live page under a loupe / scanner / snapping guides (proofreading,
    Turnitin, formatting), phone screen being typed into with the CTA landing inside the chat as a
-   WhatsApp contact bubble (bachelor graduation projects). Reusing only these means the reel will move like last week's — so write the
+   WhatsApp contact bubble (bachelor graduation projects); batch-05 checklist ticking off under
+   time pressure — an hourglass turned over in the hook keeps draining beside the promotion file and the
+   last row ticks as the WhatsApp CTA (faculty promotion research), split screen Arabic/English with each
+   heading dissolving into particles through the seam and re-forming translated → a slide deck turned over,
+   the CTA landing as its last slide (certified translation & presentations). Reusing only these means the reel will move like last week's — so write the
    new one the format actually needs (a counter, a typewriter, a wipe, a mask reveal, a
    draw-on line, a camera push, a shake on impact) rather than forcing the idea into the
    existing set.
@@ -265,3 +273,6 @@ them by hand.
 | `big_number` | vivid purple, one giant ring-gradient numeral in a ring + the items it counts as white tabs (batch-04) |
 | `layered_papers` | light, three fanned paper sheets: raw data → statistical output → result with the hypothesis ticked (batch-04) |
 | `quartile_stairs` | dark, isometric staircase Q4 → Q1 with a journal landing on the top step (batch-04) |
+| `thesis_cover` | dark, a 3-D bound thesis whose cover carries crossed-out draft titles and one glowing final title + sticky note (batch-05) |
+| `route_timeline` | vivid purple, an S-shaped road climbing the post with 4 numbered stations and a data sheet at the summit (batch-05) |
+| `laptop_class` | light, an open laptop playing an online class (play disc, lesson rail, progress bar) + floating chips (batch-05) |

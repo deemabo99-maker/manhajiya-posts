@@ -1,0 +1,382 @@
+{
+ "title": "أبحاث النشر والترقية — قائمة تحت ضغط الوقت",
+ "service": "أبحاث النشر والترقية لأعضاء هيئة التدريس",
+ "format": "a checklist ticking off under time pressure: a real hourglass is turned over in the hook and keeps running beside the promotion file; the file's empty boxes throb pink while the sand drains, then each requirement is ticked (draw-on tick, highlighter swipe, progress bar), and the last row ticks as the WhatsApp CTA (CTA lands inside the checklist, ~2/3 in) → the glass is turned again on the outro",
+ "music": {
+  "mood": "pressure",
+  "bpm": 112
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 1,
+  "t": 10.9
+ },
+ "scenes": [
+  {
+   "bg": "dark",
+   "dur": 3.0,
+   "glow": "#E8457E",
+   "shake": [
+    {
+     "t": 0.95,
+     "amp": 20
+    }
+   ],
+   "elements": [
+    {
+     "type": "orbit",
+     "x": 880,
+     "y": 1650,
+     "r": 330,
+     "alpha": 140,
+     "spin": 16,
+     "a0": 40,
+     "t": 0
+    },
+    {
+     "type": "orbit",
+     "x": 150,
+     "y": 1470,
+     "r": 140,
+     "alpha": 120,
+     "spin": -24,
+     "a0": 60,
+     "t": 0
+    },
+    {
+     "type": "hourglass",
+     "x": 540,
+     "y": 1030,
+     "h": 420,
+     "t": 1.4,
+     "run": 7.0,
+     "flips": [
+      0.9
+     ],
+     "appear": 0
+    },
+    {
+     "type": "logo",
+     "width": 140,
+     "x": 540,
+     "y": 350,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.2
+    },
+    {
+     "type": "text",
+     "text": "موعد ترقيتك يقترب",
+     "font": "kufi",
+     "size": 86,
+     "x": 540,
+     "y": 530,
+     "t": 0,
+     "anim": "pop",
+     "dur": 0.25,
+     "wght": 900
+    },
+    {
+     "type": "text",
+     "text": "والبحث لم يُكتب؟",
+     "font": "kufi",
+     "size": 96,
+     "x": 540,
+     "y": 690,
+     "t": 0.12,
+     "anim": "slam",
+     "dur": 0.38,
+     "wght": 900,
+     "gradient": "warm"
+    }
+   ]
+  },
+  {
+   "bg": "light",
+   "dur": 11.0,
+   "cut": true,
+   "glow": "#9627C4",
+   "camera": {
+    "from": 1.0,
+    "to": 1.05,
+    "x": 540,
+    "y": 760
+   },
+   "shake": [
+    {
+     "t": 8.85,
+     "amp": 14
+    }
+   ],
+   "sfx": [
+    {
+     "t": 0.25,
+     "kind": "clock"
+    },
+    {
+     "t": 0.75,
+     "kind": "clock"
+    },
+    {
+     "t": 1.25,
+     "kind": "clock"
+    },
+    {
+     "t": 1.75,
+     "kind": "clock"
+    },
+    {
+     "t": 2.25,
+     "kind": "clock"
+    },
+    {
+     "t": 2.75,
+     "kind": "clock"
+    },
+    {
+     "t": 3.25,
+     "kind": "clock"
+    },
+    {
+     "t": 3.75,
+     "kind": "clock"
+    },
+    {
+     "t": 4.25,
+     "kind": "clock"
+    },
+    {
+     "t": 4.75,
+     "kind": "clock"
+    },
+    {
+     "t": 5.25,
+     "kind": "clock"
+    },
+    {
+     "t": 5.75,
+     "kind": "clock"
+    },
+    {
+     "t": 6.25,
+     "kind": "clock"
+    },
+    {
+     "t": 6.75,
+     "kind": "clock"
+    },
+    {
+     "t": 7.25,
+     "kind": "clock"
+    },
+    {
+     "t": 7.75,
+     "kind": "clock"
+    },
+    {
+     "t": 8.25,
+     "kind": "clock"
+    },
+    {
+     "t": 8.75,
+     "kind": "clock"
+    },
+    {
+     "t": 9.25,
+     "kind": "clock"
+    }
+   ],
+   "elements": [
+    {
+     "type": "orbit",
+     "x": 200,
+     "y": 1650,
+     "r": 330,
+     "alpha": 140,
+     "spin": -14,
+     "a0": 20,
+     "t": 0
+    },
+    {
+     "type": "orbit",
+     "x": 930,
+     "y": 1460,
+     "r": 140,
+     "alpha": 130,
+     "spin": 26,
+     "a0": 30,
+     "t": 0
+    },
+    {
+     "type": "checklist",
+     "x": 540,
+     "y": 790,
+     "w": 880,
+     "h": 820,
+     "t": 0,
+     "title": "ملف الترقية",
+     "size": 40,
+     "row_h": 116,
+     "first": 190,
+     "rows": [
+      {
+       "text": "بحث مستلّ من رسالتك أو أطروحتك",
+       "t": 1.6
+      },
+      {
+       "text": "صياغة الورقة العلمية بمنهجية رصينة",
+       "t": 3.4
+      },
+      {
+       "text": "مجلة مصنّفة Scopus Q1 / Q2 / Q3 / Q4",
+       "t": 5.2
+      },
+      {
+       "text": "متابعة حتى مرحلة قبول النشر",
+       "t": 7.0
+      },
+      {
+       "text": "واتساب 00962778707204",
+       "t": 8.8,
+       "cta": true
+      }
+     ]
+    },
+    {
+     "type": "hourglass",
+     "x": 540,
+     "y": 1530,
+     "h": 400,
+     "t": 0.1,
+     "run": 10.0,
+     "appear": 0,
+     "alpha": 0.95
+    },
+    {
+     "type": "pill",
+     "text": "استشارتك الأولى مجانية",
+     "size": 34,
+     "gradient": "ring",
+     "x": 540,
+     "y": 1170,
+     "t": 9.3,
+     "anim": "up",
+     "dur": 0.4
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 5.0,
+   "glow": "#FFC21A",
+   "shake": [
+    {
+     "t": 0.62,
+     "amp": 22
+    }
+   ],
+   "elements": [
+    {
+     "type": "orbit",
+     "x": 540,
+     "y": 1720,
+     "r": 380,
+     "alpha": 150,
+     "spin": -12,
+     "a0": 0,
+     "t": 0
+    },
+    {
+     "type": "orbit",
+     "x": 120,
+     "y": 1420,
+     "r": 110,
+     "alpha": 120,
+     "spin": 30,
+     "a0": 30,
+     "t": 0
+    },
+    {
+     "type": "hourglass",
+     "x": 890,
+     "y": 1520,
+     "h": 440,
+     "t": 1.1,
+     "run": 6.0,
+     "flips": [
+      0.5
+     ],
+     "appear": 0,
+     "alpha": 0.85
+    },
+    {
+     "type": "logo",
+     "width": 170,
+     "x": 540,
+     "y": 390,
+     "t": 0,
+     "anim": "pop",
+     "dur": 0.35
+    },
+    {
+     "type": "text",
+     "text": "ابدأ اليوم",
+     "font": "kufi",
+     "size": 128,
+     "x": 540,
+     "y": 590,
+     "t": 0.25,
+     "anim": "slam",
+     "dur": 0.38,
+     "wght": 900,
+     "gradient": "warm"
+    },
+    {
+     "type": "text",
+     "text": "قبل أن ينفد الرمل",
+     "font": "kufi",
+     "size": 72,
+     "x": 540,
+     "y": 770,
+     "t": 0.75,
+     "anim": "up",
+     "dur": 0.4,
+     "wght": 900
+    },
+    {
+     "type": "pill",
+     "text": "لأعضاء هيئة التدريس في الجامعات العربية",
+     "size": 32,
+     "bg": "#FFFFFF",
+     "fg": "#4B1A5E",
+     "x": 540,
+     "y": 905,
+     "t": 1.2,
+     "anim": "up"
+    },
+    {
+     "type": "whatsapp",
+     "scale": 0.9,
+     "x": 540,
+     "y": 1040,
+     "t": 1.6,
+     "anim": "pulse",
+     "dur": 0.5
+    },
+    {
+     "type": "text",
+     "text": "استشارتك الأولى مجانية",
+     "font": "almarai-xb",
+     "size": 42,
+     "x": 540,
+     "y": 1160,
+     "t": 2.0,
+     "anim": "up",
+     "dur": 0.5,
+     "color": "#FFE7A0"
+    }
+   ]
+  }
+ ],
+ "caption": "⏳ موعد ترقيتك يقترب والبحث لم يُكتب؟\n\nعضو هيئة التدريس يعرف أن الترقية تُبنى على أبحاث منشورة في مجلات مصنّفة، لكن بين المحاضرات والإشراف واللجان لا يبقى وقت لاستلال البحث وصياغته واختيار المجلة ومتابعة المحكّمين.. والوقت يمضي.\n\nفي المنهجية نرافقك في ملف الترقية خطوة خطوة:\n✅ إعداد أبحاث النشر والترقية لأعضاء هيئة التدريس\n✅ استلال أبحاث النشر من الرسائل والأطاريح\n✅ صياغة الأوراق العلمية في التخصصات التربوية والإنسانية والنفسية\n✅ اختيار المجلة المناسبة المصنّفة في Scopus Q1 / Q2 / Q3 / Q4\n✅ المتابعة حتى مرحلة قبول النشر\n\n✨ ابدأ اليوم قبل أن ينفد الرمل.. واستشارتك الأولى مجانية\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n🌍 نخدمكم أونلاين في الأردن وجميع الدول العربية\n\n#المنهجية #الترقية_الأكاديمية #النشر_العلمي #سكوبس #أعضاء_هيئة_التدريس #بحث_علمي #Scopus"
+}
