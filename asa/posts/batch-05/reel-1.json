@@ -1,0 +1,385 @@
+{
+  "title": "رسالة القبول التي تكلّف أكثر مما تبدو",
+  "service": "النشر في المجلات المفهرسة وتجنّب المفترسة",
+  "mood": "saba",
+  "bpm": 88,
+  "music_seed": 61,
+  "grain": 2.2,
+  "vignette": 0.08,
+  "fadein": 0.22,
+  "cover_scene": 3,
+  "cover_t": 2.6,
+  "caption": "«بحثك مقبول.. حوّل الرسوم اليوم» 🚩 توقّف.\n\nهذه الرسالة تصل كل أسبوع لباحثين في الوطن العربي، وتبدو بشرى. والحقيقة أن المجلة المفترسة لا تُعلن عن نفسها: موقع أنيق، ووعد بالنشر خلال أيام، ورسوم تُطلب قبل التحكيم، وهيئة تحرير بأسماء بلا جهات. البحث يُنشر فعلاً، لكنه لا يُحتسب في الترقية ولا في متطلبات التخرّج، وسحبه لاحقاً أصعب من نشره بكثير. المجلة المفهرسة في Scopus ضمن Q1 أو Q2 أو Q3 أو Q4، أو في Arcif للمجلات العربية، لها سجل يمكن التحقق منه، وتحكيم يستغرق وقتاً لأنه تحكيم حقيقي.\n\nفي أكاديمية العلماء العرب:\n✅ فحص المجلة وفهرستها قبل دفع أي رسوم\n✅ ترشيح مجلات Scopus ضمن Q1 / Q2 / Q3 / Q4 و Arcif\n✅ تهيئة البحث وفق دليل المؤلفين وقالب المجلة\n✅ صياغة خطاب التقديم والردّ على المحكّمين\n✅ متابعة حالة البحث حتى القبول النهائي\n\n🎯 أرسل اسم المجلة قبل أن تدفع ونفحصها لك، والاستشارة الأولى مجانية\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778597330\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778597330\n📧 البريد الإلكتروني: asaforconsultingandtraining@gmail.com\n\n#أكاديمية_العلماء_العرب #مجلات_مفترسة #النشر_العلمي #سكوبس #Scopus #معامل_أرسيف #الترقية_العلمية",
+  "scenes": [
+    {
+      "bg": "night",
+      "dur": 4.6,
+      "shake": 2.1,
+      "motion": {
+        "kind": "arc",
+        "amount": 0.08
+      },
+      "elements": [
+        {
+          "type": "text",
+          "text": "وصلتك رسالة..",
+          "font": "cairo",
+          "size": 44,
+          "wght": 800,
+          "x": 540,
+          "y": 352,
+          "t": 0.05,
+          "anim": "fade",
+          "color": "#DCEBDF"
+        },
+        {
+          "type": "msgcard",
+          "w": 860,
+          "h": 340,
+          "from": "مجلة دولية — قسم النشر",
+          "lines": [
+            "«بحثك مقبول للنشر»",
+            "«يُرجى تحويل الرسوم اليوم»"
+          ],
+          "button": "ادفع الآن",
+          "x": 540,
+          "y": 620,
+          "t": 0.3,
+          "anim": "settle",
+          "dur": 0.8
+        },
+        {
+          "type": "text",
+          "text": "قبولٌ خلال ٤٨ ساعة؟",
+          "font": "cairo",
+          "size": 56,
+          "wght": 900,
+          "x": 540,
+          "y": 900,
+          "t": 1.5,
+          "anim": "pop",
+          "gradient": "gold"
+        },
+        {
+          "type": "stamp",
+          "text": "رسوم قبل التحكيم",
+          "color": "red",
+          "size": 42,
+          "rot": -10,
+          "x": 300,
+          "y": 1130,
+          "t": 2.1,
+          "anim": "slam",
+          "dur": 0.45
+        },
+        {
+          "type": "photo",
+          "name": "stressed",
+          "height": 820,
+          "x": 760,
+          "bottom": 1925,
+          "t": 0.35,
+          "anim": "rise",
+          "dur": 0.85
+        }
+      ]
+    },
+    {
+      "bg": "ivory",
+      "dur": 5.0,
+      "shake": null,
+      "motion": {
+        "kind": "push",
+        "amount": 0.07
+      },
+      "elements": [
+        {
+          "type": "text",
+          "text": "ثلاث علامات تكشفها",
+          "font": "cairo",
+          "size": 54,
+          "wght": 900,
+          "x": 540,
+          "y": 352,
+          "t": 0.1,
+          "anim": "up",
+          "gradient": "gold_dk"
+        },
+        {
+          "type": "flagrow",
+          "text": "رسوم تُطلب قبل التحكيم",
+          "w": 820,
+          "h": 112,
+          "tone": "red",
+          "size": 38,
+          "x": 540,
+          "y": 520,
+          "t": 0.5,
+          "anim": "peel",
+          "dur": 0.6,
+          "light": true
+        },
+        {
+          "type": "flagrow",
+          "text": "قبول خلال ٤٨ ساعة",
+          "w": 820,
+          "h": 112,
+          "tone": "red",
+          "size": 38,
+          "x": 540,
+          "y": 660,
+          "t": 1.1,
+          "anim": "peel",
+          "dur": 0.6,
+          "light": true
+        },
+        {
+          "type": "flagrow",
+          "text": "هيئة تحرير بلا جهات",
+          "w": 820,
+          "h": 112,
+          "tone": "red",
+          "size": 38,
+          "x": 540,
+          "y": 800,
+          "t": 1.7,
+          "anim": "peel",
+          "dur": 0.6,
+          "light": true
+        },
+        {
+          "type": "text",
+          "text": "والمجلة الرصينة لا تفعل شيئاً من هذا",
+          "font": "cairo",
+          "size": 36,
+          "wght": 800,
+          "x": 540,
+          "y": 960,
+          "t": 2.7,
+          "anim": "fade",
+          "color": "#5E6B62"
+        },
+        {
+          "type": "photo",
+          "name": "phone",
+          "height": 900,
+          "x": 760,
+          "bottom": 1925,
+          "t": 1.0,
+          "anim": "rise",
+          "dur": 0.9
+        }
+      ]
+    },
+    {
+      "bg": "emerald",
+      "dur": 4.8,
+      "shake": 2.5,
+      "motion": {
+        "kind": "float",
+        "amount": 0.06
+      },
+      "elements": [
+        {
+          "type": "text",
+          "text": "والثمن؟",
+          "font": "cairo",
+          "size": 58,
+          "wght": 900,
+          "x": 540,
+          "y": 356,
+          "t": 0.1,
+          "anim": "up",
+          "gradient": "gold"
+        },
+        {
+          "type": "pill",
+          "text": "لا تُحتسب في الترقية",
+          "size": 36,
+          "style": "gold",
+          "x": 540,
+          "y": 540,
+          "t": 0.5,
+          "anim": "pop"
+        },
+        {
+          "type": "pill",
+          "text": "ولا في متطلبات التخرّج",
+          "size": 36,
+          "style": "gold",
+          "x": 540,
+          "y": 680,
+          "t": 1.0,
+          "anim": "pop"
+        },
+        {
+          "type": "pill",
+          "text": "وسحبها أصعب من نشرها",
+          "size": 36,
+          "style": "gold",
+          "x": 540,
+          "y": 820,
+          "t": 1.5,
+          "anim": "pop"
+        },
+        {
+          "type": "stamp",
+          "text": "سنة تضيع",
+          "color": "red",
+          "size": 46,
+          "rot": -8,
+          "x": 700,
+          "y": 1010,
+          "t": 2.5,
+          "anim": "slam",
+          "dur": 0.45
+        },
+        {
+          "type": "photo",
+          "name": "journal",
+          "height": 900,
+          "x": 290,
+          "bottom": 1925,
+          "t": 1.1,
+          "anim": "rise",
+          "dur": 0.9
+        }
+      ]
+    },
+    {
+      "bg": "night",
+      "dur": 4.8,
+      "shake": null,
+      "motion": {
+        "kind": "pull",
+        "amount": 0.09
+      },
+      "elements": [
+        {
+          "type": "text",
+          "text": "الباب الآخر",
+          "font": "cairo",
+          "size": 52,
+          "wght": 900,
+          "x": 540,
+          "y": 348,
+          "t": 0.1,
+          "anim": "up",
+          "gradient": "gold"
+        },
+        {
+          "type": "gatecard",
+          "w": 560,
+          "h": 660,
+          "label": "Scopus · Arcif",
+          "quartiles": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4"
+          ],
+          "note": "تحكيم حقيقي وفهرسة يمكن التحقق منها",
+          "x": 540,
+          "y": 760,
+          "t": 0.5,
+          "anim": "zoom",
+          "dur": 0.9,
+          "shine": 2.2
+        },
+        {
+          "type": "text",
+          "text": "نفحص المجلة.. ونُجهّز بحثك لها",
+          "font": "cairo",
+          "size": 36,
+          "wght": 800,
+          "x": 540,
+          "y": 1172,
+          "t": 2.8,
+          "anim": "fade",
+          "color": "#DCEBDF"
+        },
+        {
+          "type": "photo",
+          "name": "twograds",
+          "height": 700,
+          "x": 540,
+          "bottom": 1925,
+          "t": 1.9,
+          "anim": "rise",
+          "dur": 0.9
+        }
+      ]
+    },
+    {
+      "bg": "ivory",
+      "dur": 4.6,
+      "shake": null,
+      "motion": {
+        "kind": "push",
+        "amount": 0.06
+      },
+      "elements": [
+        {
+          "type": "emblem",
+          "width": 190,
+          "x": 540,
+          "y": 372,
+          "t": 0.1,
+          "anim": "pop"
+        },
+        {
+          "type": "text",
+          "text": "أكاديمية العلماء العرب",
+          "font": "cairo",
+          "size": 44,
+          "wght": 900,
+          "x": 540,
+          "y": 520,
+          "t": 0.45,
+          "anim": "up",
+          "color": "#164A2F"
+        },
+        {
+          "type": "text",
+          "text": "لا تدفع قبل أن نفحص المجلة",
+          "font": "cairo",
+          "size": 36,
+          "wght": 800,
+          "x": 540,
+          "y": 608,
+          "t": 0.85,
+          "anim": "fade",
+          "gradient": "gold_dk"
+        },
+        {
+          "type": "pill",
+          "text": "الاستشارة الأولى مجانية",
+          "size": 34,
+          "style": "gold",
+          "x": 540,
+          "y": 714,
+          "t": 1.25,
+          "anim": "pop"
+        },
+        {
+          "type": "whatsapp",
+          "scale": 0.95,
+          "x": 540,
+          "y": 836,
+          "t": 1.7,
+          "anim": "up"
+        },
+        {
+          "type": "photo",
+          "name": "grad-man",
+          "height": 940,
+          "x": 540,
+          "bottom": 1925,
+          "t": 0.6,
+          "anim": "rise",
+          "dur": 0.9
+        }
+      ]
+    }
+  ]
+}

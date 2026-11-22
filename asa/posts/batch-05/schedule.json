@@ -1,0 +1,95 @@
+{
+  "batch": "batch-05",
+  "timezone": "Asia/Amman",
+  "note": "منشور واحد كل يوم الساعة 10:00، وريلز الساعة 19:00 يومَي الثلاثاء والسبت",
+  "items": [
+    {
+      "file": "01.png",
+      "story": "story-01.png",
+      "kind": "design",
+      "service": "صياغة عنوان الرسالة",
+      "date": "2026-11-24",
+      "day": "الثلاثاء",
+      "time": "10:00",
+      "template": "title_cartouche"
+    },
+    {
+      "file": "02.png",
+      "story": "story-02.png",
+      "kind": "design",
+      "service": "أهمية الدراسة وحدودها ومصطلحاتها",
+      "date": "2026-11-25",
+      "day": "الأربعاء",
+      "time": "10:00",
+      "template": "justify_pillars"
+    },
+    {
+      "file": "03.png",
+      "story": "story-03.png",
+      "kind": "design",
+      "service": "صدق الأداة وثباتها",
+      "date": "2026-11-26",
+      "day": "الخميس",
+      "time": "10:00",
+      "template": "alpha_scale"
+    },
+    {
+      "file": "04.png",
+      "story": "story-04.png",
+      "kind": "design",
+      "service": "البحث النوعي: المقابلات والتحليل الموضوعي",
+      "date": "2026-11-27",
+      "day": "الجمعة",
+      "time": "10:00",
+      "template": "interview_wave"
+    },
+    {
+      "file": "05.png",
+      "story": "story-05.png",
+      "kind": "design",
+      "service": "النشر في المجلات المفهرسة وتجنّب المفترسة",
+      "date": "2026-11-28",
+      "day": "السبت",
+      "time": "10:00",
+      "template": "journal_gate"
+    },
+    {
+      "file": "06.png",
+      "story": "story-06.png",
+      "kind": "design",
+      "service": "التنسيق النهائي وفق دليل الجامعة",
+      "date": "2026-11-29",
+      "day": "الأحد",
+      "time": "10:00",
+      "template": "binding_spine"
+    },
+    {
+      "file": "07.png",
+      "story": "story-07.png",
+      "kind": "design",
+      "service": "التعامل مع ملاحظات المشرف وإدارة التعديلات",
+      "date": "2026-11-30",
+      "day": "الاثنين",
+      "time": "10:00",
+      "template": "feedback_loop"
+    },
+    {
+      "file": "reel-1.mp4",
+      "cover": "reel-1-cover.png",
+      "kind": "reel",
+      "service": "رسالة القبول التي تكلّف أكثر مما تبدو",
+      "date": "2026-11-24",
+      "day": "الثلاثاء",
+      "time": "19:00"
+    },
+    {
+      "file": "reel-2.mp4",
+      "cover": "reel-2-cover.png",
+      "kind": "reel",
+      "service": "رسالتك رجعت.. بسبب الهوامش",
+      "date": "2026-11-28",
+      "day": "السبت",
+      "time": "19:00"
+    }
+  ]
+}

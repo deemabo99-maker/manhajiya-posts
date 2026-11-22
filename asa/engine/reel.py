@@ -1171,6 +1171,153 @@ def sprite_modelmini(e):
     return _finish(img)
 
 
+# ------------------------------------------------------------------ week-5 sprites
+def _arch_pts(x0, y0, x1, y1, steps=44):
+    """Pointed (mihrab) arch outline, in sprite-local 2x coordinates."""
+    cx = (x0 + x1) / 2
+    spring = y0 + (x1 - x0) * 0.55
+    pts = [(x0, y1), (x0, spring)]
+    for i in range(1, steps + 1):
+        t = i / steps
+        pts.append((x0 + (cx - x0) * t, spring - (spring - y0) * math.sin(t * math.pi / 2) ** 0.85))
+    for i in range(1, steps + 1):
+        t = i / steps
+        pts.append((cx + (x1 - cx) * t, y0 + (spring - y0) * (1 - math.cos(t * math.pi / 2)) ** 0.85))
+    pts += [(x1, spring), (x1, y1)]
+    return pts
+
+
+def sprite_msgcard(e):
+    """The message as it actually arrives: sender bar, two lines, and a button that wants
+    money. Pair it with `settle` so it drops into the inbox."""
+    w, h = e.get("w", 860), e.get("h", 340)
+    img, m = rrect(w, h, 26, fill="#FFFFFF", outline=C["gold"], ow=2.4)
+    d = ImageDraw.Draw(img)
+    bar = Image.new("L", img.size, 0)
+    db = ImageDraw.Draw(bar)
+    db.rounded_rectangle([m, m, m + w * SS, m + 92 * SS], radius=26 * SS, fill=255)
+    db.rectangle([m, m + 62 * SS, m + w * SS, m + 92 * SS], fill=255)
+    fill_mask(img, bar, None, [C["forest"], C["emerald"]], 0)
+    sender = e.get("from", "")
+    d.text((m + (w - 30) * SS, m + 47 * SS), sender, font=font("cairo", 30, 800),
+           fill=rgb(C["gold_lt"]), anchor="rm", **_kw(sender))
+    d.ellipse([m + 26 * SS, m + 20 * SS, m + 78 * SS, m + 72 * SS], fill=rgb(C["gold"]))
+    d.text((m + 52 * SS, m + 47 * SS), "@", font=font("latin", 26), fill=rgb(C["deep"]), anchor="mm")
+    yy = m + 150 * SS
+    for line in e["lines"]:
+        d.text((m + (w - 36) * SS, yy), line, font=font("cairo", e.get("size", 40), 800),
+               fill=rgb(C["ink"]), anchor="rm", **_kw(line))
+        yy += 62 * SS
+    btn = e.get("button")
+    if btn:
+        bw, bh = 250, 70
+        bx0, by0 = m + 40 * SS, m + (h - 36 - bh) * SS
+        d.rounded_rectangle([bx0, by0, bx0 + bw * SS, by0 + bh * SS], radius=bh / 2 * SS, fill=rgb(C["red"]))
+        d.text((bx0 + bw / 2 * SS, by0 + bh / 2 * SS), btn, font=font("cairo", 30, 900),
+               fill="#FFFFFF", anchor="mm", **_kw(btn))
+    return _finish(img)
+
+
+def sprite_flagrow(e):
+    """One line of evidence on its own row: a marker disc then the text. tone red warns,
+    tone gold confirms. Pair it with `peel` so the rows write themselves."""
+    w, h = e.get("w", 820), e.get("h", 112)
+    tone = e.get("tone", "red")
+    col = C["red"] if tone == "red" else C["gold"]
+    glyph = e.get("glyph", "!" if tone == "red" else "\u2713")
+    if e.get("light"):
+        img, m = rrect(w, h, 22, fill="#FFFFFF", outline=col, ow=2.2)
+        fg = rgb(C["ink"])
+    else:
+        img, m = rrect(w, h, 22, fill=(255, 255, 255, 30), outline=col, ow=2.2, shadow=False)
+        fg = rgb(C["ivory"])
+    d = ImageDraw.Draw(img)
+    cx, cy = m + (w - 62) * SS, m + h / 2 * SS
+    if tone == "red":
+        d.ellipse([cx - 32 * SS, cy - 32 * SS, cx + 32 * SS, cy + 32 * SS], fill=rgb(col))
+        d.text((cx, cy + 1 * SS), glyph, font=font("latin", 32), fill="#FFFFFF", anchor="mm")
+    else:
+        disc = Image.new("L", img.size, 0)
+        ImageDraw.Draw(disc).ellipse([cx - 32 * SS, cy - 32 * SS, cx + 32 * SS, cy + 32 * SS], fill=255)
+        fill_mask(img, disc, None, GOLD, 45)
+        d.text((cx, cy + 1 * SS), glyph, font=font("latin", 30), fill=rgb(C["deep"]), anchor="mm")
+    d.text((cx - 62 * SS, cy), e["text"], font=font("cairo", e.get("size", 38), 800), fill=fg,
+           anchor="rm", **_kw(e["text"]))
+    return _finish(img)
+
+
+def sprite_gatecard(e):
+    """The indexed journal drawn as a gold mihrab gate with the four quartiles set inside
+    it -- the payoff frame of the publishing reel."""
+    w, h = e.get("w", 560), e.get("h", 660)
+    img, m = canvas(w, h, 34)
+    outer = Image.new("L", img.size, 0)
+    ImageDraw.Draw(outer).polygon([(m + x * SS, m + y * SS) for x, y in
+                                   _arch_pts(-13, -13, w + 13, h)], fill=255)
+    drop_shadow(img, outer, alpha=0.5, blur=22, dy=14)
+    fill_mask(img, outer, None, GOLD, 20)
+    inner = Image.new("L", img.size, 0)
+    ImageDraw.Draw(inner).polygon([(m + x * SS, m + y * SS) for x, y in _arch_pts(0, 0, w, h)], fill=255)
+    fill_mask(img, inner, None, [C["forest"], C["deep"]], 112)
+    rim = Image.new("L", img.size, 0)
+    ImageDraw.Draw(rim).line([(m + x * SS, m + y * SS) for x, y in
+                              _arch_pts(15, 16, w - 15, h - 14)] + [(m + 15 * SS, m + h * SS)],
+                             fill=255, width=int(2 * SS))
+    fill_mask(img, rim, C["gold_lt"])
+    d = ImageDraw.Draw(img)
+    cx = m + w / 2 * SS
+    star = Image.new("L", img.size, 0)
+    pts = []
+    for k in range(16):
+        rr = 34 if k % 2 == 0 else 34 * 0.76
+        a = math.radians(k * 22.5)
+        pts.append((cx + rr * SS * math.cos(a), m + 108 * SS + rr * SS * math.sin(a)))
+    ImageDraw.Draw(star).polygon(pts, fill=255)
+    fill_mask(img, star, None, GOLD_SOFT, 45)
+    lab = e.get("label", "Scopus \u00b7 Arcif")
+    d.text((cx, m + 196 * SS), lab, font=font("latin", 34), fill=rgb(C["gold_lt"]), anchor="mm")
+    for i, q in enumerate(e.get("quartiles", ["Q1", "Q2", "Q3", "Q4"])):
+        qx = cx + (104 if i % 2 == 0 else -104) * SS
+        qy = m + (320 + (i // 2) * 136) * SS
+        badge = Image.new("L", img.size, 0)
+        ImageDraw.Draw(badge).rounded_rectangle([qx - 66 * SS, qy - 50 * SS, qx + 66 * SS, qy + 50 * SS],
+                                                radius=16 * SS, fill=255)
+        fill_mask(img, badge, None, GOLD_SOFT, 40)
+        d.text((qx, qy + 2 * SS), q, font=font("latin", 42), fill=rgb(C["deep"]), anchor="mm")
+    note = e.get("note")
+    if note:
+        d.text((cx, m + (h - 64) * SS), note, font=font("cairo", 26, 800), fill=rgb(C["mint"]),
+               anchor="mm", **_kw(note))
+    return _finish(img)
+
+
+def sprite_indexcard(e):
+    """A table of contents with dot leaders running to the page numbers. Pair it with
+    `unroll` and the index writes itself down the page."""
+    w, h = e.get("w", 840), e.get("h", 560)
+    img, m = rrect(w, h, 24, fill=C["ivory"], outline=C["gold"], ow=2.4)
+    d = ImageDraw.Draw(img)
+    title = e.get("title", "\u0627\u0644\u0645\u062d\u062a\u0648\u064a\u0627\u062a")
+    d.text((m + (w - 44) * SS, m + 54 * SS), title, font=font("cairo", 40, 900),
+           fill=rgb(C["forest"]), anchor="rm", **_kw(title))
+    d.rectangle([m + 44 * SS, m + 96 * SS, m + (w - 44) * SS, m + 99 * SS], fill=rgb(C["sand"]))
+    fe = font("cairo", e.get("size", 32), 800)
+    fn = font("latin", 28)
+    rows = e["rows"]
+    step = (h - 150) / max(len(rows), 1)
+    for i, row in enumerate(rows):
+        ry = m + (140 + step * (i + 0.4)) * SS
+        d.text((m + (w - 46) * SS, ry), row["t"], font=fe, fill=rgb(C["ink"]), anchor="rm", **_kw(row["t"]))
+        tw = fe.getbbox(row["t"], **_kw(row["t"]))[2]
+        d.text((m + 48 * SS, ry), row["p"], font=fn, fill=rgb(C["gold_dk"]), anchor="lm")
+        nw = fn.getbbox(row["p"])[2]
+        x = m + 62 * SS + nw
+        while x < m + (w - 56) * SS - tw:
+            d.ellipse([x - 3 * SS, ry - 3 * SS, x + 3 * SS, ry + 3 * SS], fill=rgb(C["sand"]))
+            x += 20 * SS
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -1186,6 +1333,8 @@ SPRITES = {
     "player": sprite_player,
     "varnode": sprite_varnode, "arrowdn": sprite_arrowdn, "column": sprite_column,
     "datasheet": sprite_datasheet, "steprow": sprite_steprow, "modelmini": sprite_modelmini,
+    "msgcard": sprite_msgcard, "flagrow": sprite_flagrow, "gatecard": sprite_gatecard,
+    "indexcard": sprite_indexcard,
 }
 
 
@@ -1312,6 +1461,13 @@ def animate(e, t):
         hh = e.get("h", e.get("height", 200))
         qq = max(q, 0.03)
         return 0, hh * (1 - qq) / 2, clamp(p * 4), qq, 1.0, 1.0, 1 / qq
+    if anim == "peel":   # writes itself right-to-left while it settles down onto the page
+        q = ease_out_cubic(p)
+        return 0, (1 - q) * 26, clamp(p * 3), 1.0, ease_out_cubic(clamp(p * 1.25))
+    if anim == "settle":  # arrives from above, overshoots once, then damps to rest
+        q = ease_out_cubic(p)
+        rock = 0.0 if p >= 1 else 34 * (1 - p) ** 1.4 * math.sin(p * math.pi * 2.4)
+        return 0, -(1 - q) * 300 + rock, clamp(p * 2.6), 1.0
     if anim == "float":  # eases up, then breathes in place
         q = ease_out_cubic(p)
         bob = 0.0 if p < 1 else 9 * math.sin((t - t0 - dur) * 1.7)

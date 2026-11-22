@@ -1768,3 +1768,411 @@ TEMPLATES.update({
     "ledger_chart": ledger_chart,
     "reach_map": reach_map,
 })
+
+
+# ======================================================== batch-05 templates (week 5)
+# Week 4's heroes were instruments a researcher reads. This week every hero is a *threshold
+# the work has to cross*: a title carved into a mihrab cartouche, three lit pillars holding
+# a study up, a reliability scale with an accepted line on it, an interview waveform turning
+# into themes, two journal gates (one gold, one flagged), a bound volume with its own index,
+# and a closed revision loop. Nothing from weeks 1-4 is reused. Four helpers are new:
+# a dot leader, a waveform, a ring arrow and a fluted column.
+
+def leader(c, x_from, x_to, y, color=None, r=2.0, gap=14):
+    """Dot leader between a table-of-contents entry and its page number."""
+    col = color or C["sand"]
+    x = min(x_from, x_to)
+    while x <= max(x_from, x_to):
+        c.shape("ellipse", [x - r, y - r, x + r, y + r], fill=col)
+        x += gap
+
+
+def waveform(c, x0, x1, cy, n=34, h_max=120, seed=5, lit=(10, 23)):
+    """An audio waveform: bars of pseudo-random height, the coded stretch in gold foil.
+    `lit` is the half-open bar range that reads as 'this part has been coded'."""
+    step = (x1 - x0) / n
+    bw = step * 0.52
+    for i in range(n):
+        q = (math.sin(i * 1.27 + seed) * 0.5 + math.sin(i * 0.41 + seed * 2) * 0.5)
+        hh = h_max * (0.22 + 0.78 * abs(q))
+        cx = x0 + step * (i + 0.5)
+        on = lit[0] <= i < lit[1]
+        c.shape("round", [cx - bw / 2, cy - hh / 2, cx + bw / 2, cy + hh / 2],
+                gradient=GOLD if on else None, fill=None if on else C["sand"],
+                angle=90, radius=bw / 2)
+
+
+def ring_arrow(c, cx, cy, r, deg, size=20, stops=GOLD):
+    """A triangular head sitting on a ring, pointing the way round."""
+    a = math.radians(deg)
+    px, py = cx + r * math.cos(a), cy + r * math.sin(a)
+    t = a - math.pi / 2                      # tangent, anticlockwise -- the way Arabic turns
+    tip = (px + size * math.cos(t), py + size * math.sin(t))
+    b1 = (px + size * 0.62 * math.cos(t + 2.3), py + size * 0.62 * math.sin(t + 2.3))
+    b2 = (px + size * 0.62 * math.cos(t - 2.3), py + size * 0.62 * math.sin(t - 2.3))
+    c.shape("poly", [tip, b1, b2], gradient=stops, angle=30)
+
+
+def column(c, cx, top, bottom, w=200, cap=46, dark=True):
+    """A fluted column: gold capital, emerald shaft with foil flutes, gold foot."""
+    hw = w / 2
+    c.shape("round", [cx - hw - 16, top - cap, cx + hw + 16, top], gradient=GOLD, angle=0,
+            radius=10, shadow=dict(offset=(0, 10), blur=18, alpha=90, color="#04140C"))
+    c.shape("rect", [cx - hw, top, cx + hw, bottom],
+            gradient=[C["emerald"], C["forest"], C["deep"]], angle=0)
+    for k in range(5):
+        fx = cx - hw + 22 + k * (w - 44) / 4
+        c.shape("rect", [fx - 1.6, top + 16, fx + 1.6, bottom - 16], fill=C["gold_dk"], opacity=150)
+    c.shape("round", [cx - hw - 20, bottom - 8, cx + hw + 20, bottom + 24], gradient=GOLD,
+            angle=0, radius=8)
+
+
+# ------------------------------------------------------------------ E1 the title, carved
+def title_cartouche(p):
+    """A vague title struck out on a paper strip, and the sharpened one carved inside a
+    mihrab cartouche of gold foil -- the one object on the page that catches the light."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=100)
+    c.girih(alpha=26, cell=158, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=138, size=64, maxw=940, subw=880)
+
+    # the title as it arrives: wide, unsearchable, struck through
+    sx0, sx1, sy = 70, 640, 428
+    c.shape("round", [sx0, sy, sx1, sy + 78], fill=C["sand"], radius=16,
+            shadow=dict(offset=(0, 6), blur=12, alpha=50, color="#6B5C3A"))
+    fs = 27
+    while fs > 17 and measure(p["vague"], font("cairo", fs, 700))[0] > sx1 - sx0 - 56:
+        fs -= 1
+    fv = font("cairo", fs, 700)
+    c.text((sx1 - 26, sy + 40), p["vague"], fv, fill="#857E68", anchor="rm")
+    vw = measure(p["vague"], fv)[0]
+    c.shape("rect", [sx1 - 26 - vw, sy + 37, sx1 - 26, sy + 42], fill=C["red"])
+    c.text((sx0 + 24, sy + 40), p["vague_tag"], font("cairo", 21, 800), fill=C["red"], anchor="lm")
+
+    # the cartouche
+    ax0, ax1, ay0, ay1 = 70, 640, 538, 1070
+    c.shape("poly", arch_path(ax0 - 13, ay0 - 13, ax1 + 13, ay1), gradient=GOLD, angle=20,
+            shadow=dict(offset=(0, 18), blur=32, alpha=90, color="#6B5C3A"))
+    c.shape("poly", arch_path(ax0, ay0, ax1, ay1), gradient=[C["forest"], C["deep"]], angle=110)
+    c.shape("poly", arch_path(ax0 + 15, ay0 + 16, ax1 - 15, ay1 - 15), outline=C["gold_lt"], width=1.6)
+    mid = (ax0 + ax1) / 2
+    c.star8(mid, ay0 + 112, 28, gradient=GOLD_SOFT)
+    c.star8(mid, ay0 + 112, 11, fill=C["deep"])
+    c.text((mid, ay0 + 184), p["carved_tag"], font("cairo", 24, 800), fill=C["gold_lt"], anchor="mm")
+
+    y = ay0 + 238
+    for i, line in enumerate(p["carved"]):
+        fs = 39
+        while fs > 22 and measure(line, font("cairo", fs, 900))[0] > ax1 - ax0 - 120:
+            fs -= 1
+        f = font("cairo", fs, 900)
+        if i == 0:
+            gold_text(c, (mid, y), line, f, anchor="ma", shadow=False)
+        else:
+            c.text((mid, y), line, f, fill=C["ivory"], anchor="ma")
+        y += fs * 1.30
+
+    fchip = font("cairo", 22, 800)
+    xs = [mid + 176, mid, mid - 176]
+    for x, tag in zip(xs, p["added"]):
+        chip(c, x, ay1 - 48, tag, fchip, fill=C["gold_lt"], fg="#5C4714", padx=14, h=46)
+
+    c.photo(p["photo"], cx=876, bottom=1152, height=556)
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E2 what holds a study up
+def justify_pillars(p):
+    """Three lit columns on one plinth: the parts of chapter one that a committee actually
+    weighs. The light falls on the capitals, so the eye lands on the three labels."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["forest"]], angle=108)
+    c.girih(alpha=22, cell=172)
+    c.glow(540, 760, 430, C["jade"], 80)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_center(c, p, y0=152, size=62, dark=True, maxw=920)
+
+    plinth_y = 1032
+    xs = (808, 540, 272)          # RTL: the first pillar stands on the right
+    tops = (626, 584, 642)
+    for cx, top, pill in zip(xs, tops, p["pillars"]):
+        c.glow(cx, top - 10, 118, C["gold_lt"], 54)
+        column(c, cx, top, plinth_y, w=198, cap=46)
+        fs = 26
+        while fs > 18 and measure(pill["label"], font("cairo", fs, 900))[0] > 206:
+            fs -= 1
+        c.text((cx, top - 23), pill["label"], font("cairo", fs, 900), fill=C["deep"], anchor="mm")
+        c.text((cx, top + 70), pill["num"], font("cairo", 60, 900), fill=C["gold_lt"], anchor="mm")
+        c.shape("rect", [cx - 42, top + 116, cx + 42, top + 119], fill=C["gold_dk"])
+        yy = top + 144
+        for line in pill["lines"]:
+            fs = 23
+            while fs > 15 and measure(line, font("cairo", fs, 700))[0] > 172:
+                fs -= 1
+            c.text((cx, yy), line, font("cairo", fs, 700), fill=C["mint"], anchor="ma")
+            yy += fs * 1.62
+
+    c.shape("round", [78, plinth_y + 18, W - 78, plinth_y + 62], gradient=GOLD, angle=0, radius=10,
+            shadow=dict(offset=(0, 10), blur=20, alpha=90, color="#04140C"))
+    c.text((540, plinth_y + 40), p["plinth"], font("cairo", 27, 900), fill=C["deep"], anchor="mm")
+    c.text((540, plinth_y + 94), p["note"], font("cairo", 25, 800), fill=C["gold_lt"], anchor="ma")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E3 the reliability line
+def alpha_scale(p):
+    """One long scale with the accepted line marked on it. The gold needle at 0.70 is the
+    focal point: the single number that decides whether an instrument can be used at all."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=118)
+    c.girih(alpha=24, cell=166)
+    c.glow(540, 620, 360, C["jade"], 62)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=146, size=66, dark=True, maxw=930, subw=880)
+
+    bx0, bx1, by = 92, 988, 592
+    bh = 78
+    stops = [(0.00, 0.33, C["red"], p["zones"][0]), (0.33, 0.50, C["gold_dk"], p["zones"][1]),
+             (0.50, 0.67, C["jade"], p["zones"][2]), (0.67, 1.00, C["gold"], p["zones"][3])]
+    c.shape("round", [bx0 - 5, by - bh / 2 - 5, bx1 + 5, by + bh / 2 + 5], gradient=GOLD, angle=0,
+            radius=bh / 2 + 5, shadow=dict(offset=(0, 12), blur=22, alpha=95, color="#04140C"))
+    for a, b, col, lab in stops:
+        xa, xb = bx0 + (bx1 - bx0) * a, bx0 + (bx1 - bx0) * b
+        c.shape("rect", [xa, by - bh / 2, xb, by + bh / 2], fill=col)
+        fs = 24
+        while fs > 15 and measure(lab, font("cairo", fs, 900))[0] > xb - xa - 18:
+            fs -= 1
+        c.text(((xa + xb) / 2, by + 2), lab, font("cairo", fs, 900),
+               fill=C["deep"] if col in (C["gold"], C["jade"]) else C["ivory"], anchor="mm")
+    # round the two outer ends back off
+    c.shape("round", [bx0, by - bh / 2, bx1, by + bh / 2], outline=C["deep"], width=2,
+            radius=bh / 2)
+    for a, t in zip((0.0, 0.33, 0.50, 0.67, 1.0), p["ticks"]):
+        x = bx0 + (bx1 - bx0) * a
+        c.shape("rect", [x - 1.5, by + bh / 2 + 8, x + 1.5, by + bh / 2 + 24], fill=C["gold_lt"])
+        c.text((x, by + bh / 2 + 32), t, font("latin", 21), fill=C["gold_lt"], anchor="ma")
+
+    nx = bx0 + (bx1 - bx0) * 0.50
+    chip(c, nx, by - 108, p["marker"], font("cairo", 26, 900), gradient=GOLD, fg=C["deep"],
+         padx=26, h=58, shadow=dict(offset=(0, 8), blur=14, alpha=85, color="#04140C"))
+    c.shape("poly", [(nx, by - bh / 2 - 8), (nx - 17, by - 72), (nx + 17, by - 72)],
+            gradient=GOLD, angle=90)
+
+    ty = 712
+    for i, tile in enumerate(p["tiles"]):
+        tx0 = 92 + (2 - i) * 302        # RTL: tile 1 on the right
+        tx1 = tx0 + 296
+        c.shape("round", [tx0, ty, tx1, ty + 168], fill=C["deep"], radius=20, opacity=225,
+                outline=C["gold_dk"], width=1.8)
+        c.shape("ellipse", [tx1 - 76, ty - 22, tx1 - 32, ty + 22], gradient=GOLD_SOFT, angle=45)
+        c.text((tx1 - 54, ty + 2), tile["num"], font("cairo", 26, 900), fill=C["deep"], anchor="mm")
+        fs = 27
+        while fs > 18 and measure(tile["title"], font("cairo", fs, 900))[0] > 256:
+            fs -= 1
+        c.text((tx1 - 22, ty + 66), tile["title"], font("cairo", fs, 900), fill=C["gold_lt"], anchor="ra")
+        fs = 21
+        while fs > 14 and measure(tile["body"], font("cairo", fs, 700))[0] > 256:
+            fs -= 1
+        c.text((tx1 - 22, ty + 112), tile["body"], font("cairo", fs, 700), fill=C["mint"], anchor="ra")
+
+    c.photo(p["photo"], box=(0, 898, W, 1150), cx=0.5, bottom=0.10, fade_top=0.34, shadow=False)
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E4 the interview, coded
+def interview_wave(p):
+    """A recorded interview drawn as its own waveform, the coded stretch picked out in gold
+    foil, with the quote above it and the themes it produced listed below."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=96)
+    c.girih(alpha=24, cell=154, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=136, size=62, maxw=940, subw=860)
+
+    qx0, qx1, qy = 70, 646, 452
+    c.shape("round", [qx0, qy, qx1, qy + 174], fill="#FFFFFF", radius=22,
+            shadow=dict(offset=(0, 14), blur=26, alpha=80, color="#6B5C3A"))
+    c.shape("rect", [qx1 - 8, qy + 16, qx1 - 2, qy + 158], gradient=GOLD, angle=90)
+    c.text((qx1 - 34, qy + 6), "”", font("latin", 58), fill=C["gold"], anchor="ra")
+    yy = qy + 58
+    for line in p["quote"]:
+        fs = 25
+        while fs > 17 and measure(line, font("cairo", fs, 700))[0] > qx1 - qx0 - 76:
+            fs -= 1
+        c.text((qx1 - 34, yy), line, font("cairo", fs, 700), fill=C["ink"], anchor="ra")
+        yy += fs * 1.5
+    c.text((qx0 + 24, qy + 148), p["speaker"], font("cairo", 20, 800), fill=C["muted"], anchor="lm")
+
+    wy = 722
+    c.shape("rect", [78, wy - 1.4, 648, wy + 1.4], fill=C["sand"])
+    waveform(c, 82, 644, wy, n=32, h_max=118, seed=4, lit=(9, 21))
+    c.text((648, wy + 76), p["wave_tag"], font("cairo", 22, 800), fill=C["gold_dk"], anchor="ra")
+
+    fy = font("cairo", 27, 800)
+    for i, step in enumerate(p["steps"]):
+        bullet_row(c, 646, 866 + i * 64, step, fy, C["forest"], gap=46)
+
+    chip(c, 358, 1062, p["pill"], font("cairo", 29, 900), gradient=[C["emerald"], C["forest"]],
+         fg=C["ivory"], padx=32, h=64, shadow=dict(offset=(0, 10), blur=18, alpha=70, color="#6B5C3A"))
+
+    c.photo(p["photo"], cx=880, bottom=1152, height=566)
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E5 two gates
+def journal_gate(p):
+    """Two doorways: the flagged one on the left, and on the right -- where an Arabic reader
+    looks first -- the gold mihrab with the four Scopus quartiles set inside it."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=104)
+    c.girih(alpha=22, cell=176)
+    c.glow(786, 760, 330, C["gold"], 54)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_center(c, p, y0=146, size=60, dark=True, maxw=920)
+
+    ay0, ay1 = 492, 1080
+    # the flagged journal, left
+    lx0, lx1 = 70, 500
+    c.shape("poly", arch_path(lx0, ay0, lx1, ay1), fill="#0A2115")
+    c.shape("poly", arch_path(lx0, ay0, lx1, ay1), outline=C["red"], width=3)
+    c.text(((lx0 + lx1) / 2, ay0 + 108), "✕", font("latin", 58), fill=C["red"], anchor="mm")
+    chip(c, (lx0 + lx1) / 2, 462, p["bad_tag"], font("cairo", 25, 900), fill=C["red"],
+         fg="#FFFFFF", padx=24, h=54)
+    yy = ay0 + 232
+    for line in p["bad"]:
+        fs = 23
+        while fs > 15 and measure(line, font("cairo", fs, 800))[0] > lx1 - lx0 - 70:
+            fs -= 1
+        c.text(((lx0 + lx1) / 2, yy), line, font("cairo", fs, 800), fill=C["red_lt"], anchor="ma")
+        yy += fs * 2.35
+    c.text(((lx0 + lx1) / 2, ay1 - 98), p["bad_note"], font("cairo", 23, 800),
+           fill="#9A7070", anchor="ma")
+
+    # the indexed journal, right
+    rx0, rx1 = 580, 1010
+    c.shape("poly", arch_path(rx0 - 13, ay0 - 13, rx1 + 13, ay1), gradient=GOLD, angle=20,
+            shadow=dict(offset=(0, 18), blur=34, alpha=95, color="#04140C"))
+    c.shape("poly", arch_path(rx0, ay0, rx1, ay1), gradient=[C["forest"], C["deep"]], angle=112)
+    c.shape("poly", arch_path(rx0 + 14, ay0 + 15, rx1 - 14, ay1 - 14), outline=C["gold_lt"], width=1.6)
+    chip(c, (rx0 + rx1) / 2, 462, p["good_tag"], font("cairo", 25, 900), gradient=GOLD,
+         fg=C["deep"], padx=24, h=54)
+    mid = (rx0 + rx1) / 2
+    c.star8(mid, ay0 + 104, 26, gradient=GOLD_SOFT)
+    c.text((mid, ay0 + 176), p["index_label"], font("latin", 26), fill=C["gold_lt"], anchor="ma")
+    for i, q in enumerate(p["quartiles"]):
+        qx = mid + (96 if i % 2 == 0 else -96)
+        qy = ay0 + 288 + (i // 2) * 128
+        c.shape("round", [qx - 62, qy - 46, qx + 62, qy + 46], gradient=GOLD_SOFT, angle=40,
+                radius=16, shadow=dict(offset=(0, 8), blur=14, alpha=80, color="#04140C"))
+        c.text((qx, qy + 2), q, font("latin", 38), fill=C["deep"], anchor="mm")
+    c.text((mid, ay1 - 96), p["index_note"], font("cairo", 23, 800), fill=C["mint"], anchor="ma")
+
+    chip(c, 540, 1128, p["pill"], font("cairo", 28, 900), gradient=[C["emerald"], C["forest"]],
+         fg=C["ivory"], padx=30, h=60, outline=C["gold"], ow=1.8)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E6 the bound volume
+def binding_spine(p):
+    """The thesis as the committee receives it: bound, gold-spined, and opened on its own
+    index with the dot leaders running to the page numbers."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=122)
+    c.girih(alpha=24, cell=168)
+    c.glow(380, 760, 340, C["jade"], 58)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=142, size=66, dark=True, maxw=940, subw=880)
+
+    px0, px1, py0, py1 = 118, 648, 448, 1074
+    c.shape("round", [px0 - 10, py0 + 10, px1, py1], fill="#CFC3A4", radius=10)   # page stack
+    c.shape("round", [px0 - 5, py0 + 5, px1, py1 - 5], fill="#E6DCC2", radius=10)
+    c.shape("round", [px0, py0, px1, py1], fill=C["ivory"], radius=10,
+            shadow=dict(offset=(0, 18), blur=32, alpha=100, color="#04140C"))
+    # the bound edge: gold foil spine on the right, the way an Arabic book is bound
+    c.shape("rect", [px1 - 64, py0, px1, py1], gradient=[C["gold_dk"], C["gold"], C["gold_lt"]],
+            angle=0)
+    for yy in (py0 + 110, (py0 + py1) / 2, py1 - 110):
+        c.shape("rect", [px1 - 60, yy - 3, px1 - 4, yy + 3], fill=C["deep"], opacity=150)
+    c.shape("rect", [px1 - 66, py0, px1 - 62, py1], fill="#6B5C3A", opacity=170)
+
+    c.text((px1 - 94, py0 + 34), p["page_title"], font("cairo", 31, 900), fill=C["forest"], anchor="ra")
+    c.shape("rect", [px0 + 34, py0 + 92, px1 - 94, py0 + 95], fill=C["sand"])
+    fe = font("cairo", 24, 800)
+    fn = font("latin", 22)
+    for i, row in enumerate(p["index"]):
+        ry = py0 + 146 + i * 76
+        c.text((px1 - 94, ry), row["t"], fe, fill=C["ink"], anchor="rm")
+        tw = measure(row["t"], fe)[0]
+        c.text((px0 + 36, ry), row["p"], fn, fill=C["gold_dk"], anchor="lm")
+        nw = measure(row["p"], fn)[0]
+        leader(c, px0 + 46 + nw, px1 - 104 - tw, ry + 2)
+    yy = py0 + 146 + len(p["index"]) * 76 + 26
+    for line in p["extras"]:
+        bullet_row(c, px1 - 94, yy, line, font("cairo", 23, 800), C["forest"], gap=40)
+        yy += 58
+
+    c.photo(p["photo"], cx=882, bottom=1152, height=548)
+    chip(c, 268, 1114, p["pill"], font("cairo", 26, 900), gradient=GOLD, fg=C["deep"],
+         padx=26, h=56, shadow=dict(offset=(0, 8), blur=14, alpha=80, color="#04140C"))
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E7 the revision loop
+def feedback_loop(p):
+    """Supervisor notes drawn as a closed circuit: four stations on one gold ring, arrows
+    showing which way it turns, and the approved copy sealed in the middle."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=104)
+    c.girih(alpha=26, cell=150, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_center(c, p, y0=138, size=58, dark=False, maxw=900)
+
+    cx, cy, r = 540, 760, 230
+    c.ring(cx, cy, r, 11, stops=GOLD, angle=40, shadow=False)
+    for d in (315, 45, 135, 225):
+        ring_arrow(c, cx, cy, r, d, size=23)
+
+    for i, (deg, st) in enumerate(zip((270, 180, 90, 0), p["stations"])):
+        a = math.radians(deg)
+        sx, sy = cx + r * math.cos(a), cy + r * math.sin(a)
+        c.shape("ellipse", [sx - 88, sy - 88, sx + 88, sy + 88], gradient=GOLD, angle=40,
+                shadow=dict(offset=(0, 12), blur=22, alpha=80, color="#6B5C3A"))
+        c.shape("ellipse", [sx - 79, sy - 79, sx + 79, sy + 79],
+                gradient=[C["emerald"], C["deep"]], angle=120)
+        c.shape("ellipse", [sx - 70, sy - 70, sx + 70, sy + 70], outline=C["gold_lt"], width=1.5)
+        c.text((sx, sy - 44), st["num"], font("cairo", 27, 900), fill=C["gold_lt"], anchor="mm")
+        yy = sy - 18
+        for line in st["lines"]:
+            fs = 25
+            while fs > 15 and measure(line, font("cairo", fs, 900))[0] > 136:
+                fs -= 1
+            c.text((sx, yy), line, font("cairo", fs, 900), fill=C["ivory"], anchor="ma")
+            yy += fs * 1.42
+
+    seal(c, cx, cy, 94, p["seal1"], p["seal2"], light=True)
+    c.text((540, 1100), p["note"], font("cairo", 27, 800), fill=C["forest"], anchor="ma")
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+TEMPLATES.update({
+    "title_cartouche": title_cartouche,
+    "justify_pillars": justify_pillars,
+    "alpha_scale": alpha_scale,
+    "interview_wave": interview_wave,
+    "journal_gate": journal_gate,
+    "binding_spine": binding_spine,
+    "feedback_loop": feedback_loop,
+})

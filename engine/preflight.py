@@ -31,7 +31,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              # batch-05: the time-pressure checklist sheet and the presentation deck
              "checklist", "deck",
              # asa batch-04: cards whose whole box carries readable text
-             "varnode", "steprow", "modelmini", "datasheet"}
+             "varnode", "steprow", "modelmini", "datasheet",
+             # asa batch-05: every new card whose whole box carries readable text
+             "msgcard", "flagrow", "gatecard", "indexcard", "hardcover"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 

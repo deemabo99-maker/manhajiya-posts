@@ -27,7 +27,7 @@ _vig_cache = {}
 def drift(frame, t, dur, kind="push", amount=0.06, angle=0.0):
     """Crop a slowly changing window out of the frame and blow it back up.
 
-    kind: push (in), pull (out), pan (sideways), or float (a slow drifting arc).
+    kind: push (in), pull (out), pan (sideways), arc (a lifting curve), or float.
     amount: how far it travels over the scene, as a fraction of the frame.
     """
     if amount <= 0:
@@ -42,6 +42,12 @@ def drift(frame, t, dur, kind="push", amount=0.06, angle=0.0):
         z = 1 + amount
         ox = (e - 0.5) * amount * RW * math.cos(angle)
         oy = (e - 0.5) * amount * RH * math.sin(angle) * 0.4
+    elif kind == "arc":
+        # week 5: the frame eases up and across on a shallow curve while it opens out --
+        # a camera lifting off a desk, not a zoom.
+        z = 1 + amount * (1 - e * 0.65)
+        ox = math.sin(e * math.pi) * amount * RW * 0.30
+        oy = (0.5 - e) * amount * RH * 0.55
     elif kind == "float":
         z = 1 + amount * 0.7
         ox = math.sin(t * 0.55 + angle) * amount * RW * 0.25
