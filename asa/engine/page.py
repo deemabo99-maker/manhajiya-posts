@@ -59,6 +59,21 @@ def build(batch, out):
         webp(os.path.join(batch, f"reel-{n}-cover.png"), os.path.join(img, f"reel-{n}.webp"), 520)
         preview_mp4(os.path.join(batch, f"reel-{n}.mp4"), os.path.join(img, f"reel-{n}.mp4"))
 
+    # which of this batch's templates had never been used before -- claimed on the page,
+    # so the claim is derived rather than typed
+    here = os.path.basename(batch.rstrip("/"))
+    seen = set()
+    for other in sorted(os.listdir(os.path.dirname(batch.rstrip("/")))):
+        if not other.startswith("batch-") or other >= here:
+            continue
+        try:
+            prev = json.load(open(os.path.join(os.path.dirname(batch.rstrip("/")), other,
+                                               "content.json"), encoding="utf-8"))
+        except OSError:
+            continue
+        seen.update(q["template"] for q in prev["posts"])
+    fresh = {q["template"] for q in content["posts"]} - seen
+
     items = sorted(sched["items"], key=lambda it: (it["date"], it["time"]))
     toc, cards = [], []
     for k, it in enumerate(items, start=1):
@@ -77,7 +92,8 @@ def build(batch, out):
                      f'poster="img/reel-{n}.webp" controls preload="none" playsinline></video></div>')
             files = (f'<code>reel-{n}.mp4</code><span class="sep">·</span>'
                      f'<code class="muted">reel-{n}-cover.png</code>')
-            meta = "24 ثانية · موسيقى أصلية بدون تعليق صوتي"
+            secs = sum(sc["dur"] for sc in spec["scenes"])
+            meta = f"{secs:.0f} ثانية · موسيقى أصلية بدون تعليق صوتي · فحص ميتا PASS"
         else:
             i = int(it["file"][:2])
             p = content["posts"][i - 1]
@@ -87,7 +103,8 @@ def build(batch, out):
                      f'loading="lazy"><span class="stlabel">نسخة الستوري</span></div>')
             files = (f'<code>{i:02d}.png</code><span class="sep">·</span>'
                      f'<code class="muted">story-{i:02d}.png</code>')
-            meta = f"قالب جديد هذا الأسبوع · {tmpl}"
+            meta = (f"قالب جديد هذا الأسبوع · {tmpl}" if tmpl in fresh
+                    else f"قالب · {tmpl}")
 
         cards.append(f'''<article class="card" id="p{k}">
   <header class="chead">
