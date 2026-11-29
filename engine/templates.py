@@ -1147,7 +1147,185 @@ def laptop_class(p):
     return c
 
 
+# ------------------------------------------------------------------ batch-06
+def funnel_filter(p):
+    """Vivid purple: a big glass funnel is the focal point — rough draft items drop in at the
+    top (some struck out on the way), a ring of reviewer seals sits on the funnel's waist,
+    and one validated tool card comes out of the spout (an infographic of arbitration)."""
+    c = Canvas(C["purple"])
+    c.gradient_bg([C["violet"], C["purple"], "#5E1A7E"], angle=120)
+    c.glow(540, 760, 430, C["pink"], 110)
+    c.glow(940, 300, 260, C["orange"], 70)
+    c.dots(70, 1110, 6, 3, gap=22, color="#FFFFFF", alpha=80)
+    c.plus(1010, 520, color="#FFFFFF")
+    c.tri(70, 640, 18, color=C["gold"], rot=20)
+
+    c.logo(150, 112, 150)
+    c.text((W - 66, 40), p["title1"], font("kufi", 82, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=90, color="#2A0838"))
+    c.text((W - 66, 158), p["title2"], font("kufi", 58, 900), fill=C["gold"], anchor="ra")
+
+    # funnel body: wide mouth at y 420, waist at y 800, spout to 900
+    top_y, mid_y, sp_y = 430, 790, 885
+    L, R = 170, 910
+    wl, wr = 470, 610
+    c.shape("poly", [(L, top_y), (R, top_y), (wr, mid_y), (wr, sp_y), (wl, sp_y), (wl, mid_y)],
+            fill=(255, 255, 255, 46), shadow=dict(offset=(0, 18), blur=30, alpha=90, color="#2A0838"))
+    c.shape("poly", [(L + 18, top_y + 14), (L + 60, top_y + 14), (wl + 16, mid_y), (wl + 4, mid_y)],
+            fill=(255, 255, 255, 70))                                    # glass highlight
+    c.shape("ellipse", [L - 6, top_y - 34, R + 6, top_y + 34], fill=(255, 255, 255, 60),
+            outline="#FFFFFF", width=4)
+    # draft items falling into the mouth
+    df = font("almarai-xb", 27)
+    drops = p["drafts"]
+    pos = [(300, 300, -8), (540, 270, 4), (780, 300, 9), (420, 370, 6), (680, 372, -6)]
+    for (x, y, rot), (txt, bad) in zip(pos, drops):
+        wv, _ = measure(txt, df)
+        x0, x1 = x - wv / 2 - 24, x + wv / 2 + 24
+        c.shape("round", [x0, y - 26, x1, y + 26], fill="#FFFFFF" if not bad else (255, 255, 255, 120), radius=14,
+                shadow=dict(offset=(0, 8), blur=12, alpha=70, color="#2A0838"))
+        c.text((x, y), txt, df, fill=C["plum"] if not bad else "#8E7A9A", anchor="mm")
+        if bad:
+            c.line([(x0 + 10, y + 4), (x1 - 10, y - 4)], C["pink"], 6)
+    # reviewer seals on the waist (the panel of faculty members)
+    seal_y = 640
+    labels = p["seals"]
+    xs = [380, 540, 700]
+    for x, lab in zip(xs, labels):
+        r = 62
+        c.shape("ellipse", [x - r, seal_y - r, x + r, seal_y + r], fill="#FFFFFF",
+                shadow=dict(offset=(0, 10), blur=16, alpha=110, color="#2A0838"))
+        c.ring(x, seal_y, r, 9, stops=RING, angle=45)
+        # mortarboard
+        c.shape("poly", [(x - 30, seal_y - 14), (x, seal_y - 30), (x + 30, seal_y - 14), (x, seal_y + 2)], fill=C["plum"])
+        c.shape("rect", [x - 16, seal_y - 6, x + 16, seal_y + 10], fill=C["plum"])
+        c.text((x, seal_y + 34), lab, font("almarai-xb", 19), fill=C["plum"], anchor="mm")
+    c.text((540, 540), p["panel"], font("almarai-xb", 30), fill="#FFFFFF", anchor="mm")
+    # output card from the spout
+    ox0, oy0, ox1, oy1 = 250, 930, 830, 1110
+    c.shape("round", [ox0, oy0, ox1, oy1], fill="#FFFFFF", radius=30,
+            shadow=dict(offset=(0, 20), blur=30, alpha=130, color="#1C0526"))
+    c.shape("round", [ox0, oy0, ox1, oy0 + 16], gradient=RING, angle=0, radius=8)
+    c.text((ox1 - 36, oy0 + 52), p["out_title"], font("kufi", 42, 900), fill=C["plum"], anchor="rm")
+    c.text((ox1 - 36, oy0 + 116), p["out_sub"], font("almarai-bold", 28), fill=C["muted"], anchor="rm")
+    cx, cy, r = ox0 + 86, (oy0 + oy1) / 2 + 6, 54
+    c.shape("ellipse", [cx - r, cy - r, cx + r, cy + r], gradient=WARM, angle=45)
+    c.text((cx, cy + 3), "✓", font("latin", 56), fill="#FFFFFF", anchor="mm")
+    # arrow from spout to card
+    c.shape("poly", [(520, 896), (560, 896), (540, 924)], fill=C["gold"])
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def cutout_paper(p):
+    """Light: a full thesis page with a dashed cut line and a pair of scissors; the cut-out
+    piece lifts off the page, tilted, already set as a journal article with Q1/Q2/Q3/Q4 tabs
+    (extracting a publishable paper from a thesis)."""
+    from PIL import Image as _I, ImageDraw as _D, ImageFilter as _F
+    from kit import S as _S, rgb as _rgb
+    c = Canvas(C["paper"])
+    c.gradient_bg(["#FFFFFF", C["paper"], C["mist"]], angle=90)
+    c.glow(300, 820, 380, C["pink"], 45)
+    c.glow(860, 520, 330, C["purple"], 40)
+    c.dots(900, 1110, 6, 3, gap=22, color=C["purple"], alpha=90)
+    c.plus(70, 470, color=C["ink"])
+    c.tri(1010, 1000, 18, color=C["orange"], rot=30)
+
+    c.logo(150, 112, 150)
+    c.text((W - 66, 40), p["title1"], font("kufi", 80, 900), fill=C["plum"], anchor="ra")
+    c.text((W - 66, 156), p["title2"], font("kufi", 62, 900), gradient=[C["magenta"], C["purple"], C["violet"]],
+           angle=0, anchor="ra")
+
+    # the thesis page (left/back), with a window cut out of it
+    px0, py0, px1, py1 = 90, 330, 640, 1100
+    c.shape("round", [px0, py0, px1, py1], fill="#FFFFFF", radius=18,
+            shadow=dict(offset=(0, 18), blur=28, alpha=60, color="#2A0F3A"))
+    c.text((px0 + 40, py0 + 46), p["page_head"], font("kufi", 30, 900), fill=C["plum"], anchor="lm")
+    for i in range(13):
+        y = py0 + 100 + i * 40
+        if 470 <= y <= 800:
+            continue
+        ww = 470 if i % 4 else 380
+        c.shape("round", [px1 - 34 - ww, y, px1 - 34, y + 13], fill="#E4DCEA", radius=6)
+    # cut window: dashed outline + shadow hole
+    cx0, cy0, cx1, cy1 = 130, 470, 600, 790
+    c.shape("round", [cx0, cy0, cx1, cy1], fill="#EAE3EF", radius=10)
+    dash = 18
+    x = cx0
+    while x < cx1:
+        c.line([(x, cy0), (min(x + dash, cx1), cy0)], C["purple"], 4)
+        c.line([(x, cy1), (min(x + dash, cx1), cy1)], C["purple"], 4)
+        x += dash * 2
+    y = cy0
+    while y < cy1:
+        c.line([(cx0, y), (cx0, min(y + dash, cy1))], C["purple"], 4)
+        c.line([(cx1, y), (cx1, min(y + dash, cy1))], C["purple"], 4)
+        y += dash * 2
+    # the lifted article, drawn on its own layer and rotated
+    aw, ah = 520, 640
+    k = _S
+    art = _I.new("RGBA", (aw * k, ah * k), (0, 0, 0, 0))
+    d = _D.Draw(art)
+    d.rounded_rectangle([0, 0, aw * k - 1, ah * k - 1], radius=22 * k, fill="#FFFFFF")
+    band = _I.new("RGBA", (aw * k, 120 * k))
+    from kit import linear_gradient as _lg
+    band = _lg((aw * k, 120 * k), [C["plum"], C["purple"]], 0)
+    m = _I.new("L", band.size, 0)
+    _D.Draw(m).rounded_rectangle([0, 0, aw * k - 1, 160 * k], radius=22 * k, fill=255)
+    art.paste(band, (0, 0), m)
+    ar = {"direction": "rtl", "language": "ar"}
+    d.text((aw * k - 30 * k, 40 * k), p["journal"], font=font("latin", 26), fill="#FFFFFF", anchor="rm")
+    d.text((aw * k - 30 * k, 84 * k), p["art_kicker"], font=font("almarai-xb", 24), fill=_rgb(C["gold"]), anchor="rm", **ar)
+    d.text((aw * k - 30 * k, 170 * k), p["art_title"][0], font=font("kufi", 38, 900), fill=_rgb(C["plum"]), anchor="rm", **ar)
+    d.text((aw * k - 30 * k, 226 * k), p["art_title"][1], font=font("kufi", 38, 900), fill=_rgb(C["plum"]), anchor="rm", **ar)
+    d.text((aw * k - 30 * k, 290 * k), "Abstract", font=font("latin", 24), fill=_rgb(C["magenta"]), anchor="rm")
+    for i in range(6):
+        yy = (330 + i * 34) * k
+        ww = (440 if i % 3 else 360) * k
+        d.rounded_rectangle([aw * k - 30 * k - ww, yy, aw * k - 30 * k, yy + 12 * k], radius=6 * k, fill="#E4DCEA")
+    # Q tabs on the article foot
+    qs = ["Q1", "Q2", "Q3", "Q4"]
+    tw = 104
+    for i, q in enumerate(qs):
+        x1 = aw - 30 - i * (tw + 12)
+        col = RING[i]
+        d.rounded_rectangle([(x1 - tw) * k, 560 * k, x1 * k, 612 * k], radius=26 * k, fill=_rgb(col))
+        d.text(((x1 - tw / 2) * k, 587 * k), q, font=font("latin", 26), fill="#FFFFFF", anchor="mm")
+    d.text((aw * k - 30 * k, 526 * k), "Scopus", font=font("latin", 24), fill=_rgb(C["muted"]), anchor="rm")
+    rot = -7
+    art = art.rotate(rot, resample=_I.BICUBIC, expand=True)
+    sh = _I.new("RGBA", art.size, (0, 0, 0, 0))
+    sh.putalpha(art.getchannel("A").point(lambda v: int(v * 0.35)))
+    sh = _I.merge("RGBA", (*_I.new("RGB", art.size, (42, 15, 58)).split(), sh.getchannel("A"))).filter(_F.GaussianBlur(22 * k))
+    ax, ay = 455, 375
+    c.im.alpha_composite(sh, (ax * k + 10 * k, ay * k + 34 * k))
+    c.im.alpha_composite(art, (ax * k, ay * k))
+    # scissors on the cut line (two blades + two rings)
+    sx, sy = 190, 760
+    c.shape("ellipse", [sx - 4, sy - 66, sx + 44, sy - 18], outline=C["pink"], width=9)
+    c.shape("ellipse", [sx + 18, sy - 40, sx + 66, sy + 8], outline=C["orange"], width=9)
+    c.shape("poly", [(sx + 6, sy - 26), (sx - 70, sy + 40), (sx - 60, sy + 48), (sx + 18, sy - 14)], fill=C["ink"])
+    c.shape("poly", [(sx + 22, sy - 20), (sx - 54, sy + 56), (sx - 44, sy + 62), (sx + 30, sy - 6)], fill="#4A4250")
+
+    # curved arrow from the hole to the article
+    c.line([(380, 820), (420, 880), (480, 900), (520, 890)], C["orange"], 6)
+    c.shape("poly", [(520, 872), (548, 888), (522, 908)], fill=C["orange"])
+    # tagline chips
+    cf = font("almarai-xb", 27)
+    y = 1140
+    xr = W - 70
+    for t in p["chips"]:
+        wv, _ = measure(t, cf)
+        c.shape("round", [xr - wv - 44, y - 30, xr, y + 30], fill="#FFFFFF", outline=C["purple"], width=2, radius=30)
+        c.text((xr - 22, y), t, cf, fill=C["plum"], anchor="rm")
+        xr -= wv + 60
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
 TEMPLATES = {
+    "funnel_filter": funnel_filter,
+    "cutout_paper": cutout_paper,
     "spotlight_dark": spotlight_dark,
     "steps_light": steps_light,
     "chart_gradient": chart_gradient,

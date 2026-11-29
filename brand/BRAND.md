@@ -226,7 +226,12 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    `flips` that turn it over), the time-pressure `checklist` sheet (empty boxes throb pink, draw-on ticks, highlighter
    swipe, progress bar, a WhatsApp `cta` row), the particle `morph` (a line dissolves into grains sampled from its own
    glyphs and re-forms elsewhere as another line), the presentation `deck` (slides turned over one by one), moods
-   pressure/bridge and sfx sand/flip/morph/clock (batch-05). Formats used:
+   pressure/bridge and sfx sand/flip/morph/clock (batch-05); the 3-D `book` (a bound thesis projected in true
+   perspective with yaw/pitch/scale keyframes, a page block that thickens chapter by chapter with coloured thumb-index
+   bands on the fore-edge, a cover that crossfades from blank to typeset, a back cover that carries the CTA when the book
+   is spun round) and the split-flap `flap` cell (folds through scrambled values before it lands, per-value styles, a
+   clack per fold — departures boards and flip-clock countdowns), moods bound/depart and sfx flap/riffle (batch-06).
+   Formats used:
    batch-01 text cards + table; batch-02 chart drawing itself (statistics), journal cover
    assembling → stamp climax (Scopus); batch-03 document filling itself in → red-pen review →
    submit-button CTA (study tools), unexpected scale reveal / powers-of-ten pull-back → cards
@@ -237,7 +242,11 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    time pressure — an hourglass turned over in the hook keeps draining beside the promotion file and the
    last row ticks as the WhatsApp CTA (faculty promotion research), split screen Arabic/English with each
    heading dissolving into particles through the seam and re-forming translated → a slide deck turned over,
-   the CTA landing as its last slide (certified translation & presentations). Reusing only these means the reel will move like last week's — so write the
+   the CTA landing as its last slide (certified translation & presentations); batch-06 one object built in front of
+   you → stamp climax — a 3-D thesis goes from a blank board to a titled, chapter-indexed volume, takes the
+   'جاهزة للمناقشة' stamp, then spins round so the CTA lands on its back cover (thesis from title to defence), and a
+   countdown driving the edit on a split-flap departures board — 07 → 00 while the seven proposal elements clatter in
+   and turn green, the CTA landing mid-reel as the board's green boarding row (research proposal). Reusing only these means the reel will move like last week's — so write the
    new one the format actually needs (a counter, a typewriter, a wipe, a mask reveal, a
    draw-on line, a camera push, a shake on impact) rather than forcing the idea into the
    existing set.
@@ -276,3 +285,5 @@ them by hand.
 | `thesis_cover` | dark, a 3-D bound thesis whose cover carries crossed-out draft titles and one glowing final title + sticky note (batch-05) |
 | `route_timeline` | vivid purple, an S-shaped road climbing the post with 4 numbered stations and a data sheet at the summit (batch-05) |
 | `laptop_class` | light, an open laptop playing an online class (play disc, lesson rail, progress bar) + floating chips (batch-05) |
+| `funnel_filter` | vivid purple, a glass funnel: draft items fall in (weak ones struck out), reviewer seals on the waist, a validated tool card out of the spout (batch-06) |
+| `cutout_paper` | light, a thesis page with a dashed cut-out window + scissors, the lifted piece tilted as a journal article with Q1–Q4 tabs (batch-06) |

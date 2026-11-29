@@ -35,7 +35,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              # asa batch-05: every new card whose whole box carries readable text
              "msgcard", "flagrow", "gatecard", "indexcard", "hardcover",
              # asa batch-06: the inspection cards -- each is read whole, so each is checked whole
-             "matchline", "printdisk", "quotecard", "qbubble", "deckframe"}
+             "matchline", "printdisk", "quotecard", "qbubble", "deckframe",
+             # batch-06: split-flap cells (departures board, countdown digits)
+             "flap"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 
@@ -80,6 +82,16 @@ def spec_safe_zone(spec, w=1080, h=1920):
     left, right = SIDE * w, w - SIDE * w
 
     def check(e, cy, where):
+        if e.get("type") == "book":             # batch-06: 3-D book, scaled by its keyframes + perspective
+            for kf in e.get("keys", [[0, 0, 0, 1.0, 0, 0]]):
+                k = kf[3] * 1.06                # each key's own scale, plus perspective growth
+                by = cy + (kf[5] if len(kf) > 5 else 0)
+                bx = e.get("x", w / 2) + (kf[4] if len(kf) > 4 else 0)
+                bh, bw = e.get("h", 640) * k, e.get("w", 460) * k
+                if by - bh / 2 < top or by + bh / 2 > bot or bx - bw / 2 < left or bx + bw / 2 > right:
+                    bad.append(f'{where}: book at key t={kf[0]} y {by - bh / 2:.0f}-{by + bh / 2:.0f}')
+                    break
+            return
         if e.get("type") in BOX_TYPES:
             ew, eh = e.get("w", 600), e.get("h", 900)
             ex = e.get("x", w / 2)

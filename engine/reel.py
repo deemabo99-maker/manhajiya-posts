@@ -28,6 +28,13 @@ its glyphs and re-forms elsewhere as another line — Arabic into English across
 the presentation `deck` (slides turned over one by one), moods pressure/bridge and sfx
 sand/flip/morph/clock.
 
+Batch-06 added the 3-D `book` (a bound thesis projected in true perspective — yaw/pitch/
+scale keyframes, a page block that thickens chapter by chapter with coloured index bands on
+the fore-edge, a cover that crossfades from blank to typeset, a back cover that carries the
+CTA when the book is spun round, contact shadow, face lighting) and the split-flap `flap`
+cell (folds through scrambled values before landing, per-value styles, hinge, clack per
+fold) for departures boards and flip-clock countdowns; moods bound/depart, sfx flap/riffle.
+
 Batch-02 added self-drawing ("dynamic") elements — path, chart, typewriter,
 scatter, burst — plus box/stamp sprites, the slam/drop/wipe animations, a
 scene camera (push-in + shake on impact), hard cuts, per-reel music moods
@@ -2118,11 +2125,405 @@ class DynDeck:
         place(frame, lay, x, dot + dy, al)
 
 
+# ------------------------------------------------------------------ batch-06 elements
+# book — a real 3-D object: a bound thesis projected in perspective (yaw, pitch, scale and
+#        position keyframed), its page block thickening chapter by chapter while coloured
+#        index bands appear on the fore-edge, the cover crossfading from a blank board to a
+#        typeset title, and a back cover that carries the CTA when the book is spun round.
+# flap — a split-flap (airport departures board) cell: each change folds the top half down
+#        over a few scrambled values before it lands, with a clack per fold. Rows of these
+#        make a departures board; single digits make a flip-clock countdown.
+
+def _persp_coeffs(dst, src):
+    """PIL PERSPECTIVE coefficients mapping output points dst -> input points src."""
+    A, B = [], []
+    for (x, y), (u, v) in zip(dst, src):
+        A.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.append(u)
+        A.append([0, 0, 0, x, y, 1, -v * x, -v * y]); B.append(v)
+    return np.linalg.solve(np.array(A, dtype=float), np.array(B, dtype=float)).tolist()
+
+
+def _keys_at(keys, t):
+    """Smoothstep between keyframes [[t, v1, v2, ...], ...]."""
+    if t <= keys[0][0]:
+        return list(keys[0][1:])
+    for a, b in zip(keys, keys[1:]):
+        if t <= b[0]:
+            u = (t - a[0]) / max(b[0] - a[0], 1e-6)
+            u = u * u * (3 - 2 * u)
+            return [x + (y - x) * u for x, y in zip(a[1:], b[1:])]
+    return list(keys[-1][1:])
+
+
+class DynBook:
+    K = 2
+    D = 2300.0     # camera distance (px): enough perspective to read as an object, not a card
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = e.get("w", 460), e.get("h", 640)
+        self.t0 = e.get("t", 0.0)
+        self.keys = e.get("keys", [[0, 20, -10, 1.0, 0, 0]])
+        self.thick = e.get("thick", [[0, 16]])
+        self.bands = e.get("bands", [])           # [[t, colour], ...] one per chapter
+        self.covers = e.get("covers", [[0, "title"]])
+        k = self.K
+        W, H = self.w * k, self.h * k
+        self.tex = {"blank": self._blank(W, H), "title": self._title(W, H), "back": self._back(W, H)}
+
+    # --- textures --------------------------------------------------------------
+    def _board(self, W, H, cols):
+        img = linear_gradient((W, H), cols, 110)
+        d = ImageDraw.Draw(img)
+        k = self.K
+        d.rectangle([W - 26 * k, 0, W, H], fill=(0, 0, 0, 60))         # hinge groove by the spine
+        return img, d
+
+    def _blank(self, W, H):
+        k = self.K
+        img, d = self._board(W, H, ["#FFFFFF", "#ECE6F0"])
+        for i in range(5):
+            y = H * 0.3 + i * 46 * k
+            ww = W * (0.62 if i % 2 else 0.5)
+            d.rounded_rectangle([W / 2 - ww / 2, y, W / 2 + ww / 2, y + 16 * k], radius=8 * k, fill=(200, 190, 210, 150))
+        d.text((W / 2, H * 0.72), "؟", font=font("kufi", 150, 900), fill=(150, 39, 196, 70), anchor="mm",
+               direction="rtl", language="ar")
+        return img
+
+    def _title(self, W, H):
+        k = self.K
+        e = self.e
+        img, d = self._board(W, H, [C["night"], C["plum"], "#5E1F78"])
+        gold = rgb(C["gold"])
+        d.rectangle([22 * k, 22 * k, W - 48 * k, H - 22 * k], outline=gold, width=3 * k)
+        d.rectangle([32 * k, 32 * k, W - 58 * k, H - 32 * k], outline=gold[:3] + (120,), width=1 * k)
+        ar = {"direction": "rtl", "language": "ar"}
+        cx = (W - 26 * k) / 2
+        d.text((cx, 96 * k), e.get("degree", "رسالة ماجستير"), font=font("almarai-xb", 26), fill=gold, anchor="mm", **ar)
+        lines = e.get("title_lines", ["عنوان مبتكر", "يناسب تخصصك"])
+        for i, ln in enumerate(lines):
+            d.text((cx, H * 0.36 + i * 70 * k), ln, font=font("kufi", 44, 900), fill="#FFFFFF", anchor="mm", **ar)
+        y = H * 0.36 + len(lines) * 70 * k + 6 * k
+        for i, c in enumerate(RING):
+            d.rounded_rectangle([cx - 140 * k + i * 58 * k, y, cx - 96 * k + i * 58 * k, y + 10 * k], radius=5 * k, fill=rgb(c))
+        r = 58 * k
+        ey = H * 0.78
+        d.ellipse([cx - r, ey - r, cx + r, ey + r], outline=gold, width=4 * k)
+        d.ellipse([cx - r + 14 * k, ey - r + 14 * k, cx + r - 14 * k, ey + r - 14 * k], outline=gold[:3] + (150,), width=2 * k)
+        # mortarboard in the seal
+        mw = 40 * k
+        d.polygon([(cx - mw, ey - 8 * k), (cx, ey - 26 * k), (cx + mw, ey - 8 * k), (cx, ey + 10 * k)], fill=gold)
+        d.rectangle([cx - 22 * k, ey + 2 * k, cx + 22 * k, ey + 22 * k], fill=gold)
+        d.line([(cx + mw - 6 * k, ey - 8 * k), (cx + mw - 6 * k, ey + 22 * k)], fill=gold, width=3 * k)
+        d.text((cx, H - 70 * k), e.get("foot", "من العنوان حتى المناقشة"), font=font("almarai-xb", 22),
+               fill=(255, 255, 255, 190), anchor="mm", **ar)
+        return img
+
+    def _back(self, W, H):
+        k = self.K
+        e = self.e
+        img = linear_gradient((W, H), [C["plum"], C["night"]], 70)
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 0, 26 * k, H], fill=(0, 0, 0, 60))
+        ar = {"direction": "rtl", "language": "ar"}
+        cx = (W + 26 * k) / 2
+        bk = e.get("back", {})
+        d.text((cx, 110 * k), bk.get("text", "ابدأ رسالتك"), font=font("kufi", 46, 900), fill="#FFFFFF", anchor="mm", **ar)
+        d.text((cx, 172 * k), bk.get("text2", "من العنوان حتى المناقشة"), font=font("almarai-xb", 28), fill=rgb(C["gold"]), anchor="mm", **ar)
+        # WhatsApp panel
+        py = H * 0.47
+        d.rounded_rectangle([46 * k, py - 76 * k, W - 20 * k, py + 76 * k], radius=34 * k, fill=rgb(C["green"]))
+        d.text((cx, py - 30 * k), "واتساب", font=font("almarai-xb", 30), fill="#FFFFFF", anchor="mm", **ar)
+        d.text((cx, py + 26 * k), kit.CONTACT["whatsapp"], font=font("latin", 36), fill="#FFFFFF", anchor="mm")
+        d.text((cx, H * 0.66), bk.get("sub", "استشارتك الأولى مجانية"), font=font("kufi", 32, 800), fill="#FFFFFF", anchor="mm", **ar)
+        # barcode — it is the back of a book
+        bx, by = cx - 110 * k, H - 150 * k
+        rng = np.random.default_rng(3)
+        d.rectangle([bx - 14 * k, by - 14 * k, bx + 234 * k, by + 96 * k], fill="#FFFFFF")
+        x = bx
+        while x < bx + 220 * k:
+            wv = int(rng.integers(1, 4)) * k
+            d.rectangle([x, by, x + wv, by + 70 * k], fill=rgb(C["ink"]))
+            x += wv + int(rng.integers(1, 4)) * k
+        return img
+
+    def _edge(self, T, t):
+        """Fore-edge texture: page lines across the thickness + chapter index bands."""
+        k = self.K
+        W, H = max(int(T * k), 2), self.h * k
+        img = Image.new("RGBA", (W, H), (246, 240, 228, 255))
+        d = ImageDraw.Draw(img)
+        for x in range(0, W, 3 * k):
+            d.line([(x, 0), (x, H)], fill=(214, 204, 190, 255), width=1)
+        landed = [b for b in self.bands if t >= b[0]]
+        n = len(self.bands) or 1
+        th = _keys_at(self.thick, t)[0]
+        base = _keys_at(self.thick, -1)[0]
+        for i, (bt, col) in enumerate(landed):
+            # chapter i occupies a slab of the thickness; its tab sits lower each time (thumb index)
+            seg = (th - base) / max(len(landed), 1)
+            z0 = (base + i * seg) * k
+            z1 = (base + (i + 1) * seg) * k
+            y0 = H * (0.1 + 0.8 * i / n)
+            a = clamp((t - bt) / 0.3)
+            c = rgb(col)[:3] + (int(255 * a),)
+            d.rectangle([W - z1, y0, W - z0, y0 + H * 0.8 / n], fill=c)
+        return img
+
+    def _top(self, T, t):
+        k = self.K
+        W, H = self.w * k, max(int(T * k), 2)
+        img = Image.new("RGBA", (W, H), (250, 245, 234, 255))
+        d = ImageDraw.Draw(img)
+        for y in range(0, H, 3 * k):
+            d.line([(0, y), (W, y)], fill=(220, 210, 196, 255), width=1)
+        return img
+
+    def _spine(self, T):
+        k = self.K
+        W, H = max(int(T * k), 2), self.h * k
+        img = linear_gradient((W, H), [C["night"], C["plum"]], 90)
+        d = ImageDraw.Draw(img)
+        gold = rgb(C["gold"])
+        d.line([(0, H * 0.12), (W, H * 0.12)], fill=gold, width=2 * k)
+        d.line([(0, H * 0.88), (W, H * 0.88)], fill=gold, width=2 * k)
+        return img
+
+    # --- projection --------------------------------------------------------------
+    def times(self):
+        out = [(self.t0, "whoosh")]
+        prev = self.keys[0]
+        for kf in self.keys[1:]:
+            if abs(kf[1] - prev[1]) >= 90:
+                out.append((self.t0 + prev[0], "whoosh"))
+            prev = kf
+        out += [(self.t0 + b[0], "riffle") for b in self.bands]
+        return out
+
+    def draw(self, frame, t):
+        lt = t - self.t0
+        if lt < 0:
+            return
+        k = self.K
+        yaw, pitch, sc, dx, dy = _keys_at(self.keys, lt)
+        app = ease_out_back(clamp(lt / 0.45))
+        sc *= 0.6 + 0.4 * app
+        T = _keys_at(self.thick, lt)[0]
+        w2, h2, t2 = self.w / 2, self.h / 2, T / 2
+        cy_, sy_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+        ox, oy = self.e.get("x", 540) + dx, self.e.get("y", 900) + dy
+
+        def proj(p):
+            x, y, z = p
+            x1, z1 = x * cy_ + z * sy_, -x * sy_ + z * cy_
+            y2, z2 = y * cp - z1 * sp, y * sp + z1 * cp
+            f = self.D / (self.D - z2 * sc)
+            return (ox + x1 * sc * f, oy + y2 * sc * f), z2
+
+        def rot(n):
+            x, y, z = n
+            x1, z1 = x * cy_ + z * sy_, -x * sy_ + z * cy_
+            return (x1, y * cp - z1 * sp, y * sp + z1 * cp)
+
+        # cover texture (crossfade between cover states)
+        cur, prv, q = self.covers[0][1], None, 1.0
+        for i, (ct, name) in enumerate(self.covers):
+            if lt >= ct:
+                cur = name
+                prv = self.covers[i - 1][1] if i > 0 else None
+                q = clamp((lt - ct) / 0.4)
+        front = self.tex[cur] if (prv is None or q >= 1) else Image.blend(self.tex[prv], self.tex[cur], q)
+        faces = [
+            (front, [(-w2, -h2, t2), (w2, -h2, t2), (w2, h2, t2), (-w2, h2, t2)], (0, 0, 1)),
+            (self.tex["back"], [(w2, -h2, -t2), (-w2, -h2, -t2), (-w2, h2, -t2), (w2, h2, -t2)], (0, 0, -1)),
+            (None, [(w2, -h2, t2), (w2, -h2, -t2), (w2, h2, -t2), (w2, h2, t2)], (1, 0, 0)),          # spine
+            ("edge", [(-w2, -h2, -t2), (-w2, -h2, t2), (-w2, h2, t2), (-w2, h2, -t2)], (-1, 0, 0)),   # fore-edge
+            ("top", [(-w2, -h2, -t2), (w2, -h2, -t2), (w2, -h2, t2), (-w2, -h2, t2)], (0, -1, 0)),
+            ("top", [(-w2, h2, t2), (w2, h2, t2), (w2, h2, -t2), (-w2, h2, -t2)], (0, 1, 0)),
+        ]
+        drawn = []
+        for tex, pts, n in faces:
+            rn = rot(n)
+            sp_pts = [proj(p) for p in pts]
+            cz = sum(z for _, z in sp_pts) / 4
+            # visible when the face normal points towards the camera at (0, 0, D)
+            c3 = [rot(p) for p in pts]
+            cx3 = sum(p[0] for p in c3) / 4
+            cy3 = sum(p[1] for p in c3) / 4
+            cz3 = sum(p[2] for p in c3) / 4
+            v = (-cx3 * sc, -cy3 * sc, self.D - cz3 * sc)
+            if rn[0] * v[0] + rn[1] * v[1] + rn[2] * v[2] <= 0:
+                continue
+            drawn.append((cz, tex, [p for p, _ in sp_pts], rn))
+        drawn.sort(key=lambda r: r[0])
+        allp = [p for _, _, ps, _ in drawn for p in ps]
+        if not allp:
+            return
+        x0, y0 = int(min(p[0] for p in allp)) - 4, int(min(p[1] for p in allp)) - 4
+        x1, y1 = int(max(p[0] for p in allp)) + 4, int(max(p[1] for p in allp)) + 4
+        # contact shadow on the "table" under the book
+        sh_w = (x1 - x0) * 0.9
+        shy = y1 + 10
+        sh = Image.new("RGBA", (int(sh_w + 160), 120), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).ellipse([80, 40, 80 + sh_w, 80], fill=(30, 6, 40, int(110 * app)))
+        place(frame, sh.filter(ImageFilter.GaussianBlur(18)), (x0 + x1) / 2, shy)
+        lay = Image.new("RGBA", ((x1 - x0) * k, (y1 - y0) * k), (0, 0, 0, 0))
+        for cz, tex, pts, rn in drawn:
+            if tex == "edge":
+                img = self._edge(T, lt)
+            elif tex == "top":
+                img = self._top(T, lt)
+            elif tex is None:
+                img = self._spine(T)
+            else:
+                img = tex
+            dst = [((px - x0) * k, (py - y0) * k) for px, py in pts]
+            src = [(0, 0), (img.width, 0), (img.width, img.height), (0, img.height)]
+            bx0, by0 = int(min(p[0] for p in dst)), int(min(p[1] for p in dst))
+            bx1, by1 = int(math.ceil(max(p[0] for p in dst))), int(math.ceil(max(p[1] for p in dst)))
+            if bx1 - bx0 < 2 or by1 - by0 < 2:
+                continue
+            loc = [(px - bx0, py - by0) for px, py in dst]
+            try:
+                co = _persp_coeffs(loc, src)
+            except np.linalg.LinAlgError:
+                continue
+            patch = img.transform((bx1 - bx0, by1 - by0), Image.PERSPECTIVE, co, Image.BICUBIC)
+            # light from the upper left/front
+            light = 0.62 + 0.38 * max(0.0, rn[2] * 0.85 - rn[0] * 0.25 - rn[1] * 0.35)
+            if light < 0.995:
+                arr = np.asarray(patch, dtype=np.float32)
+                arr[..., :3] *= light
+                patch = Image.fromarray(arr.clip(0, 255).astype("uint8"), "RGBA")
+            m = Image.new("L", patch.size, 0)
+            ImageDraw.Draw(m).polygon(loc, fill=255)
+            patch.putalpha(Image.fromarray(np.minimum(np.asarray(patch.getchannel("A")), np.asarray(m))))
+            lay.alpha_composite(patch, (bx0, by0))
+        lay = lay.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+        if app < 0.999:
+            lay.putalpha(lay.getchannel("A").point(lambda v: int(v * clamp(app * 1.4))))
+        frame.alpha_composite(lay, (max(x0, 0), max(y0, 0)), (max(-x0, 0), max(-y0, 0)))
+
+
+class DynFlap:
+    K = 2
+    STYLE = {"bg": "#24132E", "color": "#FFC21A"}
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = e.get("w", 400), e.get("h", 64)
+        self.t0 = e.get("t", 0.0)
+        self.step = e.get("step", 0.075)
+        self.nscr = e.get("scramble", 3)
+        pool = e.get("pool") or ["", "—"]
+        rng = np.random.default_rng(int(e.get("seed", 1)))
+        # build the fold sequence: each value change folds through `scramble` other values
+        seq = []                    # [(time of fold, from-state, to-state)]
+        prev = ("", {})
+        for v in e["values"]:
+            vt, txt = v[0], v[1]
+            sty = v[2] if len(v) > 2 else {}
+            states = [(pool[int(rng.integers(len(pool)))], sty) for _ in range(v[3] if len(v) > 3 else self.nscr)]
+            states.append((txt, sty))
+            for j, st in enumerate(states):
+                seq.append((vt + j * self.step, prev, st))
+                prev = st
+        self.seq = seq
+        self._cache = {}
+
+    def times(self):
+        return [(self.t0 + s[0], "flap") for s in self.seq]
+
+    def _cell(self, state):
+        txt, sty = state
+        key = (txt, tuple(sorted(sty.items())))
+        if key in self._cache:
+            return self._cache[key]
+        k = self.K
+        e = self.e
+        W, H = self.w * k, self.h * k
+        bg = sty.get("bg", e.get("bg", self.STYLE["bg"]))
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        r = e.get("radius", 10) * k
+        d.rounded_rectangle([0, 0, W - 1, H - 1], radius=r, fill=rgb(bg))
+        # lower half a shade darker, like a real flap
+        lo = Image.new("RGBA", (W, H // 2), (0, 0, 0, 38))
+        msk = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(msk).rounded_rectangle([0, 0, W - 1, H - 1], radius=r, fill=255)
+        img.paste(Image.alpha_composite(img.crop((0, H // 2, W, H)), lo), (0, H // 2), msk.crop((0, H // 2, W, H)))
+        if txt:
+            fname = sty.get("font", e.get("font", "kufi"))
+            size = sty.get("size", e.get("size", 34))
+            f, _ = _fit_font(txt, fname, size, (self.w - 30), e.get("wght", 800) if fname == "kufi" else None)
+            col = rgb(sty.get("color", e.get("color", self.STYLE["color"])))
+            al = sty.get("align", e.get("align", "center"))
+            ax = {"center": W / 2, "right": W - 18 * k, "left": 18 * k}[al]
+            an = {"center": "mm", "right": "rm", "left": "lm"}[al]
+            d.text((ax, H / 2 + 2 * k), txt, font=f, fill=col, anchor=an, **_kw(txt))
+        out = img.resize((self.w, self.h), Image.LANCZOS)
+        self._cache[key] = out
+        return out
+
+    def draw(self, frame, t):
+        lt = t - self.t0
+        e = self.e
+        if lt < e.get("appear", 0.0):
+            return
+        x, y = e.get("x", 540), e.get("y", 900)
+        W, H = self.w, self.h
+        hh = H // 2
+        # find current fold
+        state, fold = ("", {}), None
+        for ft, a, b in self.seq:
+            if lt >= ft + self.step:
+                state = b
+            elif lt >= ft:
+                fold = (a, b, (lt - ft) / self.step)
+                break
+        lay = Image.new("RGBA", (W, H + 6), (0, 0, 0, 0))
+        if fold is None:
+            lay.alpha_composite(self._cell(state), (0, 0))
+        else:
+            a, b, q = fold
+            A, B = self._cell(a), self._cell(b)
+            lay.alpha_composite(B.crop((0, 0, W, hh)), (0, 0))
+            lay.alpha_composite(A.crop((0, hh, W, H)), (0, hh))
+            if q < 0.5:
+                s = math.cos(q * math.pi)
+                fl = A.crop((0, 0, W, hh))
+                hs = max(1, int(hh * s))
+                fl = fl.resize((W, hs), Image.BILINEAR)
+                fl = _mul_rgb(fl, 0.55 + 0.45 * s)
+                lay.alpha_composite(fl, (0, hh - hs))
+            else:
+                s = -math.cos(q * math.pi)
+                fl = B.crop((0, hh, W, H))
+                hs = max(1, int((H - hh) * s))
+                fl = fl.resize((W, hs), Image.BILINEAR)
+                fl = _mul_rgb(fl, 0.6 + 0.4 * s)
+                lay.alpha_composite(fl, (0, hh))
+        d = ImageDraw.Draw(lay)
+        d.line([(0, hh), (W, hh)], fill=(0, 0, 0, 150), width=2)       # the hinge
+        d.rectangle([0, hh - 4, 3, hh + 4], fill=(90, 80, 96, 255))        # hinge pins
+        d.rectangle([W - 4, hh - 4, W - 1, hh + 4], fill=(90, 80, 96, 255))
+        app = ease_out_cubic(clamp((lt - e.get("appear", 0.0)) / 0.25))
+        place(frame, lay, x, y + 3, app)
+
+
+def _mul_rgb(img, f):
+    arr = np.asarray(img, dtype=np.float32).copy()
+    arr[..., :3] *= f
+    return Image.fromarray(arr.clip(0, 255).astype("uint8"), "RGBA")
+
+
 DYNAMIC = {"path": DynPath, "chart": DynChart, "typewriter": DynTypewriter, "scatter": DynScatter, "burst": DynBurst,
            "likert": DynLikert, "mark": DynMark, "fly": DynFly,
            "split": DynSplit, "timer": DynTimer,
            "phone": DynPhone, "proof": DynProof, "snap": DynSnap, "orbit": DynOrbit,
-           "hourglass": DynHourglass, "checklist": DynChecklist, "morph": DynMorph, "deck": DynDeck}
+           "hourglass": DynHourglass, "checklist": DynChecklist, "morph": DynMorph, "deck": DynDeck,
+           "book": DynBook, "flap": DynFlap}
 
 
 # ------------------------------------------------------------------ animation
@@ -2328,7 +2729,7 @@ class Reel:
                                  for i in range(len(e["items"]))]
                 elif e.get("anim") == "iris":
                     self.sfx.append((t0, "whoosh"))
-                elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck"):   # batch-04/05: scene-local (time, sfx) pairs
+                elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck", "book", "flap"):   # batch-04/05: scene-local (time, sfx) pairs
                     self.sfx += [(sc["start"] + tt, kd) for tt, kd in DYNAMIC[e["type"]](e).times()]
                 if "press" in e:
                     self.sfx.append((sc["start"] + e["press"], "tap"))
@@ -2469,6 +2870,10 @@ MOODS = {
     # batch-05 — Eb major, wide and bridging: Eb - Cm - Ab - Bb (one language crossing into another)
     "bridge": [[155.56, 196.0, 233.08], [130.81, 155.56, 196.0], [103.83, 130.81, 155.56], [116.54, 146.83, 174.61]],
     # batch-03 — G major, open/bright: G - D - Em - C (a library opening up)
+    # batch-06 — Bb major, warm and bound: Bb - Gm - Eb - F (a thesis put together chapter by chapter)
+    "bound": [[116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [155.56, 196.0, 233.08], [87.31, 110.0, 130.81]],
+    # batch-06 — G mixolydian, terminal/departures: G - F - C - G (a board counting down to take-off)
+    "depart": [[196.0, 246.94, 293.66], [174.61, 220.0, 261.63], [130.81, 164.81, 196.0], [196.0, 246.94, 293.66]],
     "lift": [[196.0, 246.94, 293.66], [146.83, 185.0, 220.0], [164.81, 196.0, 246.94], [130.81, 164.81, 196.0]],
 }
 
@@ -2581,6 +2986,21 @@ def _sfx(out, sr, kind, t0):
         ln = min(int(0.05 * sr), n - p0)
         pt = np.arange(ln) / sr
         sig = 0.16 * np.exp(-pt * 160) * np.sin(2 * np.pi * 3200 * pt)
+    elif kind == "flap":     # batch-06: one split-flap fold — dry plastic clack
+        ln = min(int(0.035 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = 0.07 * np.exp(-pt * 260) * (rng.standard_normal(ln) + 0.6 * np.sin(2 * np.pi * 1900 * pt))
+    elif kind == "riffle":   # batch-06: a chapter's pages riffled into the book block
+        ln = min(int(0.42 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = np.zeros(ln)
+        for j in range(14):
+            s0 = int(j * 0.026 * sr)
+            if s0 >= ln:
+                break
+            seg = min(int(0.03 * sr), ln - s0)
+            sig[s0:s0 + seg] += 0.09 * np.exp(-np.arange(seg) / sr * 120) * rng.standard_normal(seg)
+        sig += 0.25 * np.exp(-pt * 30) * np.sin(2 * np.pi * (90 + 40 * np.exp(-pt * 40)) * pt) * (pt > 0.33)
     else:
         return
     out[p0:p0 + ln] += sig
