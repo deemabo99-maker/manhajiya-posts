@@ -1,0 +1,95 @@
+{
+  "batch": "batch-06",
+  "timezone": "Asia/Amman",
+  "note": "منشور واحد كل يوم الساعة 10:00، وريلز الساعة 19:00 يومَي الثلاثاء والسبت",
+  "items": [
+    {
+      "file": "01.png",
+      "story": "story-01.png",
+      "kind": "design",
+      "service": "الإطار النظري وتوليف الدراسات السابقة",
+      "date": "2026-12-01",
+      "day": "الثلاثاء",
+      "time": "10:00",
+      "template": "synthesis_matrix"
+    },
+    {
+      "file": "02.png",
+      "story": "story-02.png",
+      "kind": "design",
+      "service": "عرض المناقشة والتدريب على الدفاع",
+      "date": "2026-12-02",
+      "day": "الأربعاء",
+      "time": "10:00",
+      "template": "defense_podium"
+    },
+    {
+      "file": "03.png",
+      "story": "story-03.png",
+      "kind": "design",
+      "service": "الاقتباس الأمين وفحص نسبة التشابه (Turnitin)",
+      "date": "2026-12-03",
+      "day": "الخميس",
+      "time": "10:00",
+      "template": "fingerprint_scan"
+    },
+    {
+      "file": "04.png",
+      "story": "story-04.png",
+      "kind": "design",
+      "service": "التدقيق اللغوي والأسلوب الأكاديمي",
+      "date": "2026-12-04",
+      "day": "الجمعة",
+      "time": "10:00",
+      "template": "proof_marks"
+    },
+    {
+      "file": "05.png",
+      "story": "story-05.png",
+      "kind": "design",
+      "service": "الدورات التدريبية أونلاين في التحليل ومنهجية البحث",
+      "date": "2026-12-05",
+      "day": "السبت",
+      "time": "10:00",
+      "template": "live_session"
+    },
+    {
+      "file": "06.png",
+      "story": "story-06.png",
+      "kind": "design",
+      "service": "أبحاث النشر والترقية لأعضاء هيئة التدريس",
+      "date": "2026-12-06",
+      "day": "الأحد",
+      "time": "10:00",
+      "template": "dossier_tabs"
+    },
+    {
+      "file": "07.png",
+      "story": "story-07.png",
+      "kind": "design",
+      "service": "الترجمة الأكاديمية المعتمدة للملخص والبحث",
+      "date": "2026-12-07",
+      "day": "الاثنين",
+      "time": "10:00",
+      "template": "bilingual_ribbon"
+    },
+    {
+      "file": "reel-1.mp4",
+      "cover": "reel-1-cover.png",
+      "kind": "reel",
+      "service": "تقرير التشابه رجع مرتفع.. والرسالة ليست منسوخة",
+      "date": "2026-12-01",
+      "day": "الثلاثاء",
+      "time": "19:00"
+    },
+    {
+      "file": "reel-2.mp4",
+      "cover": "reel-2-cover.png",
+      "kind": "reel",
+      "service": "سألوك سؤالاً لم يكن في الرسالة",
+      "date": "2026-12-05",
+      "day": "السبت",
+      "time": "19:00"
+    }
+  ]
+}

@@ -33,7 +33,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              # asa batch-04: cards whose whole box carries readable text
              "varnode", "steprow", "modelmini", "datasheet",
              # asa batch-05: every new card whose whole box carries readable text
-             "msgcard", "flagrow", "gatecard", "indexcard", "hardcover"}
+             "msgcard", "flagrow", "gatecard", "indexcard", "hardcover",
+             # asa batch-06: the inspection cards -- each is read whole, so each is checked whole
+             "matchline", "printdisk", "quotecard", "qbubble", "deckframe"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 

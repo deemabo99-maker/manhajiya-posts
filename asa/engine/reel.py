@@ -1318,6 +1318,179 @@ def sprite_indexcard(e):
     return _finish(img)
 
 
+# ------------------------------------------------------------------ week-6 sprites
+# Week 6 is the examined thesis, so the cards are instruments of inspection: a line of
+# text with the matched stretch lit up, a fingerprint under a scan bar, a properly
+# attributed quotation, the committee's question, and the slide behind the lectern.
+
+def sprite_matchline(e):
+    """One line of the draft with the stretch that triggered the similarity report lit in
+    red behind it, and a small tag naming why. `frac` is how much of the line matched."""
+    w, h = e.get("w", 840), e.get("h", 124)
+    img, m = rrect(w, h, 20, fill="#FFFFFF", outline=C["sand"], ow=2)
+    d = ImageDraw.Draw(img)
+    f = font("cairo", e.get("size", 32), 800)
+    text = e["text"]
+    l, t, r, b = f.getbbox(text, **_kw(text))
+    tw = r - l
+    xr = m + (w - 34) * SS
+    ty = m + 48 * SS
+    frac = clamp(e.get("frac", 0.55), 0.0, 1.0)
+    if frac > 0:
+        d.rounded_rectangle([xr - tw * frac, ty - 24 * SS, xr + 6 * SS, ty + 26 * SS],
+                            radius=7 * SS, fill=(178, 58, 58, 58))
+        d.rectangle([xr - tw * frac, ty + 24 * SS, xr + 6 * SS, ty + 27 * SS], fill=rgb(C["red"]))
+    d.text((xr, ty), text, font=f, fill=rgb(C["ink"]), anchor="rm", **_kw(text))
+    tag = e.get("tag")
+    if tag:
+        ft = font("cairo", e.get("tagsize", 22), 900)
+        lt_, tt, rt, bt = ft.getbbox(tag, **_kw(tag))
+        pw = (rt - lt_) + 36 * SS
+        d.rounded_rectangle([m + 26 * SS, m + (h - 44) * SS, m + 26 * SS + pw, m + (h - 10) * SS],
+                            radius=17 * SS, fill=rgb(C["red"]))
+        d.text((m + 26 * SS + pw / 2, m + (h - 27) * SS), tag, font=ft, fill="#FFFFFF",
+               anchor="mm", **_kw(tag))
+    return _finish(img)
+
+
+def sprite_printdisk(e):
+    """The researcher's own print: gold ridges on a dark disc, crossed by the scan bar.
+    The hero of the originality scene -- pair it with `zoom` and a `shine`."""
+    w = h = e.get("w", e.get("h", 600))
+    img, m = canvas(w, h)
+    cx, cy = m + w / 2 * SS, m + h / 2 * SS
+    disc = Image.new("L", img.size, 0)
+    ImageDraw.Draw(disc).ellipse([m, m, m + w * SS, m + h * SS], fill=255)
+    drop_shadow(img, disc, alpha=0.5, blur=18, dy=12)
+    fill_mask(img, disc, None, ["#0C2A1B", "#071C13"], 110)
+    ring = Image.new("L", img.size, 0)
+    ImageDraw.Draw(ring).ellipse([m, m, m + w * SS, m + h * SS], outline=255, width=int(4 * SS))
+    fill_mask(img, ring, None, GOLD, 40)
+
+    d = ImageDraw.Draw(img)
+    rings = e.get("rings", 12)
+    rx, ry = w * 0.33 * SS, w * 0.40 * SS
+    for i in range(rings):
+        q = (i + 1) / rings
+        ex, ey = rx * q, ry * q
+        off = math.sin(i * 1.7 + 3) * 7 * SS
+        box = [cx - ex, cy - ey + off, cx + ex, cy + ey + off]
+        a0 = -250 + (i * 43 + 51) % 55
+        a1 = a0 + 300 - (i * 29 + 33) % 85
+        col = rgb(C["gold_lt"] if i % 3 == 1 else C["gold"])[:3] + (255 if i % 3 else 215,)
+        d.arc(box, a0, a1, fill=col, width=int(4 * SS))
+        if i > 3 and i % 2 == 0:
+            d.arc(box, a1 + 18, a1 + 62, fill=rgb(C["gold"])[:3] + (190,), width=int(3 * SS))
+    d.ellipse([cx - 12 * SS, cy - 19 * SS, cx + 12 * SS, cy + 19 * SS],
+              outline=rgb(C["gold_lt"]), width=int(4 * SS))
+
+    sy = cy + e.get("scan", 0.06) * h * SS
+    bar = Image.new("L", img.size, 0)
+    db = ImageDraw.Draw(bar)
+    db.rectangle([m + 10 * SS, sy - 2.5 * SS, m + (w - 10) * SS, sy + 2.5 * SS], fill=255)
+    for side, xx in ((-1, m + 10 * SS), (1, m + (w - 10) * SS)):
+        db.polygon([(xx, sy - 15 * SS), (xx + side * 20 * SS, sy), (xx, sy + 15 * SS)], fill=255)
+    fill_mask(img, bar, None, ["#C8A02E", "#F7E7B4", "#C8A02E"], 0)
+    lab = e.get("label")
+    if lab:
+        d.text((cx, m + (h - 46) * SS), lab, font=font("cairo", e.get("size", 26), 900),
+               fill=rgb(C["gold_lt"]), anchor="mm", **_kw(lab))
+    return _finish(img)
+
+
+def sprite_quotecard(e):
+    """A quotation done properly: the sentence between gold marks, the source on a chip,
+    and a tick to say this one costs nothing in the similarity report."""
+    w, h = e.get("w", 860), e.get("h", 420)
+    img, m = rrect(w, h, 26, fill="#FFFFFF", outline=C["gold"], ow=2.4)
+    d = ImageDraw.Draw(img)
+    fq = font("latin", 86)
+    d.text((m + (w - 40) * SS, m + 34 * SS), "\u201D", font=fq, fill=rgb(C["gold"]), anchor="ra")
+    d.text((m + 40 * SS, m + (h - 150) * SS), "\u201C", font=fq, fill=rgb(C["gold"]), anchor="la")
+    yy = m + 150 * SS
+    for line in e["lines"]:
+        d.text((m + (w - 92) * SS, yy), line, font=font("cairo", e.get("size", 36), 800),
+               fill=rgb(C["ink"]), anchor="rm", **_kw(line))
+        yy += 58 * SS
+    src_ = e.get("source")
+    if src_:
+        fs = font("cairo", 26, 900)
+        l, t, r, b = fs.getbbox(src_, **_kw(src_))
+        pw = (r - l) + 48 * SS
+        x0 = m + (w - 40) * SS - pw
+        y0 = m + (h - 86) * SS
+        d.rounded_rectangle([x0, y0, x0 + pw, y0 + 54 * SS], radius=27 * SS, fill=rgb(C["forest"]))
+        d.text((x0 + pw / 2, y0 + 27 * SS), src_, font=fs, fill=rgb(C["gold_lt"]), anchor="mm",
+               **_kw(src_))
+    tick = Image.new("L", img.size, 0)
+    tcx, tcy = m + 86 * SS, m + (h - 60) * SS
+    ImageDraw.Draw(tick).ellipse([tcx - 34 * SS, tcy - 34 * SS, tcx + 34 * SS, tcy + 34 * SS], fill=255)
+    fill_mask(img, tick, None, GOLD, 45)
+    d.text((tcx, tcy + 1 * SS), "\u2713", font=font("latin", 32), fill=rgb(C["deep"]), anchor="mm")
+    return _finish(img)
+
+
+def sprite_qbubble(e):
+    """The committee's question as it lands: a tag, the question, and a tail pointing down
+    at whoever has to answer it."""
+    w, h = e.get("w", 820), e.get("h", 190)
+    tail = 30
+    img, m = canvas(w, h + tail)
+    mask = Image.new("L", img.size, 0)
+    dm = ImageDraw.Draw(mask)
+    dm.rounded_rectangle([m, m, m + w * SS, m + h * SS], radius=26 * SS, fill=255)
+    tx = m + (w - 130) * SS
+    dm.polygon([(tx, m + (h - 4) * SS), (tx + 56 * SS, m + (h - 4) * SS),
+                (tx + 10 * SS, m + (h + tail) * SS)], fill=255)
+    drop_shadow(img, mask, alpha=0.45, blur=16, dy=10)
+    fill_mask(img, mask, C["ivory"] if not e.get("dark") else "#0C2A1B")
+    d = ImageDraw.Draw(img)
+    fg = C["ink"] if not e.get("dark") else C["ivory"]
+    tag = e.get("tag")
+    yy = m + 46 * SS
+    if tag:
+        d.text((m + (w - 38) * SS, yy), tag, font=font("cairo", 24, 900), fill=rgb(C["red"]),
+               anchor="rm", **_kw(tag))
+        yy += 52 * SS
+    for line in e["lines"]:
+        d.text((m + (w - 38) * SS, yy), line, font=font("cairo", e.get("size", 38), 900),
+               fill=rgb(fg), anchor="rm", **_kw(line))
+        yy += 52 * SS
+    return _finish(img)
+
+
+def sprite_deckframe(e):
+    """The slide as it is projected behind the lectern: gold frame, a heading, the points,
+    a small bar figure and the slide number."""
+    w, h = e.get("w", 820), e.get("h", 500)
+    img, m = rrect(w, h, 18, fill=None, gradient=["#0B2E1E", "#071C13"], angle=110,
+                   outline=GOLD, ow=5)
+    d = ImageDraw.Draw(img)
+    title = e.get("title", "")
+    d.text((m + (w - 40) * SS, m + 54 * SS), title, font=font("cairo", 34, 900),
+           fill=rgb(C["gold_lt"]), anchor="rm", **_kw(title))
+    d.rectangle([m + 40 * SS, m + 88 * SS, m + (w - 40) * SS, m + 91 * SS], fill=rgb(C["gold_dk"]))
+    yy = m + 146 * SS
+    for line in e["lines"]:
+        d.polygon([(m + (w - 48) * SS, yy - 10 * SS), (m + (w - 38) * SS, yy),
+                   (m + (w - 48) * SS, yy + 10 * SS), (m + (w - 58) * SS, yy)],
+                  fill=rgb(C["gold"]))
+        d.text((m + (w - 76) * SS, yy), line, font=font("cairo", e.get("size", 30), 700),
+               fill=rgb(C["mint"]), anchor="rm", **_kw(line))
+        yy += 60 * SS
+    for i, hh in enumerate(e.get("bars", (34, 58, 44, 72, 56))):
+        bx = m + (56 + i * 46) * SS
+        bars = Image.new("L", img.size, 0)
+        ImageDraw.Draw(bars).rounded_rectangle(
+            [bx, m + (h - 56 - hh) * SS, bx + 28 * SS, m + (h - 56) * SS], radius=5 * SS, fill=255)
+        fill_mask(img, bars, None, GOLD_SOFT, 90)
+    no = e.get("no")
+    if no:
+        d.text((m + (w - 40) * SS, m + (h - 40) * SS), no, font=font("latin", 22),
+               fill=rgb(C["gold_dk"]), anchor="rm")
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -1335,6 +1508,8 @@ SPRITES = {
     "datasheet": sprite_datasheet, "steprow": sprite_steprow, "modelmini": sprite_modelmini,
     "msgcard": sprite_msgcard, "flagrow": sprite_flagrow, "gatecard": sprite_gatecard,
     "indexcard": sprite_indexcard,
+    "matchline": sprite_matchline, "printdisk": sprite_printdisk, "quotecard": sprite_quotecard,
+    "qbubble": sprite_qbubble, "deckframe": sprite_deckframe,
 }
 
 
@@ -1468,6 +1643,13 @@ def animate(e, t):
         q = ease_out_cubic(p)
         rock = 0.0 if p >= 1 else 34 * (1 - p) ** 1.4 * math.sin(p * math.pi * 2.4)
         return 0, -(1 - q) * 300 + rock, clamp(p * 2.6), 1.0
+    if anim == "glide":  # arrives on a diagonal from the lower right and overshoots once
+        q = ease_out_back(p, 1.1)
+        return (1 - q) * 130, (1 - q) * 150, clamp(p * 2.2), 1.0
+    if anim == "squash":  # lands with a squash and stretch, the way a stamped card would
+        q = ease_out_cubic(p)
+        k = 0.3 * (1 - q) * math.cos(p * math.pi * 2.6)
+        return 0, 0, clamp(p * 3), 1 + k, 1.0, 1.0, (1 - k) / (1 + k)
     if anim == "float":  # eases up, then breathes in place
         q = ease_out_cubic(p)
         bob = 0.0 if p < 1 else 9 * math.sin((t - t0 - dur) * 1.7)

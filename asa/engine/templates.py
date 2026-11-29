@@ -2176,3 +2176,442 @@ TEMPLATES.update({
     "binding_spine": binding_spine,
     "feedback_loop": feedback_loop,
 })
+
+
+# ======================================================== batch-06 templates (week 6)
+# Weeks 1-5 worked the writing itself. Week 6 is everything *after* the last chapter is
+# written -- the stage where the work is examined, corrected, defended, translated and
+# filed -- so every hero here is an instrument that inspects or delivers the finished
+# thesis: a synthesis matrix, a lectern under its own projected slide, a gold fingerprint
+# being scanned, a proof-marked page, a live training screen, a promotion dossier with
+# tabs, and two bound abstracts joined by a certification ribbon. Nothing from weeks 1-5
+# is reused. New helpers: a fitted font, a table rule, a ridge print and a tilted page.
+
+def fit(text, maxw, size, wght=800, lo=15, step=1):
+    """The largest Cairo font at `wght` that keeps `text` inside `maxw`."""
+    fs = size
+    while fs > lo and measure(text, font("cairo", fs, wght))[0] > maxw:
+        fs -= step
+    return font("cairo", fs, wght)
+
+
+def hrule(c, x0, x1, y, color=None, width=1.6, opacity=255):
+    c.shape("rect", [x0, y - width / 2, x1, y + width / 2], fill=color or C["sand"], opacity=opacity)
+
+
+def ridge_print(c, cx, cy, rx, ry, rings=13, seed=3, color="#C8A02E", light="#EED9A0"):
+    """A fingerprint: nested elliptical ridges with breaks, drawn on a free layer so the
+    arcs can be elliptical (the kit's arc_band is circular, and circles read as a target)."""
+    pad = 40
+    w, h = int(rx * 2 + pad * 2), int(ry * 2 + pad * 2)
+    im = Image.new("RGBA", (w * SS2, h * SS2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    mx, my = w * SS2 / 2, h * SS2 / 2
+    for i in range(rings):
+        t = (i + 1) / rings
+        ex, ey = rx * t * SS2, ry * t * SS2
+        off = math.sin(i * 1.7 + seed) * 7 * SS2          # ridges drift, they are not concentric
+        box = [mx - ex, my - ey + off, mx + ex, my + ey + off]
+        a0 = -250 + (i * 43 + seed * 17) % 55
+        a1 = a0 + 300 - (i * 29 + seed * 11) % 85
+        col = rgb(light if i % 3 == 1 else color)[:3] + (255 if i % 3 else 215,)
+        d.arc(box, a0, a1, fill=col, width=int(4.4 * SS2))
+        if i > 3 and i % 2 == 0:                           # a short counter-ridge, as prints have
+            b0 = a1 + 18
+            d.arc(box, b0, b0 + 44, fill=rgb(color)[:3] + (190,), width=int(3.4 * SS2))
+    d.ellipse([mx - 13 * SS2, my - 20 * SS2, mx + 13 * SS2, my + 20 * SS2],
+              outline=rgb(light), width=int(4.4 * SS2))
+    paste_rot(c, im, cx, cy)
+
+
+def tilt_page(c, cx, cy, w, h, rot, lines, title=None, ltr=False, bar=None):
+    """A sheet of paper lying at an angle, with a heading and ruled text lines."""
+    im, d, pad = layer(w, h, 46)
+    box = [pad, pad, pad + w * SS2, pad + h * SS2]
+    d.rounded_rectangle(box, radius=9 * SS2, fill=rgb(C["ivory"]))
+    d.rounded_rectangle(box, radius=9 * SS2, outline=rgb(C["sand"]), width=int(2 * SS2))
+    if bar:
+        d.rectangle([box[0], box[1], box[2], box[1] + 13 * SS2], fill=rgb(bar))
+    y = box[1] + 54 * SS2
+    if title:
+        f = font("cairo", 27, 900) if not ltr else font("latin", 24)
+        lt(d, ((box[2] - 32 * SS2) if not ltr else (box[0] + 32 * SS2), y), title, f,
+           C["forest"], anchor="rm" if not ltr else "lm")
+        y += 30 * SS2
+        d.rectangle([box[0] + 32 * SS2, y, box[2] - 32 * SS2, y + 2 * SS2], fill=rgb(C["sand"]))
+        y += 30 * SS2
+    for frac in lines:
+        ln = (w - 64) * frac * SS2
+        x0 = (box[2] - 32 * SS2 - ln) if not ltr else (box[0] + 32 * SS2)
+        d.rounded_rectangle([x0, y, x0 + ln, y + 11 * SS2], radius=5 * SS2, fill=rgb(C["sand"]))
+        y += 30 * SS2
+    paste_rot(c, im, cx, cy, rot, shadow=dict(offset=(0, 16), blur=28, alpha=95, color="#6B5C3A"))
+
+
+# ------------------------------------------------------------------ F1 the synthesis matrix
+def synthesis_matrix(p):
+    """The previous-studies chapter as the committee wants it: not a list of summaries but
+    one table that lines the studies up facet by facet, so the empty cell at the end --
+    the gap -- is the thing the eye lands on."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=100)
+    c.girih(alpha=26, cell=158, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=140, size=62, maxw=940, subw=880)
+
+    x0, x1, y0 = 60, 1020, 452
+    cols = p["cols"]                     # right -> left, the way the table is read
+    edges = [1020, 700, 490, 280, 60]
+    rowh = 102
+    y1 = y0 + 62 + rowh * len(p["rows"]) + 96
+    c.shape("round", [x0, y0, x1, y1], fill="#FFFFFF", radius=20,
+            shadow=dict(offset=(0, 18), blur=32, alpha=90, color="#6B5C3A"))
+    # header band
+    c.shape("round", [x0, y0, x1, y0 + 62], gradient=[C["forest"], C["emerald"]], angle=0, radius=20)
+    c.shape("rect", [x0, y0 + 42, x1, y0 + 62], fill=C["emerald"])
+    for i, lab in enumerate(cols):
+        mid = (edges[i] + edges[i + 1]) / 2
+        c.text((mid, y0 + 32), lab, fit(lab, edges[i] - edges[i + 1] - 22, 24, 900),
+               fill=C["gold_lt"], anchor="mm")
+
+    for r, row in enumerate(p["rows"]):
+        ry = y0 + 62 + r * rowh
+        if r % 2:
+            c.shape("rect", [x0 + 2, ry, x1 - 2, ry + rowh], fill=C["cream"])
+        hrule(c, x0 + 16, x1 - 16, ry, color=C["sand"])
+        for i, cell in enumerate(row):
+            mid = (edges[i] + edges[i + 1]) / 2
+            wmax = edges[i] - edges[i + 1] - 26
+            col = C["forest"] if i == 0 else C["ink"]
+            wt = 900 if i == 0 else 700
+            c.text((mid, ry + rowh / 2), cell, fit(cell, wmax, 23 if i == 0 else 22, wt),
+                   fill=col, anchor="mm")
+    # the gap row: the empty cell the whole table exists to expose
+    gy = y0 + 62 + rowh * len(p["rows"])
+    c.shape("round", [x0 + 10, gy + 6, x1 - 10, gy + 84], gradient=GOLD, angle=0, radius=14,
+            shadow=dict(offset=(0, 8), blur=14, alpha=70, color="#6B5C3A"))
+    c.text((x1 - 42, gy + 45), p["gap_label"], fit(p["gap_label"], 300, 25, 900),
+           fill=C["deep"], anchor="rm")
+    c.text((edges[3] + 26, gy + 45), p["gap_text"], fit(p["gap_text"], 600, 24, 800),
+           fill=C["deep"], anchor="lm")
+
+    chip(c, 540, y1 + 56, p["pill"], font("cairo", 27, 900), gradient=[C["emerald"], C["forest"]],
+         fg=C["ivory"], padx=30, h=60, outline=C["gold"], ow=1.8)
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F2 the defence lectern
+def defense_podium(p):
+    """The viva as a stage: the slide already projected, the lectern lit, and the question
+    the committee always asks hanging in the air beside the researcher."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=118)
+    c.girih(alpha=22, cell=170)
+    c.glow(350, 690, 330, C["jade"], 62)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=140, size=58, dark=True, maxw=940, subw=520)
+
+    # the projected slide
+    sx0, sy0, sx1, sy1 = 74, 430, 630, 800
+    c.shape("round", [sx0 - 9, sy0 - 9, sx1 + 9, sy1 + 9], gradient=GOLD, angle=25, radius=18,
+            shadow=dict(offset=(0, 16), blur=30, alpha=95, color="#04140C"))
+    c.shape("round", [sx0, sy0, sx1, sy1], gradient=[C["deep"], "#0A2518"], angle=110, radius=12)
+    c.text((sx1 - 28, sy0 + 42), p["slide_title"], fit(p["slide_title"], sx1 - sx0 - 56, 29, 900),
+           fill=C["gold_lt"], anchor="rm")
+    hrule(c, sx0 + 28, sx1 - 28, sy0 + 72, color=C["gold_dk"], width=2)
+    for i, ln in enumerate(p["slide_lines"]):
+        ly = sy0 + 118 + i * 54
+        c.diamond(sx1 - 34, ly, 8, gradient=GOLD_SOFT)
+        c.text((sx1 - 58, ly), ln, fit(ln, sx1 - sx0 - 100, 25, 700), fill=C["mint"], anchor="rm")
+    # a small bar figure on the slide, so it reads as a results slide
+    for i, hh in enumerate((34, 58, 44, 72)):
+        bx = sx0 + 56 + i * 44
+        c.shape("round", [bx, sy1 - 42 - hh, bx + 26, sy1 - 42], gradient=GOLD_SOFT, angle=90,
+                radius=5)
+    c.text((sx0 + 28, sy1 - 24), p["slide_no"], font("latin", 19), fill=C["gold_dk"], anchor="lm")
+
+    # the lectern
+    lcx, ltop, lbot = 330, 866, 1096
+    c.shape("poly", [(lcx - 148, ltop), (lcx + 148, ltop), (lcx + 128, ltop + 34), (lcx - 128, ltop + 34)],
+            gradient=GOLD, angle=90, shadow=dict(offset=(0, 12), blur=22, alpha=95, color="#04140C"))
+    c.shape("poly", [(lcx - 112, ltop + 34), (lcx + 112, ltop + 34), (lcx + 74, lbot), (lcx - 74, lbot)],
+            gradient=[C["emerald"], C["forest"], C["deep"]], angle=0)
+    c.star8(lcx, ltop + 128, 34, outline=C["gold"], width=2)
+    c.star8(lcx, ltop + 128, 13, gradient=GOLD_SOFT)
+    c.shape("rect", [lcx - 86, lbot, lcx + 86, lbot + 14], gradient=GOLD, angle=0)
+
+    c.photo(p["photo"], cx=840, bottom=1150, height=560)
+
+    # the question the committee asks -- drawn after the figure so it sits in front
+    qx, qy = 790, 508
+    qw, qh = 306, 170
+    c.shape("round", [qx - qw / 2, qy - qh / 2, qx + qw / 2, qy + qh / 2], fill=C["ivory"],
+            radius=20, shadow=dict(offset=(0, 12), blur=22, alpha=95, color="#04140C"))
+    c.shape("poly", [(qx - 34, qy + qh / 2 - 2), (qx - 6, qy + qh / 2 - 2), (qx - 30, qy + qh / 2 + 32)],
+            fill=C["ivory"])
+    c.text((qx, qy - 46), p["q_tag"], font("cairo", 21, 800), fill=C["red"], anchor="mm")
+    yy = qy - 12
+    for ln in p["question"]:
+        c.text((qx, yy), ln, fit(ln, qw - 44, 26, 900), fill=C["ink"], anchor="ma")
+        yy += 38
+
+    chip(c, 330, 1122, p["pill"], font("cairo", 26, 900), gradient=GOLD, fg=C["deep"],
+         padx=26, h=56, shadow=dict(offset=(0, 8), blur=14, alpha=80, color="#04140C"))
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F3 the similarity scan
+def fingerprint_scan(p):
+    """Originality drawn as what it actually is -- a print that belongs to one person.
+    The gold ridges are the hero; a scan bar crosses them and the three honest-quoting
+    rules sit under it as chips."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=104)
+    c.girih(alpha=20, cell=176)
+    c.glow(540, 700, 340, C["gold"], 56)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_center(c, p, y0=146, size=58, dark=True, maxw=920)
+
+    cx, cy = 540, 740
+    chip(c, cx, 478, p["scan_tag"], font("cairo", 22, 900), fill="#0A2619", fg=C["gold_lt"],
+         padx=26, h=48, outline=C["gold_dk"], ow=1.5)
+    ridge_print(c, cx, cy, 186, 212)
+    # the scan bar
+    sy = p.get("scan_y", 766)
+    c.shape("rect", [cx - 268, sy - 2.4, cx + 268, sy + 2.4], gradient=["#C8A02E", "#F7E7B4", "#C8A02E"],
+            angle=0)
+    for side in (-1, 1):
+        c.shape("poly", [(cx + side * 268, sy - 16), (cx + side * 290, sy), (cx + side * 268, sy + 16)],
+                gradient=GOLD, angle=0)
+
+    chip(c, cx, 986, p["verdict"], fit(p["verdict"], 760, 29, 900), gradient=GOLD, fg=C["deep"],
+         padx=30, h=64, shadow=dict(offset=(0, 10), blur=18, alpha=90, color="#04140C"))
+
+    rules = p["rules"]
+    bw = 300
+    for i, r in enumerate(rules):
+        bx = 540 + (i - 1) * (bw + 16)
+        c.shape("round", [bx - bw / 2, 1038, bx + bw / 2, 1152], fill="#0A2619", radius=14,
+                outline=C["gold_dk"], width=1.4)
+        c.text((bx, 1058), r["n"], font("cairo", 20, 900), fill=C["gold"], anchor="ma")
+        yy = 1088
+        for ln in r["lines"]:
+            c.text((bx, yy), ln, fit(ln, bw - 30, 21, 800), fill=C["mint"], anchor="ma")
+            yy += 26
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F4 the proof-marked page
+def proof_marks(p):
+    """What a language edit actually looks like: the sentence as it was written, struck in
+    red, and the academic form of it underneath in emerald -- three times over, on a page
+    with the corrector's marks still in the margin."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=100)
+    c.girih(alpha=26, cell=152, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=140, size=62, maxw=940, subw=430)
+
+    x0, x1, y0 = 56, 686, 440
+    y1 = y0 + 86 + len(p["pairs"]) * 182
+    c.shape("round", [x0, y0, x1, y1], fill="#FFFFFF", radius=16,
+            shadow=dict(offset=(0, 18), blur=32, alpha=90, color="#6B5C3A"))
+    c.shape("rect", [x1 - 58, y0 + 8, x1 - 55, y1 - 8], fill=C["red"], opacity=90)   # margin rule
+    c.text((x1 - 84, y0 + 44), p["page_title"], font("cairo", 27, 900), fill=C["forest"], anchor="rm")
+    hrule(c, x0 + 28, x1 - 84, y0 + 72, color=C["sand"])
+
+    for i, pr in enumerate(p["pairs"]):
+        ry = y0 + 118 + i * 182
+        # the margin mark
+        c.text((x1 - 30, ry + 6), pr["mark"], font("latin", 26), fill=C["red"], anchor="mm")
+        fb = fit(pr["before"], x1 - x0 - 150, 25, 700)
+        c.text((x1 - 84, ry), pr["before"], fb, fill=C["muted"], anchor="rm")
+        bw = measure(pr["before"], fb)[0]
+        c.shape("rect", [x1 - 84 - bw, ry - 1.6, x1 - 84, ry + 1.6], fill=C["red"])   # struck
+        # the arrow down to the corrected line
+        c.shape("poly", [(x1 - 100, ry + 56), (x1 - 112, ry + 34), (x1 - 88, ry + 34)], fill=C["gold"])
+        fa = fit(pr["after"], x1 - x0 - 150, 26, 900)
+        c.text((x1 - 84, ry + 84), pr["after"], fa, fill=C["forest"], anchor="rm")
+        c.text((x1 - 84, ry + 126), pr["why"], fit(pr["why"], x1 - x0 - 150, 20, 700),
+               fill=C["gold_dk"], anchor="rm")
+        if i < len(p["pairs"]) - 1:
+            hrule(c, x0 + 40, x1 - 84, ry + 152, color=C["sand"], opacity=160)
+
+    c.photo(p["photo"], cx=876, bottom=1150, height=580)
+    chip(c, 300, y1 + 38, p["pill"], font("cairo", 26, 900), gradient=GOLD, fg=C["deep"],
+         padx=26, h=56, shadow=dict(offset=(0, 8), blur=14, alpha=70, color="#6B5C3A"))
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F5 the live training screen
+def live_session(p):
+    """A training session as the student joins it: a shared screen with real output on it,
+    a live dot, the people in the room along the bottom edge, and the three courses as
+    tiles underneath."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=120)
+    c.girih(alpha=22, cell=168)
+    c.glow(370, 650, 320, C["jade"], 60)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=140, size=60, dark=True, maxw=940, subw=520)
+
+    sx0, sy0, sx1, sy1 = 58, 432, 700, 806
+    c.shape("round", [sx0 - 7, sy0 - 7, sx1 + 7, sy1 + 7], gradient=GOLD, angle=25, radius=20,
+            shadow=dict(offset=(0, 18), blur=32, alpha=95, color="#04140C"))
+    c.shape("round", [sx0, sy0, sx1, sy1], fill="#07200F", radius=14)
+    # window chrome
+    c.shape("round", [sx0, sy0, sx1, sy0 + 54], fill="#0B2E1E", radius=14)
+    c.shape("rect", [sx0, sy0 + 36, sx1, sy0 + 54], fill="#0B2E1E")
+    c.text((sx1 - 24, sy0 + 27), p["screen_title"], fit(p["screen_title"], 320, 22, 800),
+           fill=C["mint"], anchor="rm")
+    c.shape("ellipse", [sx0 + 22, sy0 + 20, sx0 + 36, sy0 + 34], fill=C["red"])
+    c.text((sx0 + 48, sy0 + 28), p["live"], font("cairo", 19, 900), fill=C["red_lt"], anchor="lm")
+    # the shared output table
+    ty = sy0 + 86
+    hrule(c, sx0 + 26, sx1 - 26, ty, color=C["gold_dk"], width=2)
+    for i, row in enumerate(p["output"]):
+        ry = ty + 34 + i * 54
+        c.text((sx1 - 30, ry), row["t"], fit(row["t"], 360, 22, 800), fill=C["mint"], anchor="rm")
+        c.text((sx0 + 30, ry), row["v"], font("latin", 22), fill=C["gold_lt"], anchor="lm")
+        hrule(c, sx0 + 26, sx1 - 26, ry + 24, color=C["gold_dk"], width=1, opacity=110)
+    c.text((sx1 - 30, sy1 - 40), p["screen_note"], fit(p["screen_note"], 520, 21, 700),
+           fill=C["gold_lt"], anchor="rm")
+    # the people in the room
+    for i in range(5):
+        ax = sx0 + 46 + i * 52
+        c.shape("ellipse", [ax - 23, sy1 - 23, ax + 23, sy1 + 23], gradient=GOLD_SOFT, angle=40)
+        c.shape("ellipse", [ax - 19, sy1 - 19, ax + 19, sy1 + 19], fill=C["deep"])
+        c.shape("ellipse", [ax - 7, sy1 - 10, ax + 7, sy1 + 4], fill=C["gold_lt"])
+        c.shape("poly", [(ax - 13, sy1 + 16), (ax - 8, sy1 + 4), (ax + 8, sy1 + 4), (ax + 13, sy1 + 16)],
+                fill=C["gold_lt"])
+
+    # the three courses
+    for i, t in enumerate(p["tiles"]):
+        tx0 = 58 + i * 198
+        c.shape("round", [tx0, 862, tx0 + 186, 1012], fill="#0A2619", radius=16,
+                outline=C["gold_dk"], width=1.5)
+        c.shape("round", [tx0, 862, tx0 + 186, 870], gradient=GOLD, angle=0, radius=4)
+        c.text((tx0 + 93, 900), t["name"], fit(t["name"], 164, 25, 900), fill=C["gold_lt"], anchor="ma")
+        yy = 940
+        for ln in t["lines"]:
+            c.text((tx0 + 93, yy), ln, fit(ln, 164, 20, 700), fill=C["mint"], anchor="ma")
+            yy += 26
+
+    c.photo(p["photo"], cx=902, bottom=1150, height=620)
+    chip(c, 340, 1078, p["pill"], font("cairo", 26, 900), gradient=GOLD, fg=C["deep"],
+         padx=26, h=56, shadow=dict(offset=(0, 8), blur=14, alpha=80, color="#04140C"))
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F6 the promotion dossier
+def dossier_tabs(p):
+    """The promotion file as the committee opens it: tabs along the top, each published
+    item on its own line with the index it counts for, and the rank being applied for
+    on a plaque at the foot."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=106)
+    c.girih(alpha=20, cell=174)
+    c.glow(360, 760, 330, C["gold"], 50)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=140, size=58, dark=True, maxw=940, subw=520)
+
+    fx0, fx1, fy0, fy1 = 56, 686, 470, 1000
+    # tabs, right to left
+    tw = (fx1 - fx0 - 18) / len(p["tabs"])
+    for i, tb in enumerate(p["tabs"]):
+        tx1 = fx1 - i * tw
+        tx0 = tx1 - tw + 8
+        on = i == 0
+        c.shape("round", [tx0, fy0 - 56, tx1, fy0 + 22], radius=12,
+                gradient=GOLD if on else None, fill=None if on else "#0C2A1B",
+                angle=30, outline=None if on else C["gold_dk"], width=0 if on else 1.4)
+        c.text(((tx0 + tx1) / 2, fy0 - 20), tb, fit(tb, tw - 20, 22, 900),
+               fill=C["deep"] if on else C["gold_lt"], anchor="mm")
+    c.shape("round", [fx0, fy0, fx1, fy1], fill=C["ivory"], radius=16,
+            shadow=dict(offset=(0, 18), blur=34, alpha=100, color="#04140C"))
+    c.shape("rect", [fx0, fy0, fx1, fy0 + 10], gradient=GOLD, angle=0)
+
+    c.text((fx1 - 30, fy0 + 54), p["file_title"], font("cairo", 27, 900), fill=C["forest"], anchor="rm")
+    hrule(c, fx0 + 28, fx1 - 28, fy0 + 84, color=C["sand"])
+    for i, it in enumerate(p["items"]):
+        ry = fy0 + 130 + i * 104
+        done = it.get("done", True)
+        c.shape("ellipse", [fx1 - 54, ry - 15, fx1 - 24, ry + 15],
+                gradient=GOLD_SOFT if done else None, fill=None if done else C["cream"], angle=40,
+                outline=None if done else C["sand"], width=0 if done else 2)
+        c.text((fx1 - 39, ry + 1), "✓" if done else "…", font("latin", 17),
+               fill=C["deep"] if done else C["muted"], anchor="mm")
+        c.text((fx1 - 74, ry - 12), it["t"], fit(it["t"], fx1 - fx0 - 150, 25, 900),
+               fill=C["ink"], anchor="rm")
+        c.text((fx1 - 74, ry + 20), it["d"], fit(it["d"], fx1 - fx0 - 150, 20, 700),
+               fill=C["muted"], anchor="rm")
+        chip(c, fx0 + 84, ry + 2, it["tag"], fit(it["tag"], 108, 19, 900),
+             fill=C["forest"] if done else C["sand"], fg=C["gold_lt"] if done else C["muted"],
+             padx=14, h=40)
+        if i < len(p["items"]) - 1:
+            hrule(c, fx0 + 36, fx1 - 36, ry + 54, color=C["sand"], opacity=150)
+
+    # the rank plaque
+    px, py = 876, 982
+    c.shape("round", [px - 164, py - 54, px + 164, py + 54], gradient=GOLD, angle=35, radius=14,
+            shadow=dict(offset=(0, 12), blur=22, alpha=95, color="#04140C"))
+    c.shape("round", [px - 154, py - 44, px + 154, py + 44], outline=C["deep"], width=2, radius=10)
+    c.text((px, py - 16), p["rank_label"], font("cairo", 19, 800), fill=C["deep"], anchor="mm")
+    c.text((px, py + 18), p["rank"], fit(p["rank"], 280, 31, 900), fill=C["deep"], anchor="mm")
+
+    c.photo(p["photo"], box=(730, 450, 1022, 900), mask=("round", 18), cx=0.5, bottom=0.08)
+    c.shape("round", [730, 450, 1022, 900], outline=GOLD, width=3, radius=18)
+    chip(c, 372, 1072, p["pill"], fit(p["pill"], 560, 26, 900), gradient=[C["emerald"], C["forest"]],
+         fg=C["ivory"], padx=22, h=52, outline=C["gold"], ow=1.6)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F7 the certified pair
+def bilingual_ribbon(p):
+    """The abstract in two languages, lying side by side the way a certified translation is
+    submitted -- the Arabic on the right where the reader starts, the English mirrored on
+    the left, and the translator's seal holding the two together."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=98)
+    c.girih(alpha=26, cell=156, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_center(c, p, y0=142, size=58, dark=False, maxw=900)
+
+    tilt_page(c, 770, 742, 360, 464, -4.5, [1.0, 0.92, 1.0, 0.84, 0.96, 0.7],
+              title=p["ar_title"], bar=C["emerald"])
+    tilt_page(c, 322, 754, 360, 464, 4.0, [0.96, 1.0, 0.88, 1.0, 0.78, 0.92],
+              title=p["en_title"], ltr=True, bar=C["gold_dk"])
+
+    # the ribbon that joins them
+    c.shape("poly", [(360, 852), (540, 778), (720, 852), (720, 898), (540, 824), (360, 898)],
+            gradient=["#9A2F2F", C["red"], "#7E2525"], angle=0,
+            shadow=dict(offset=(0, 8), blur=14, alpha=70, color="#6B5C3A"))
+    seal(c, 540, 808, 86, p["seal1"], p["seal2"], light=True)
+
+    c.text((770, 1010), p["ar_tag"], fit(p["ar_tag"], 320, 24, 900), fill=C["forest"], anchor="ma")
+    c.text((322, 1010), p["en_tag"], font("latin", 22), fill=C["gold_dk"], anchor="ma")
+
+    chip(c, 540, 1086, p["pill"], fit(p["pill"], 800, 28, 900), gradient=[C["emerald"], C["forest"]],
+         fg=C["ivory"], padx=30, h=60, outline=C["gold"], ow=1.8)
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+TEMPLATES.update({
+    "synthesis_matrix": synthesis_matrix,
+    "defense_podium": defense_podium,
+    "fingerprint_scan": fingerprint_scan,
+    "proof_marks": proof_marks,
+    "live_session": live_session,
+    "dossier_tabs": dossier_tabs,
+    "bilingual_ribbon": bilingual_ribbon,
+})
