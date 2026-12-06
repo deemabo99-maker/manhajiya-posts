@@ -37,7 +37,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              # asa batch-06: the inspection cards -- each is read whole, so each is checked whole
              "matchline", "printdisk", "quotecard", "qbubble", "deckframe",
              # batch-06: split-flap cells (departures board, countdown digits)
-             "flap"}
+             "flap",
+             # batch-07: the year / phone odometer, the live spreadsheet, the questionnaire card
+             "odometer", "ledger", "formcard"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 
@@ -91,6 +93,14 @@ def spec_safe_zone(spec, w=1080, h=1920):
                 if by - bh / 2 < top or by + bh / 2 > bot or bx - bw / 2 < left or bx + bw / 2 > right:
                     bad.append(f'{where}: book at key t={kf[0]} y {by - bh / 2:.0f}-{by + bh / 2:.0f}')
                     break
+            return
+        if e.get("type") == "flight":           # batch-07: every waypoint label and reply bubble is read
+            for st in e.get("stops", []):
+                px, py = e["via"][st["at"]]
+                for (lx, ly, hw, hh) in ((px + st.get("dx", 0), py + st.get("dy", -62), 120, 24),
+                                         (px + st.get("bx", 0), py + st.get("by", 58), 60, 22)):
+                    if ly - hh < top or ly + hh > bot or lx - hw < left or lx + hw > right:
+                        bad.append(f'{where}: flight stop "{st.get("label")}" at y={ly:.0f} x={lx:.0f}')
             return
         if e.get("type") in BOX_TYPES:
             ew, eh = e.get("w", 600), e.get("h", 900)

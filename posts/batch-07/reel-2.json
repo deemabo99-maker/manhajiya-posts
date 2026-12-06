@@ -1,0 +1,495 @@
+{
+ "title": "الاستبيانات الإلكترونية — رحلة الرابط",
+ "service": "جمع البيانات: الاستبيانات الإلكترونية عبر Google Forms",
+ "format": "a path travelled end to end: a questionnaire card is filled in on screen, its send button is pressed and the sheet folds itself into a paper plane that is launched; a follow camera then rides the plane along a long route through five target-sample pins (university students, teachers, employees, health sector, parents) — each pin ripples green with a 'reply' bubble as the plane passes — before pulling back to show the whole journey; the route's final destination is the WhatsApp pill (CTA lands mid-reel at ~12.4 s, as the end of the road), then a closing card while the plane loops behind",
+ "music": {
+  "mood": "flight",
+  "bpm": 104
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 1,
+  "t": 9.6
+ },
+ "scenes": [
+  {
+   "bg": "light",
+   "dur": 4.4,
+   "glow": "#C2309E",
+   "sfx": [
+    {
+     "t": 3.25,
+     "kind": "whoosh"
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1
+    },
+    {
+     "type": "text",
+     "text": "استبيانك جاهز..",
+     "font": "kufi",
+     "wght": 900,
+     "size": 68,
+     "color": "#1E1A22",
+     "shadow": false,
+     "x": 540,
+     "y": 455,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1,
+     "out": 2.4
+    },
+    {
+     "type": "text",
+     "text": "ومن سيجيب عليه؟",
+     "font": "kufi",
+     "wght": 900,
+     "size": 80,
+     "gradient": "ring",
+     "shadow": false,
+     "x": 540,
+     "y": 555,
+     "t": 0.0,
+     "anim": "slam",
+     "dur": 0.22,
+     "out": 2.4
+    },
+    {
+     "type": "text",
+     "text": "نطلقه إلى",
+     "font": "kufi",
+     "wght": 900,
+     "size": 68,
+     "color": "#1E1A22",
+     "shadow": false,
+     "x": 540,
+     "y": 455,
+     "t": 2.5,
+     "anim": "up",
+     "dur": 0.35
+    },
+    {
+     "type": "text",
+     "text": "عينتك المستهدفة",
+     "font": "kufi",
+     "wght": 900,
+     "size": 80,
+     "gradient": "ring",
+     "shadow": false,
+     "x": 540,
+     "y": 555,
+     "t": 2.6,
+     "anim": "slam",
+     "dur": 0.3
+    },
+    {
+     "type": "formcard",
+     "x": 540,
+     "y": 905,
+     "w": 760,
+     "h": 540,
+     "t": 0.15,
+     "title": "استبيان الدراسة",
+     "sub": "نموذج إلكتروني على Google Forms",
+     "questions": [
+      [
+       "الفئة العمرية",
+       [
+        "أقل من 25",
+        "25 – 40",
+        "أكثر من 40"
+       ]
+      ],
+      [
+       "طبيعة العمل",
+       [
+        "قطاع عام",
+        "قطاع خاص",
+        "أعمال حرة"
+       ]
+      ],
+      [
+       "درجة الموافقة",
+       [
+        "موافق",
+        "محايد",
+        "غير موافق"
+       ]
+      ]
+     ],
+     "picks": [
+      [
+       0.8,
+       0,
+       1
+      ],
+      [
+       1.15,
+       1,
+       0
+      ],
+      [
+       1.5,
+       2,
+       0
+      ]
+     ],
+     "send": 2.0,
+     "fold": 2.35,
+     "fold_dur": 0.6,
+     "launch": 3.25,
+     "launch_dur": 0.75,
+     "to": [
+      1200,
+      250
+     ],
+     "pw": 230,
+     "ph": 160
+    },
+    {
+     "type": "ring",
+     "r": 46,
+     "width": 6,
+     "alpha": 120,
+     "x": 110,
+     "y": 1420,
+     "t": 0.2,
+     "anim": "zoom",
+     "dur": 0.6
+    },
+    {
+     "type": "ring",
+     "r": 54,
+     "width": 6,
+     "alpha": 120,
+     "x": 970,
+     "y": 1500,
+     "t": 0.30000000000000004,
+     "anim": "zoom",
+     "dur": 0.6
+    },
+    {
+     "type": "ring",
+     "r": 62,
+     "width": 6,
+     "alpha": 120,
+     "x": 200,
+     "y": 1700,
+     "t": 0.4,
+     "anim": "zoom",
+     "dur": 0.6
+    },
+    {
+     "type": "ring",
+     "r": 70,
+     "width": 6,
+     "alpha": 120,
+     "x": 880,
+     "y": 1800,
+     "t": 0.5,
+     "anim": "zoom",
+     "dur": 0.6
+    },
+    {
+     "type": "ring",
+     "r": 78,
+     "width": 6,
+     "alpha": 120,
+     "x": 540,
+     "y": 1600,
+     "t": 0.6000000000000001,
+     "anim": "zoom",
+     "dur": 0.6
+    }
+   ]
+  },
+  {
+   "bg": "dark",
+   "dur": 10.4,
+   "glow": "#9627C4",
+   "camera": {
+    "follow": 0,
+    "lock_x": true,
+    "zoom": 1.3,
+    "release": 6.4,
+    "release_dur": 1.3
+   },
+   "shake": [
+    {
+     "t": 8.05,
+     "amp": 12
+    }
+   ],
+   "sfx": [
+    {
+     "t": 8.0,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "flight",
+     "via": [
+      [
+       1010,
+       380
+      ],
+      [
+       740,
+       520
+      ],
+      [
+       330,
+       650
+      ],
+      [
+       740,
+       800
+      ],
+      [
+       330,
+       940
+      ],
+      [
+       720,
+       1050
+      ],
+      [
+       540,
+       1170
+      ]
+     ],
+     "stops": [
+      {
+       "at": 1,
+       "label": "طلبة الجامعات"
+      },
+      {
+       "at": 2,
+       "label": "المعلمون"
+      },
+      {
+       "at": 3,
+       "label": "الموظفون"
+      },
+      {
+       "at": 4,
+       "label": "القطاع الصحي"
+      },
+      {
+       "at": 5,
+       "label": "أولياء الأمور",
+       "by": 0,
+       "bx": 175
+      }
+     ],
+     "t": 0.2,
+     "dur": 7.8,
+     "ease": 0.08,
+     "land": true,
+     "color": "#FFFFFFD8",
+     "plan": "#FFFFFF55",
+     "width": 7,
+     "pw": 110,
+     "ph": 76
+    },
+    {
+     "type": "whatsapp",
+     "scale": 0.95,
+     "x": 540,
+     "y": 1170,
+     "t": 8.0,
+     "anim": "pop",
+     "dur": 0.45
+    },
+    {
+     "type": "burst",
+     "x": 540,
+     "y": 1170,
+     "r": 230,
+     "t": 8.0,
+     "dur": 0.7,
+     "color": "#1FAF5A"
+    },
+    {
+     "type": "pill",
+     "text": "الرابط يصل إلى عينتك",
+     "size": 40,
+     "bg": "#1A0724",
+     "fg": "#FFC21A",
+     "x": 540,
+     "y": 345,
+     "t": 0.1,
+     "anim": "up",
+     "dur": 0.35,
+     "hud": true,
+     "out": 6.7
+    },
+    {
+     "type": "pill",
+     "text": "رحلة استبيانك كاملة",
+     "size": 40,
+     "bg": "#1A0724",
+     "fg": "#FFC21A",
+     "x": 540,
+     "y": 345,
+     "t": 6.8,
+     "anim": "up",
+     "dur": 0.35,
+     "hud": true
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 5.6,
+   "glow": "#E8457E",
+   "elements": [
+    {
+     "type": "flight",
+     "via": [
+      [
+       -150,
+       1500
+      ],
+      [
+       300,
+       1380
+      ],
+      [
+       760,
+       1520
+      ],
+      [
+       900,
+       1760
+      ],
+      [
+       520,
+       1820
+      ],
+      [
+       180,
+       1640
+      ],
+      [
+       460,
+       1420
+      ],
+      [
+       1250,
+       1450
+      ]
+     ],
+     "t": 0.0,
+     "dur": 5.6,
+     "ease": 0.0,
+     "color": "#FFFFFF70",
+     "show_plan": false,
+     "width": 5,
+     "pw": 90,
+     "ph": 62
+    },
+    {
+     "type": "text",
+     "text": "ردود عينتك",
+     "font": "kufi",
+     "wght": 900,
+     "size": 70,
+     "x": 540,
+     "y": 365,
+     "t": 0.1,
+     "anim": "up",
+     "dur": 0.35
+    },
+    {
+     "type": "text",
+     "text": "جاهزة للتحليل",
+     "font": "kufi",
+     "wght": 900,
+     "size": 82,
+     "gradient": "warm",
+     "x": 540,
+     "y": 470,
+     "t": 0.25,
+     "anim": "slam",
+     "dur": 0.35
+    },
+    {
+     "type": "pill",
+     "text": "تصميم الاستبيان على Google Forms",
+     "size": 34,
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22",
+     "x": 540,
+     "y": 610,
+     "t": 0.6,
+     "anim": "right",
+     "dur": 0.4
+    },
+    {
+     "type": "pill",
+     "text": "توزيعه إلكترونياً على عينتك",
+     "size": 34,
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22",
+     "x": 540,
+     "y": 710,
+     "t": 0.8,
+     "anim": "right",
+     "dur": 0.4
+    },
+    {
+     "type": "pill",
+     "text": "ردود منظمة في ملف واحد",
+     "size": 34,
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22",
+     "x": 540,
+     "y": 810,
+     "t": 1.0,
+     "anim": "right",
+     "dur": 0.4
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.0,
+     "x": 540,
+     "y": 950,
+     "t": 1.4,
+     "anim": "pulse",
+     "dur": 0.5
+    },
+    {
+     "type": "text",
+     "text": "استشارتك الأولى مجانية",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 1062,
+     "t": 1.7,
+     "anim": "up",
+     "dur": 0.4
+    },
+    {
+     "type": "logo",
+     "width": 110,
+     "x": 540,
+     "y": 1160,
+     "t": 1.9,
+     "anim": "pop",
+     "dur": 0.4
+    }
+   ]
+  }
+ ],
+ "caption": "📨 استبيانك جاهز.. ومن سيجيب عليه؟\n\nصممت أداة دراستك وأخذت موافقة المشرف، ثم بقي الرابط في هاتفك والردود لا تصل، والوقت يمر قبل موعد التسليم.\n\nفي المنهجية نتولى عنك:\n✅ تحويل استبيانك إلى نموذج إلكتروني على Google Forms\n✅ توزيعه إلكترونياً على العينة المستهدفة في دراستك\n✅ تسليمك الردود في ملف منظم جاهز للتحليل الإحصائي\n\n✨ أرسل استبيانك اليوم.. واستشارتك الأولى مجانية\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #استبيان_إلكتروني #جوجل_فورم #جمع_البيانات #رسائل_ماجستير #عينة_الدراسة #البحث_العلمي"
+}

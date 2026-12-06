@@ -2512,6 +2512,619 @@ class DynFlap:
         place(frame, lay, x, y + 3, app)
 
 
+# ------------------------------------------------------------------ batch-07
+# The mechanical `odometer` (drums that really roll: cylinder projection, motion blur,
+# staggered settle with a latch bounce), the live spreadsheet `ledger` (an Excel-style
+# cursor hops cell to cell, each number counts up as it is keyed in, the formula bar
+# echoes the active cell, rows are verified with a green sweep), the questionnaire
+# `formcard` that folds itself into a paper plane and is launched, and the paper-plane
+# `flight` (Catmull-Rom route through waypoints, banking on turns, dashed contrail,
+# waypoint pins that ripple green with a reply bubble as the plane passes; it also
+# drives the follow camera through head_at).
+
+def _ease_latch(p):
+    """Mechanical settle: fast spin, then a small overshoot and a latch back."""
+    if p >= 1:
+        return 1.0
+    return ease_out_back(p, 0.9)
+
+
+class DynOdometer:
+    K = 2
+    TH = math.radians(30)          # half of the visible arc of a drum: one digit plus slivers of its neighbours
+
+    def __init__(self, e):
+        self.e = e
+        self.cw, self.ch = e.get("cw", 60), e.get("ch", 104)
+        self.gap = e.get("gap", 6)
+        first = e["values"][0][1]
+        self.n = len(first)
+        self.groups = set(e.get("groups", []))
+        self.ggap = e.get("group_gap", 18)
+        self.pad = e.get("pad", 18)
+        K = self.K
+        P, W = self.ch * K, self.cw * K
+        strip = Image.new("RGBA", (W, P * 10), rgb(e.get("bg", "#160A1F")))
+        d = ImageDraw.Draw(strip)
+        f = font(e.get("font", "latin"), e.get("size", int(self.ch * 0.6)))
+        for i in range(10):
+            d.text((W / 2, P * i + P / 2 + 2 * K), str(i), font=f, fill=rgb(e.get("color", "#FFFFFF")), anchor="mm")
+            d.line([(0, P * i), (W, P * i)], fill=(0, 0, 0, 255), width=2 * K)
+        self.strip = np.asarray(strip, dtype=np.float32)
+        self.P = P
+        # cylinder mapping for every output row (computed once)
+        H = P
+        y = (np.arange(H) + 0.5 - H / 2) / (H / 2)            # -1..1
+        th = np.arcsin(np.clip(y * math.sin(self.TH), -1, 1))
+        self.du = th / (2 * math.pi / 10)                      # digit offset per row
+        shade = 0.22 + 0.78 * np.cos(np.clip(y, -1, 1) * math.pi / 2 * 0.92) ** 1.3
+        spec = 60 * np.exp(-((y + 0.42) / 0.12) ** 2)          # glint just above the window centre
+        self.shade = shade[:, None, None]
+        self.spec = spec[:, None, None]
+        # schedule per drum
+        pos = [float(int(c)) for c in first]
+        self.init = list(pos)
+        self.sched = [[] for _ in range(self.n)]
+        rng = np.random.default_rng(int(e.get("seed", 7)))
+        for v in e["values"][1:]:
+            vt, s = v[0], v[1]
+            o = v[2] if len(v) > 2 else {}
+            settle, stg, spins = o.get("settle", 1.0), o.get("stagger", 0.07), o.get("spins", 1)
+            cascade = o.get("cascade", 0)
+            order = o.get("order", "ltr")
+            for i, c in enumerate(s):
+                k = i if order == "ltr" else (self.n - 1 - i if order == "rtl" else int(rng.integers(self.n)))
+                cur = pos[i]
+                sp = spins + (cascade * (self.n - 1 - i) if cascade else 0)
+                b = math.floor(cur / 10) * 10 + int(c)
+                while b < cur - 1e-6:
+                    b += 10
+                b += 10 * sp
+                if abs(b - cur) < 1e-6:
+                    continue
+                self.sched[i].append((vt + o.get("lead", 0.0), settle + k * stg, cur, b))
+                pos[i] = b
+        self.width = self.n * self.cw + (self.n - 1) * self.gap + len(self.groups) * self.ggap + 2 * self.pad
+        self.height = self.ch + 2 * self.pad
+        self.housing = self._housing()
+
+    def _housing(self):
+        e = self.e
+        img, m = _round_rect((int(self.width), int(self.height)), 26, gradient=e.get("frame", ["#3A1650", "#120618"]),
+                             angle=90, outline=RING, width=4, shadow=True)
+        return _finish(img), m // SS
+
+    def pos_at(self, i, t):
+        p = self.init[i]
+        for t0, dur, a, b in self.sched[i]:
+            if t < t0:
+                return a
+            if t < t0 + dur:
+                return a + (b - a) * _ease_latch((t - t0) / dur)
+            p = b
+        return p
+
+    def times(self):
+        out = []
+        t0 = self.e.get("t", 0.0)
+        starts = sorted({round(s[0], 2) for sc in self.sched for s in sc})
+        for s in starts:
+            out.append((t0 + s, "ratchet"))
+        for sc in self.sched:
+            for s in sc:
+                out.append((t0 + s[0] + s[1] * 0.72, "latch"))
+        return out
+
+    def drum(self, u, v):
+        P = self.P
+        span = v / FPS
+        m = int(min(7, 1 + abs(span) * P / 10))
+        acc = None
+        for j in range(m):
+            off = span * ((j + 0.5) / m - 0.5) if m > 1 else 0.0
+            rows = ((P * (u + off + self.du) + P / 2) % (10 * P)).astype(int)
+            g = self.strip[rows]
+            acc = g if acc is None else acc + g
+        g = acc / m
+        rgbp = g[..., :3] * self.shade + self.spec
+        out = np.concatenate([rgbp.clip(0, 255), g[..., 3:]], axis=2).astype("uint8")
+        return Image.fromarray(out, "RGBA").resize((self.cw, self.ch), Image.LANCZOS)
+
+    def draw(self, frame, t):
+        e = self.e
+        lt = t - e.get("t", 0.0)
+        if lt < 0:
+            return
+        hous, m = self.housing
+        lay = hous.copy()
+        x = m + self.pad
+        for i in range(self.n):
+            u = self.pos_at(i, lt)
+            v = (self.pos_at(i, lt + 0.5 / FPS) - self.pos_at(i, lt - 0.5 / FPS)) * FPS
+            lay.alpha_composite(self.drum(u, v), (int(x), int(m + self.pad)))
+            x += self.cw + self.gap + (self.ggap if i in self.groups else 0)
+        # glass window: a soft reflection band over the drums
+        d = ImageDraw.Draw(lay)
+        y0 = m + self.pad
+        d.rectangle([m + self.pad - 4, y0 + self.ch * 0.18, m + self.width - self.pad + 4, y0 + self.ch * 0.26],
+                    fill=(255, 255, 255, 22))
+        d.line([(m + self.pad - 6, y0 + self.ch / 2), (m + self.pad - 18, y0 + self.ch / 2)],
+               fill=rgb(C["yellow"]), width=4)
+        d.line([(m + self.width - self.pad + 6, y0 + self.ch / 2), (m + self.width - self.pad + 18, y0 + self.ch / 2)],
+               fill=rgb(C["yellow"]), width=4)
+        q = clamp(lt / 0.35)
+        place(frame, lay, e.get("x", 540), e.get("y", 900), ease_out_cubic(q), 0.8 + 0.2 * ease_out_back(q))
+
+
+class DynLedger:
+    """`ledger`: a live spreadsheet keyed in cell by cell."""
+    K = 2
+    GREEN = "#1F8A4C"
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = e.get("w", 950), e.get("h", 620)
+        self.cols, self.rows, self.vals = e["cols"], e["rows"], e["vals"]
+        self.lw = e.get("label_w", 300)
+        self.bar, self.fx, self.hd = 74, 58, 58
+        nr = len(self.rows)
+        self.rh = (self.h - self.bar - self.fx - self.hd - 22) / nr
+        self.cw = (self.w - 22 - self.lw - 6) / len(self.cols)
+        order = []
+        for c in range(len(self.cols)):
+            for r in range(nr):
+                order.append((r, c))
+        self.order = order
+        self.static = self._static()
+
+    # geometry in card-local px (x grows right; columns run right-to-left after the label column)
+    def cell(self, r, c):
+        x1 = self.w - 11 - self.lw - c * self.cw
+        x0 = x1 - self.cw
+        y0 = self.bar + self.fx + self.hd + r * self.rh
+        return x0, y0, x1, y0 + self.rh
+
+    def _static(self):
+        K, e = self.K, self.e
+        W, H = self.w * K, self.h * K
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([0, 0, W - 1, H - 1], radius=30 * K, fill=(255, 255, 255, 255))
+        # title bar
+        bar = linear_gradient((W, self.bar * K), [C["violet"], C["purple"]], 0)
+        msk = Image.new("L", (W, self.bar * K), 0)
+        ImageDraw.Draw(msk).rounded_rectangle([0, 0, W - 1, self.bar * K + 40 * K], radius=30 * K, fill=255)
+        img.paste(bar, (0, 0), msk)
+        for i, col in enumerate(["#FF6B6B", "#FFC21A", "#1FAF5A"]):
+            cx = (34 + i * 30) * K
+            d.ellipse([cx - 9 * K, self.bar / 2 * K - 9 * K, cx + 9 * K, self.bar / 2 * K + 9 * K], fill=rgb(col))
+        d.text(((self.w - 30) * K, self.bar / 2 * K), e.get("title", ""), font=font("almarai-xb", 30),
+               fill="#FFFFFF", anchor="rm", **_kw(e.get("title", "")))
+        # formula bar frame
+        fy0 = self.bar + 10
+        d.rounded_rectangle([14 * K, fy0 * K, (self.w - 14) * K, (fy0 + self.fx - 16) * K], radius=10 * K,
+                            fill=rgb("#F3EEF7"), outline=rgb("#E2D8EA"), width=2 * K)
+        d.text((40 * K, (fy0 + (self.fx - 16) / 2) * K), "fx", font=font("latin", 24), fill=rgb(C["purple"]), anchor="lm")
+        # header row
+        hy0 = self.bar + self.fx
+        d.rectangle([11 * K, hy0 * K, (self.w - 11) * K, (hy0 + self.hd) * K], fill=rgb("#EFE8F4"))
+        d.text(((self.w - 11 - self.lw / 2) * K, (hy0 + self.hd / 2) * K), e.get("corner", "البند"),
+               font=font("almarai-xb", 26), fill=rgb(C["muted"]), anchor="mm", **_kw(e.get("corner", "البند")))
+        for c, lab in enumerate(self.cols):
+            x0, _, x1, _ = self.cell(0, c)
+            d.text(((x0 + x1) / 2 * K, (hy0 + self.hd / 2) * K), lab, font=font("latin", 24), fill=rgb(C["plum"]), anchor="mm")
+        # row labels + grid
+        for r, lab in enumerate(self.rows):
+            _, y0, _, y1 = self.cell(r, 0)
+            if r % 2:
+                d.rectangle([11 * K, y0 * K, (self.w - 11) * K, y1 * K], fill=rgb("#FAF7FC"))
+            f, _ = _fit_font(lab, "almarai-xb", 28, self.lw - 40)
+            d.text(((self.w - 30) * K, (y0 + y1) / 2 * K), lab, font=f, fill=rgb(C["ink"]), anchor="rm", **_kw(lab))
+        gy1 = self.bar + self.fx + self.hd + len(self.rows) * self.rh
+        for r in range(len(self.rows) + 1):
+            yy = (self.bar + self.fx + self.hd + r * self.rh) * K
+            d.line([(11 * K, yy), ((self.w - 11) * K, yy)], fill=rgb("#E4DCEB"), width=2 * K)
+        for c in range(len(self.cols) + 1):
+            xx = (self.w - 11 - self.lw - c * self.cw) * K
+            d.line([(xx, (self.bar + self.fx) * K), (xx, gy1 * K)], fill=rgb("#E4DCEB"), width=2 * K)
+        return img.resize((self.w, self.h), Image.LANCZOS)
+
+    def k_at(self, lt):
+        e = self.e
+        return (lt - e.get("start", 1.0)) / e.get("every", 0.2)
+
+    def times(self):
+        e = self.e
+        t0 = e.get("t", 0.0)
+        out = [(t0 + e.get("start", 1.0) + i * e.get("every", 0.2), "key") for i in range(len(self.order))]
+        if "verify" in e:
+            out += [(t0 + e["verify"] + r * e.get("verify_every", 0.16), "tick") for r in range(len(self.rows))]
+        return out
+
+    @staticmethod
+    def _fmt(v, q):
+        s = v.replace(",", "")
+        try:
+            n = int(s)
+        except ValueError:
+            return v
+        cur = int(round(n * q))
+        return f"{cur:,}"
+
+    def draw(self, frame, t):
+        e = self.e
+        lt = t - e.get("t", 0.0)
+        if lt < 0:
+            return
+        K = self.K
+        lay = self.static.copy().resize((self.w * K, self.h * K), Image.BILINEAR)
+        ov = Image.new("RGBA", lay.size, (0, 0, 0, 0))
+        dv = ImageDraw.Draw(ov)
+        texts = []
+        kf = self.k_at(lt)
+        cnt = e.get("count", 0.36)
+        fval = font("latin", e.get("size", 25))
+        active = None
+        for i, (r, c) in enumerate(self.order):
+            ti = e.get("start", 1.0) + i * e.get("every", 0.2)
+            x0, y0, x1, y1 = self.cell(r, c)
+            if lt < ti:
+                texts.append((((x0 + x1) / 2 * K, (y0 + y1) / 2 * K), "—", font("latin", 20), rgb("#CFC4D8")))
+                continue
+            q = clamp((lt - ti) / cnt)
+            if q < 1:
+                dv.rectangle([(x0 + 2) * K, (y0 + 2) * K, (x1 - 2) * K, (y1 - 2) * K], fill=(255, 214, 92, int(170 * (1 - q))))
+            txt = self._fmt(self.vals[r][c], ease_out_cubic(q))
+            col = rgb(C["ink"]) if q >= 1 else rgb(C["purple"])
+            texts.append((((x0 + x1) / 2 * K, (y0 + y1) / 2 * K + 2 * K), txt, fval, col))
+            active = (i, r, c, txt)
+        ticks = []
+        # verification sweep: row tint + tick in the label cell
+        if "verify" in e:
+            for r in range(len(self.rows)):
+                tv = e["verify"] + r * e.get("verify_every", 0.16)
+                q = clamp((lt - tv) / 0.3)
+                if q <= 0:
+                    continue
+                _, y0, _, y1 = self.cell(r, 0)
+                xr = 11 + (self.w - 22) * (1 - ease_out_cubic(q))
+                dv.rectangle([xr * K, (y0 + 2) * K, (self.w - 11) * K, (y1 - 2) * K], fill=(31, 175, 90, 46))
+                ticks.append((q, self.w - 11 - self.lw + 26, (y0 + y1) / 2))
+        lay.alpha_composite(ov)
+        d = ImageDraw.Draw(lay)
+        for xy, txt, f_, col in texts:
+            d.text(xy, txt, font=f_, fill=col, anchor="mm")
+        if True:
+            for q, cx, cy in ticks:
+                R = 15 * ease_out_back(q)
+                d.ellipse([(cx - R) * K, (cy - R) * K, (cx + R) * K, (cy + R) * K], fill=rgb(C["green"]))
+                if q > 0.5:
+                    d.line([((cx - 7) * K, cy * K), ((cx - 2) * K, (cy + 6) * K), ((cx + 8) * K, (cy - 6) * K)],
+                           fill="#FFFFFF", width=4 * K, joint="curve")
+        # cursor: glides from the previous cell to the active one, with Excel's fill handle
+        if 0 <= kf < len(self.order) + 0.999 and not ("verify" in e and lt >= e["verify"]):
+            i = min(int(kf), len(self.order) - 1)
+            g = ease_out_cubic(clamp((kf - i) / 0.55))
+            r, c = self.order[i]
+            a = self.cell(*self.order[i - 1]) if i > 0 else self.cell(r, c)
+            b = self.cell(r, c)
+            x0, y0, x1, y1 = [a[j] + (b[j] - a[j]) * g for j in range(4)]
+            d.rectangle([x0 * K, y0 * K, x1 * K, y1 * K], outline=rgb(self.GREEN), width=4 * K)
+            d.rectangle([(x0 - 6) * K, (y1 - 6) * K, (x0 + 6) * K, (y1 + 6) * K], fill=rgb(self.GREEN), outline="#FFFFFF", width=2 * K)
+            # column + row headers light up
+            hy0 = self.bar + self.fx
+            d.rectangle([x0 * K, (hy0 + self.hd - 5) * K, x1 * K, (hy0 + self.hd) * K], fill=rgb(self.GREEN))
+        # formula bar: cell reference + the value being keyed in
+        if active:
+            i, r, c, txt = active
+            fy = self.bar + 10 + (self.fx - 16) / 2
+            ref = f"{self.cols[c]}"
+            d.text((80 * K, fy * K), f"= {txt}", font=font("latin", 22), fill=rgb(C["ink"]), anchor="lm")
+            lab = f"{self.rows[r]} · {ref}"
+            d.text(((self.w - 34) * K, fy * K), lab, font=font("almarai-xb", 22), fill=rgb(C["muted"]), anchor="rm", **_kw(lab))
+        lay = lay.resize((self.w, self.h), Image.LANCZOS)
+        q = clamp(lt / 0.45)
+        al, sc, dy = ease_out_cubic(q), 1.0, (1 - ease_out_cubic(q)) * 120
+        if "exit" in e and lt >= e["exit"][0]:
+            p = ease_out_cubic(clamp((lt - e["exit"][0]) / e["exit"][1]))
+            sc = 1 - (1 - e["exit"][2]) * p
+            dy = (e["exit"][3] - e.get("y", 900)) * p
+            al = 1 - clamp((p - 0.7) / 0.3)
+        place(frame, lay, e.get("x", 540), e.get("y", 900) + dy, al, sc)
+
+
+def sprite_plane(w=120, h=84):
+    """A folded paper plane, nose pointing right (+x)."""
+    K = 4
+    img = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    W, H = w * K, h * K
+    nose = (W - 2 * K, H * 0.46)
+    d.polygon([nose, (2 * K, 2 * K), (W * 0.30, H * 0.50)], fill=(255, 255, 255, 255))
+    d.polygon([nose, (W * 0.30, H * 0.50), (W * 0.06, H - 2 * K)], fill=rgb("#E7DDF0"))
+    d.polygon([nose, (W * 0.30, H * 0.50), (W * 0.20, H * 0.74)], fill=rgb("#B99BD0"))
+    d.line([nose, (W * 0.30, H * 0.50)], fill=rgb(C["purple"]), width=3 * K)
+    d.line([nose, (2 * K, 2 * K), (W * 0.30, H * 0.50), (W * 0.06, H - 2 * K), nose],
+           fill=rgb(C["plum"]), width=2 * K, joint="curve")
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def _catmull(pts, n=26):
+    P = [pts[0]] + list(pts) + [pts[-1]]
+    out, idx = [], [0]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for j in range(n):
+            u = j / n
+            u2, u3 = u * u, u * u * u
+            out.append(tuple(0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u2
+                                    + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u3) for k in (0, 1)))
+        idx.append(len(out))
+    out.append(tuple(pts[-1]))
+    return out, idx
+
+
+class DynFlight:
+    """`flight`: a paper plane flies a smooth route through waypoints."""
+
+    def __init__(self, e):
+        self.e = e
+        self.pts, idx = _catmull([tuple(p) for p in e["via"]], e.get("smooth", 26))
+        seg = [0.0]
+        for a, b in zip(self.pts, self.pts[1:]):
+            seg.append(seg[-1] + math.dist(a, b))
+        self.cum = np.array(seg)
+        self.L = seg[-1] or 1
+        self.way_s = [self.cum[min(i, len(self.cum) - 1)] / self.L for i in idx]   # arc fraction per waypoint
+        self.plane = sprite_plane(e.get("pw", 110), e.get("ph", 76))
+        self.stops = []
+        for s in e.get("stops", []):
+            spr = sprite_text(s["label"], "almarai-xb", s.get("size", 30), color=s.get("color", "#FFFFFF"), shadow=True)
+            bub = sprite_pill(s.get("reply", "رد جديد"), 22, fg=C["ink"], bg="#FFFFFF", padx=22) if s.get("reply", "رد جديد") else None
+            self.stops.append((s, spr, bub))
+
+    def s_at(self, lt):
+        e = self.e
+        p = clamp(lt / e.get("dur", 6.0))
+        # smoothstep start and end, steady in between
+        a = e.get("ease", 0.12)
+        if a <= 0:
+            return p
+        if p < a:
+            q = p * p / (2 * a * (1 - a))
+        elif p > 1 - a:
+            q = 1 - (1 - p) ** 2 / (2 * a * (1 - a))
+        else:
+            q = (p - a / 2) / (1 - a)
+        return clamp(q)
+
+    def point(self, s):
+        d = s * self.L
+        i = int(np.searchsorted(self.cum, d)) - 1
+        i = max(0, min(i, len(self.pts) - 2))
+        L = self.cum[i + 1] - self.cum[i] or 1
+        u = (d - self.cum[i]) / L
+        a, b = self.pts[i], self.pts[i + 1]
+        return (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u), math.atan2(b[1] - a[1], b[0] - a[0])
+
+    def head_at(self, t):
+        lt = t - self.e.get("t", 0.0)
+        return self.point(self.s_at(max(lt, 0)))[0]
+
+    def pass_time(self, s):
+        lo, hi = 0.0, self.e.get("dur", 6.0)
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            if self.s_at(mid) < s:
+                lo = mid
+            else:
+                hi = mid
+        return hi
+
+    def times(self):
+        t0 = self.e.get("t", 0.0)
+        out = [(t0, "plane")]
+        for s, _, _ in self.stops:
+            out.append((t0 + self.pass_time(self.way_s[s["at"]]), "ping"))
+        return out
+
+    def draw(self, frame, t):
+        e = self.e
+        lt = t - e.get("t", 0.0)
+        if lt < e.get("appear", 0.0):
+            return
+        s = self.s_at(max(lt, 0))
+        dash, gapl = e.get("dash", 26), e.get("gap", 18)
+        col = _rgba(e.get("color", "#FFFFFFD0"))
+        plan = _rgba(e.get("plan", "#FFFFFF40"))
+        w = e.get("width", 7)
+        upto = s * self.L
+        xs = [p[0] for p in self.pts]
+        ys = [p[1] for p in self.pts]
+        box = (min(xs) - 60, min(ys) - 60, max(xs) + 60, max(ys) + 60)
+        # the planned route ahead (faint dots) and the travelled contrail (dashes)
+        if True:
+            def fn(d, ox, oy, k):
+                dd = 0.0
+                step = dash + gapl
+                while dd < self.L:
+                    (px, py), _ = self.point(dd / self.L)
+                    if dd > upto:
+                        if e.get("show_plan", True):
+                            r = 3.2 * k
+                            d.ellipse([(px - ox) * k - r, (py - oy) * k - r, (px - ox) * k + r, (py - oy) * k + r], fill=plan)
+                    else:
+                        end = min(dd + dash, upto)
+                        (qx, qy), _ = self.point(end / self.L)
+                        d.line([((px - ox) * k, (py - oy) * k), ((qx - ox) * k, (qy - oy) * k)], fill=col, width=int(w * k))
+                    dd += step if dd <= upto else step / 1.6
+            _overlay_draw(frame, box, fn)
+        # waypoint pins
+        for st, spr, bub in self.stops:
+            (px, py) = e["via"][st["at"]]
+            tp = self.pass_time(self.way_s[st["at"]])
+            q = (lt - tp)
+            done = q >= 0
+
+            def pin(d, ox, oy, k, q=q, done=done, px=px, py=py):
+                cx, cy = (px - ox) * k, (py - oy) * k
+                if done and q < 0.7:
+                    rr = (22 + 90 * ease_out_cubic(q / 0.7)) * k
+                    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(31, 175, 90, int(230 * (1 - q / 0.7))), width=int(5 * k))
+                R = 22 * k * (1 + (0.35 * math.sin(clamp(q / 0.35) * math.pi) if done else 0))
+                if done:
+                    d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=rgb(C["green"]), outline="#FFFFFF", width=int(4 * k))
+                    d.line([(cx - 9 * k, cy), (cx - 2 * k, cy + 8 * k), (cx + 10 * k, cy - 8 * k)], fill="#FFFFFF",
+                           width=int(5 * k), joint="curve")
+                else:
+                    d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=(255, 255, 255, 40), outline=(255, 255, 255, 170), width=int(4 * k))
+            _overlay_draw(frame, (px - 130, py - 130, px + 130, py + 130), pin)
+            lx, ly = px + st.get("dx", 0), py + st.get("dy", -62)
+            place(frame, spr, lx, ly, 1.0 if done else 0.55)
+            if bub is not None and done:
+                bq = clamp((q - 0.1) / 0.35)
+                if bq > 0:
+                    bx, by = px + st.get("bx", 0), py + st.get("by", 58)
+                    place(frame, bub, bx, by + (1 - ease_out_cubic(bq)) * 20, bq, 0.6 + 0.4 * ease_out_back(bq))
+        # the plane: tangent heading, banked on turns, small bob
+        if lt <= e.get("dur", 6.0) + e.get("linger", 0.0) and not (e.get("land", False) and s >= 1):
+            (hx, hy), ang = self.point(s)
+            (_, _), ang2 = self.point(min(s + 0.02, 1))
+            turn = (ang2 - ang + math.pi) % (2 * math.pi) - math.pi
+            bank = 1 - min(0.45, abs(turn) * 2.2)
+            pl = self.plane.resize((self.plane.width, max(1, int(self.plane.height * bank))), Image.BILINEAR)
+            pl = pl.rotate(-math.degrees(ang), resample=Image.BICUBIC, expand=True)
+            sh = Image.new("RGBA", pl.size, (20, 4, 30, 255))
+            sh.putalpha(pl.getchannel("A").point(lambda v: int(v * 0.28)))
+            place(frame, sh.filter(ImageFilter.GaussianBlur(6)), hx + 14, hy + 30, 1.0, e.get("scale", 1.0))
+            place(frame, pl, hx, hy + 3 * math.sin(lt * 7), 1.0, e.get("scale", 1.0))
+
+
+class DynFormCard:
+    """`formcard`: a questionnaire card that is filled in, sent, folded into a paper plane and launched."""
+    K = 2
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = e.get("w", 760), e.get("h", 660)
+        self.qs = e["questions"]                       # [[question, [opt, opt, opt]], ...]
+        self.picks = e.get("picks", [])                # [[t, q, opt], ...]
+        self.static = self._static()
+        self.plane = sprite_plane(int(e.get("pw", 220)), int(e.get("ph", 152)))
+
+    def layout(self):
+        top = 150
+        qh = (self.h - top - 130) / len(self.qs)
+        return top, qh
+
+    def _static(self):
+        K, e = self.K, self.e
+        W, H = self.w * K, self.h * K
+        img, m = _round_rect((self.w, self.h), 34, fill="#FFFFFF", shadow=True)
+        d = ImageDraw.Draw(img)
+        # coloured header strip (form theme) + title
+        band = linear_gradient((W, 22 * K), RING, 0)
+        msk = Image.new("L", (W, 22 * K), 0)
+        ImageDraw.Draw(msk).rounded_rectangle([0, 0, W - 1, 60 * K], radius=34 * K, fill=255)
+        img.paste(band, (m, m), msk)
+        title = e.get("title", "استبيان الدراسة")
+        d.text((m + W - 46 * K, m + 70 * K), title, font=font("kufi", 38, 800), fill=rgb(C["ink"]), anchor="rm", **_kw(title))
+        sub = e.get("sub", "")
+        if sub:
+            d.text((m + W - 46 * K, m + 116 * K), sub, font=font("almarai", 24), fill=rgb(C["muted"]), anchor="rm", **_kw(sub))
+        d.line([(m + 40 * K, m + 140 * K), (m + W - 40 * K, m + 140 * K)], fill=rgb("#ECE4F2"), width=2 * K)
+        top, qh = self.layout()
+        for qi, (q, opts) in enumerate(self.qs):
+            y = top + qi * qh + 26
+            d.text((m + W - 46 * K, m + y * K), q, font=font("almarai-xb", 27), fill=rgb(C["ink"]), anchor="rm", **_kw(q))
+            ow = (self.w - 92) / len(opts)
+            for oi, o in enumerate(opts):
+                ox = self.w - 46 - oi * ow
+                cy = y + 50
+                d.ellipse([m + (ox - 22) * K, m + (cy - 11) * K, m + (ox) * K, m + (cy + 11) * K],
+                          outline=rgb("#A99BB6"), width=3 * K)
+                d.text((m + (ox - 32) * K, m + cy * K), o, font=font("almarai", 23), fill=rgb(C["muted"]), anchor="rm", **_kw(o))
+        # send button
+        bx1, by = self.w - 46, self.h - 70
+        bw = 200
+        d.rounded_rectangle([m + (bx1 - bw) * K, m + (by - 32) * K, m + bx1 * K, m + (by + 32) * K], radius=32 * K,
+                            fill=rgb(C["purple"]))
+        d.text((m + (bx1 - bw / 2) * K, m + by * K), e.get("button", "إرسال"), font=font("almarai-xb", 28), fill="#FFFFFF",
+               anchor="mm", **_kw(e.get("button", "إرسال")))
+        self.m = m // SS
+        return _finish(img)
+
+    def times(self):
+        e = self.e
+        t0 = e.get("t", 0.0)
+        out = [(t0 + p[0], "tick") for p in self.picks]
+        if "send" in e:
+            out.append((t0 + e["send"], "tap"))
+        if "fold" in e:
+            out.append((t0 + e["fold"], "fold"))
+        if "launch" in e:
+            out.append((t0 + e["launch"], "plane"))
+        return out
+
+    def card(self, lt):
+        lay = self.static.copy()
+        d = ImageDraw.Draw(lay)
+        m = self.m
+        top, qh = self.layout()
+        for pt, qi, oi in self.picks:
+            q = clamp((lt - pt) / 0.18)
+            if q <= 0:
+                continue
+            opts = self.qs[qi][1]
+            ow = (self.w - 92) / len(opts)
+            ox = self.w - 46 - oi * ow
+            cy = top + qi * qh + 26 + 50
+            r = 7 * ease_out_back(q)
+            cx = ox - 11
+            d.ellipse([m + cx - 11, m + cy - 11, m + cx + 11, m + cy + 11], outline=rgb(C["purple"]), width=3)
+            d.ellipse([m + cx - r, m + cy - r, m + cx + r, m + cy + r], fill=rgb(C["purple"]))
+        return lay
+
+    def draw(self, frame, t):
+        e = self.e
+        lt = t - e.get("t", 0.0)
+        if lt < 0:
+            return
+        x, y = e.get("x", 540), e.get("y", 880)
+        fold, launch = e.get("fold", 1e9), e.get("launch", 1e9)
+        if lt < fold:
+            q = clamp(lt / 0.4)
+            sc = 1.0
+            if "send" in e and 0 <= lt - e["send"] < 0.3:
+                sc = 1 - 0.03 * math.sin((lt - e["send"]) / 0.3 * math.pi)
+            place(frame, self.card(lt), x, y + (1 - ease_out_cubic(q)) * 90, ease_out_cubic(q), sc)
+            return
+        f = (lt - fold) / e.get("fold_dur", 0.6)
+        if f < 0.5:
+            # the sheet folds in half along its spine and narrows towards the plane's wedge
+            g = f / 0.5
+            c = self.card(lt)
+            sx = max(0.04, math.cos(g * math.pi / 2))
+            sy = 1 - 0.55 * g
+            c = c.resize((max(1, int(c.width * sx)), max(1, int(c.height * sy))), Image.BILINEAR)
+            c = c.rotate(-18 * g, resample=Image.BICUBIC, expand=True)
+            place(frame, _mul_rgb(c, 1 - 0.25 * g), x, y, 1.0)
+            return
+        if lt < launch:
+            g = clamp((f - 0.5) / 0.5)
+            pl = self.plane.rotate(18 * (1 - g) - 12 * g, resample=Image.BICUBIC, expand=True)
+            place(frame, pl, x, y + 6 * math.sin(lt * 6), clamp(g * 3), 0.4 + 0.6 * ease_out_back(g))
+            return
+        # launch: a swooping arc off the frame, shrinking into the distance
+        g = clamp((lt - launch) / e.get("launch_dur", 0.7))
+        u = g * g
+        tx, ty = e.get("to", [1180, 260])
+        px = x + (tx - x) * u + math.sin(g * math.pi) * -120
+        py = y + (ty - y) * u - math.sin(g * math.pi) * 140
+        pl = self.plane.rotate(12 + 30 * g, resample=Image.BICUBIC, expand=True)
+        place(frame, pl, px, py, 1.0 - clamp((g - 0.85) / 0.15), 1.0 - 0.5 * g)
+
+
 def _mul_rgb(img, f):
     arr = np.asarray(img, dtype=np.float32).copy()
     arr[..., :3] *= f
@@ -2523,7 +3136,8 @@ DYNAMIC = {"path": DynPath, "chart": DynChart, "typewriter": DynTypewriter, "sca
            "split": DynSplit, "timer": DynTimer,
            "phone": DynPhone, "proof": DynProof, "snap": DynSnap, "orbit": DynOrbit,
            "hourglass": DynHourglass, "checklist": DynChecklist, "morph": DynMorph, "deck": DynDeck,
-           "book": DynBook, "flap": DynFlap}
+           "book": DynBook, "flap": DynFlap,
+           "odometer": DynOdometer, "ledger": DynLedger, "flight": DynFlight, "formcard": DynFormCard}
 
 
 # ------------------------------------------------------------------ animation
@@ -2539,6 +3153,8 @@ def place(frame, spr, cx, cy, alpha=1.0, scale=1.0, sx=1.0):
         s = s.copy()
         s.putalpha(a)
     x, y = int(cx - s.width / 2), int(cy - s.height / 2)
+    if x >= frame.width or y >= frame.height or x + s.width <= 0 or y + s.height <= 0:
+        return                      # batch-07: wholly off-frame (a plane flying in from outside)
     frame.alpha_composite(s, (max(x, 0), max(y, 0)), (max(-x, 0), max(-y, 0)))
 
 
@@ -2729,7 +3345,8 @@ class Reel:
                                  for i in range(len(e["items"]))]
                 elif e.get("anim") == "iris":
                     self.sfx.append((t0, "whoosh"))
-                elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck", "book", "flap"):   # batch-04/05: scene-local (time, sfx) pairs
+                elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck", "book", "flap",
+                                   "odometer", "ledger", "flight", "formcard"):   # batch-04/05: scene-local (time, sfx) pairs
                     self.sfx += [(sc["start"] + tt, kd) for tt, kd in DYNAMIC[e["type"]](e).times()]
                 if "press" in e:
                     self.sfx.append((sc["start"] + e["press"], "tap"))
@@ -2801,6 +3418,8 @@ class Reel:
             # follow camera: rides a path's travelling head zoomed in, then pulls back to reveal the whole map
             dyn = sc["els"][cam["follow"]][0]["dyn"]
             hx, hy = dyn.head_at(t)
+            if cam.get("lock_x"):          # batch-07: ride the route vertically only, so labels on both sides stay framed
+                hx = RW / 2
             z = cam.get("zoom", 1.8)
             rel, rd = cam.get("release", 1e9), cam.get("release_dur", 0.9)
             q = clamp((t - rel) / rd)
@@ -2874,6 +3493,10 @@ MOODS = {
     "bound": [[116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [155.56, 196.0, 233.08], [87.31, 110.0, 130.81]],
     # batch-06 — G mixolydian, terminal/departures: G - F - C - G (a board counting down to take-off)
     "depart": [[196.0, 246.94, 293.66], [174.61, 220.0, 261.63], [130.81, 164.81, 196.0], [196.0, 246.94, 293.66]],
+    # batch-07 — F# minor, exact and mechanical: F#m - D - A - E (numbers keyed in and rolled into place)
+    "ledger": [[185.0, 220.0, 277.18], [146.83, 185.0, 220.0], [220.0, 277.18, 329.63], [164.81, 207.65, 246.94]],
+    # batch-07 — D lydian, airborne: D - E - Bm - G (a link flying out to the sample)
+    "flight": [[146.83, 185.0, 220.0], [164.81, 207.65, 246.94], [123.47, 146.83, 185.0], [196.0, 246.94, 293.66]],
     "lift": [[196.0, 246.94, 293.66], [146.83, 185.0, 220.0], [164.81, 196.0, 246.94], [130.81, 164.81, 196.0]],
 }
 
@@ -3001,9 +3624,44 @@ def _sfx(out, sr, kind, t0):
             seg = min(int(0.03 * sr), ln - s0)
             sig[s0:s0 + seg] += 0.09 * np.exp(-np.arange(seg) / sr * 120) * rng.standard_normal(seg)
         sig += 0.25 * np.exp(-pt * 30) * np.sin(2 * np.pi * (90 + 40 * np.exp(-pt * 40)) * pt) * (pt > 0.33)
+    elif kind == "ratchet":  # batch-07: odometer drums spinning — a run of fine pawl clicks that slows down
+        ln = int(0.9 * sr)
+        sig = np.zeros(ln)
+        tt, gap = 0.0, 0.018
+        while tt < 0.85:
+            s0 = int(tt * sr)
+            seg = min(int(0.006 * sr), ln - s0)
+            sig[s0:s0 + seg] += 0.10 * np.exp(-np.arange(seg) / sr * 900) * np.sin(2 * np.pi * 3200 * np.arange(seg) / sr)
+            tt += gap
+            gap *= 1.07
+    elif kind == "latch":    # batch-07: one drum settles — a small metal latch
+        ln = int(0.07 * sr)
+        pt = np.arange(ln) / sr
+        sig = 0.07 * np.exp(-pt * 70) * (np.sin(2 * np.pi * 1850 * pt) + 0.6 * np.sin(2 * np.pi * 2730 * pt))
+    elif kind == "key":      # batch-07: a cell keyed in — soft keyboard tap
+        ln = int(0.05 * sr)
+        pt = np.arange(ln) / sr
+        rng = np.random.default_rng(int(t0 * 1000) % 9973)
+        sig = 0.07 * np.exp(-pt * 120) * rng.standard_normal(ln) + 0.06 * np.exp(-pt * 90) * np.sin(2 * np.pi * 420 * pt)
+    elif kind == "plane":    # batch-07: paper plane launched — airy whoosh that glides away
+        ln = int(1.1 * sr)
+        pt = np.arange(ln) / sr
+        rng = np.random.default_rng(11)
+        nz = np.convolve(rng.standard_normal(ln), np.ones(12) / 12, mode="same")
+        sig = 0.22 * nz * np.sin(np.pi * np.clip(pt / 1.1, 0, 1)) ** 2 * (1 + 0.5 * np.sin(2 * np.pi * 3 * pt))
+    elif kind == "ping":     # batch-07: a waypoint reached — bright two-note ping
+        ln = int(0.5 * sr)
+        pt = np.arange(ln) / sr
+        sig = 0.09 * np.exp(-pt * 7) * (np.sin(2 * np.pi * 1318.5 * pt) + 0.7 * np.sin(2 * np.pi * 1975.5 * pt) * (pt > 0.07))
+    elif kind == "fold":     # batch-07: paper folded — crisp crease + rustle
+        ln = int(0.35 * sr)
+        pt = np.arange(ln) / sr
+        rng = np.random.default_rng(5)
+        sig = 0.16 * np.exp(-pt * 14) * rng.standard_normal(ln) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * pt))
     else:
         return
-    out[p0:p0 + ln] += sig
+    ln = min(len(sig), n - p0)
+    out[p0:p0 + ln] += sig[:ln]
 
 
 def music(path, seconds, bpm=96, sr=44100, mood="calm", sfx=()):

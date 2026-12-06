@@ -1,0 +1,627 @@
+{
+ "title": "بيانات بورصة عمان — العدّاد",
+ "service": "جمع البيانات: بيانات بورصة عمان المالية",
+ "format": "numbers counting up: a live spreadsheet of a listed company's annual statements is keyed in cell by cell — an Excel-style cursor hops through the cells, each figure counts up as it is typed, the formula bar echoes it, and a mechanical year odometer beside the hook rolls 2020 → 2024 as each column fills; the rows are verified with a green sweep, the sheet shrinks into a ready .xlsx file; then the twist: 'وآخر رقم تحتاجه لبحثك..' — a 14-drum odometer spins and latches, drum by drum, onto the WhatsApp number 00962778707204 (CTA lands at the end, as the last number in the reel)",
+ "music": {
+  "mood": "ledger",
+  "bpm": 112
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 1,
+  "t": 8.5
+ },
+ "scenes": [
+  {
+   "bg": "dark",
+   "dur": 10.2,
+   "glow": "#F28C28",
+   "camera": {
+    "from": 1.0,
+    "to": 1.04,
+    "x": 540,
+    "y": 880
+   },
+   "shake": [
+    {
+     "t": 9.2,
+     "amp": 10
+    }
+   ],
+   "sfx": [
+    {
+     "t": 8.85,
+     "kind": "flick"
+    },
+    {
+     "t": 6.3,
+     "kind": "rise"
+    }
+   ],
+   "elements": [
+    {
+     "type": "path",
+     "pts": [
+      [
+       -20,
+       1610
+      ],
+      [
+       120,
+       1560
+      ],
+      [
+       210,
+       1640
+      ],
+      [
+       330,
+       1500
+      ],
+      [
+       450,
+       1560
+      ],
+      [
+       560,
+       1420
+      ],
+      [
+       690,
+       1480
+      ],
+      [
+       800,
+       1360
+      ],
+      [
+       930,
+       1400
+      ],
+      [
+       1100,
+       1300
+      ]
+     ],
+     "width": 9,
+     "colors": [
+      "#F28C28",
+      "#FFC21A"
+     ],
+     "t": 1.2,
+     "dur": 5.0,
+     "ease": false,
+     "head_r": 14
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 120,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 60,
+     "y": 1840.0,
+     "t": 0.2,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 190,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 170,
+     "y": 1805.0,
+     "t": 0.25,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 150,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 290,
+     "y": 1825.0,
+     "t": 0.30000000000000004,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 240,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 410,
+     "y": 1780.0,
+     "t": 0.35000000000000003,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 200,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 530,
+     "y": 1800.0,
+     "t": 0.4,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 290,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 650,
+     "y": 1755.0,
+     "t": 0.45,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 250,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 770,
+     "y": 1775.0,
+     "t": 0.5,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 330,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 890,
+     "y": 1735.0,
+     "t": 0.55,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "box",
+     "w": 54,
+     "h": 300,
+     "radius": 10,
+     "fill": "#FFFFFF18",
+     "shadow": false,
+     "x": 1010,
+     "y": 1750.0,
+     "t": 0.6000000000000001,
+     "anim": "up",
+     "dur": 0.5
+    },
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1
+    },
+    {
+     "type": "text",
+     "text": "السنة",
+     "font": "almarai-xb",
+     "size": 26,
+     "color": "#FFC21A",
+     "x": 358,
+     "y": 336,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1,
+     "shadow": false
+    },
+    {
+     "type": "odometer",
+     "x": 190,
+     "y": 336,
+     "w": 244,
+     "h": 126,
+     "cw": 50,
+     "ch": 92,
+     "gap": 5,
+     "pad": 17,
+     "size": 56,
+     "seed": 3,
+     "values": [
+      [
+       0,
+       "2020"
+      ],
+      [
+       1.3,
+       "2021",
+       {
+        "settle": 0.55,
+        "spins": 0
+       }
+      ],
+      [
+       2.3,
+       "2022",
+       {
+        "settle": 0.55,
+        "spins": 0
+       }
+      ],
+      [
+       3.3,
+       "2023",
+       {
+        "settle": 0.55,
+        "spins": 0
+       }
+      ],
+      [
+       4.3,
+       "2024",
+       {
+        "settle": 0.55,
+        "spins": 0
+       }
+      ]
+     ],
+     "t": 0
+    },
+    {
+     "type": "text",
+     "text": "بحثك المالي",
+     "font": "kufi",
+     "wght": 900,
+     "size": 72,
+     "x": 540,
+     "y": 452,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1,
+     "out": 2.2
+    },
+    {
+     "type": "text",
+     "text": "بلا بيانات؟",
+     "font": "kufi",
+     "wght": 900,
+     "size": 84,
+     "gradient": "warm",
+     "x": 540,
+     "y": 548,
+     "t": 0.0,
+     "anim": "slam",
+     "dur": 0.22,
+     "out": 2.2
+    },
+    {
+     "type": "text",
+     "text": "نجمعها يدوياً",
+     "font": "kufi",
+     "wght": 900,
+     "size": 70,
+     "x": 540,
+     "y": 452,
+     "t": 2.3,
+     "anim": "up",
+     "dur": 0.35,
+     "out": 6.4
+    },
+    {
+     "type": "text",
+     "text": "من بورصة عمان",
+     "font": "kufi",
+     "wght": 900,
+     "size": 76,
+     "gradient": "warm",
+     "x": 540,
+     "y": 548,
+     "t": 2.4,
+     "anim": "slam",
+     "dur": 0.35,
+     "out": 6.4
+    },
+    {
+     "type": "text",
+     "text": "رقماً رقماً",
+     "font": "kufi",
+     "wght": 900,
+     "size": 72,
+     "x": 540,
+     "y": 452,
+     "t": 6.5,
+     "anim": "up",
+     "dur": 0.35,
+     "out": 8.4
+    },
+    {
+     "type": "text",
+     "text": "وبدقة عالية",
+     "font": "kufi",
+     "wght": 900,
+     "size": 78,
+     "gradient": "warm",
+     "x": 540,
+     "y": 548,
+     "t": 6.6,
+     "anim": "slam",
+     "dur": 0.35,
+     "out": 8.4
+    },
+    {
+     "type": "text",
+     "text": "ملف منظم",
+     "font": "kufi",
+     "wght": 900,
+     "size": 72,
+     "x": 540,
+     "y": 452,
+     "t": 8.5,
+     "anim": "up",
+     "dur": 0.35
+    },
+    {
+     "type": "text",
+     "text": "جاهز للتحليل",
+     "font": "kufi",
+     "wght": 900,
+     "size": 78,
+     "gradient": "warm",
+     "x": 540,
+     "y": 548,
+     "t": 8.6,
+     "anim": "slam",
+     "dur": 0.35
+    },
+    {
+     "type": "ledger",
+     "x": 540,
+     "y": 912,
+     "w": 950,
+     "h": 560,
+     "t": 0.3,
+     "start": 1.3,
+     "every": 0.2,
+     "count": 0.34,
+     "title": "بورصة عمان · القوائم المالية السنوية",
+     "corner": "البند / السنة",
+     "cols": [
+      "2021",
+      "2022",
+      "2023",
+      "2024"
+     ],
+     "rows": [
+      "إجمالي الأصول",
+      "إجمالي المطلوبات",
+      "حقوق الملكية",
+      "الإيرادات",
+      "صافي الربح"
+     ],
+     "vals": [
+      [
+       "48,215",
+       "51,730",
+       "53,904",
+       "57,112"
+      ],
+      [
+       "21,380",
+       "22,915",
+       "23,460",
+       "24,705"
+      ],
+      [
+       "26,835",
+       "28,815",
+       "30,444",
+       "32,407"
+      ],
+      [
+       "17,960",
+       "19,248",
+       "20,031",
+       "21,876"
+      ],
+      [
+       "2,945",
+       "3,180",
+       "3,412",
+       "3,698"
+      ]
+     ],
+     "verify": 6.3,
+     "verify_every": 0.16,
+     "exit": [
+      8.3,
+      0.8,
+      0.3,
+      1090
+     ]
+    },
+    {
+     "type": "pill",
+     "text": "ملف Excel لبيانات دراستك",
+     "size": 40,
+     "bg": "#1F8A4C",
+     "x": 540,
+     "y": 1090,
+     "t": 8.85,
+     "anim": "pop",
+     "dur": 0.45
+    },
+    {
+     "type": "text",
+     "text": "مثال توضيحي",
+     "font": "almarai",
+     "size": 22,
+     "color": "#FFFFFF99",
+     "x": 905,
+     "y": 1222,
+     "t": 0.6,
+     "anim": "fade",
+     "dur": 0.3,
+     "shadow": false,
+     "out": 8.3
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 9.4,
+   "glow": "#C2309E",
+   "shake": [
+    {
+     "t": 3.66,
+     "amp": 16
+    }
+   ],
+   "sfx": [
+    {
+     "t": 3.8,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "ring",
+     "r": 300,
+     "width": 10,
+     "alpha": 70,
+     "x": 540,
+     "y": 1560,
+     "t": 0.0,
+     "anim": "zoom",
+     "dur": 0.8
+    },
+    {
+     "type": "ring",
+     "r": 200,
+     "width": 8,
+     "alpha": 90,
+     "x": 540,
+     "y": 1560,
+     "t": 0.15,
+     "anim": "zoom",
+     "dur": 0.8
+    },
+    {
+     "type": "text",
+     "text": "وآخر رقم",
+     "font": "kufi",
+     "wght": 900,
+     "size": 70,
+     "x": 540,
+     "y": 360,
+     "t": 0.1,
+     "anim": "up",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "تحتاجه لبحثك..",
+     "font": "kufi",
+     "wght": 900,
+     "size": 80,
+     "gradient": "warm",
+     "x": 540,
+     "y": 468,
+     "t": 0.3,
+     "anim": "slam",
+     "dur": 0.4
+    },
+    {
+     "type": "odometer",
+     "x": 540,
+     "y": 690,
+     "w": 885,
+     "h": 132,
+     "cw": 54,
+     "ch": 100,
+     "gap": 5,
+     "pad": 16,
+     "size": 60,
+     "groups": [
+      4,
+      7
+     ],
+     "group_gap": 16,
+     "seed": 9,
+     "t": 0.0,
+     "values": [
+      [
+       0,
+       "31415926535897"
+      ],
+      [
+       0.7,
+       "00962778707204",
+       {
+        "settle": 1.5,
+        "stagger": 0.11,
+        "spins": 2
+       }
+      ]
+     ]
+    },
+    {
+     "type": "burst",
+     "x": 540,
+     "y": 690,
+     "r": 330,
+     "t": 3.65,
+     "dur": 0.7,
+     "color": "#FFC21A"
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.0,
+     "x": 540,
+     "y": 868,
+     "t": 3.8,
+     "anim": "pop",
+     "dur": 0.45,
+     "press": 6.0
+    },
+    {
+     "type": "text",
+     "text": "استشارتك الأولى مجانية",
+     "font": "almarai-xb",
+     "size": 46,
+     "x": 540,
+     "y": 985,
+     "t": 4.3,
+     "anim": "up",
+     "dur": 0.4
+    },
+    {
+     "type": "logo",
+     "width": 120,
+     "x": 540,
+     "y": 1118,
+     "t": 4.7,
+     "anim": "pop",
+     "dur": 0.4
+    }
+   ]
+  }
+ ],
+ "caption": "📊 بحثك المالي بلا بيانات من بورصة عمان؟\n\nرسالتك في المحاسبة أو التمويل تحتاج قوائم مالية حقيقية لسنوات متتالية، والبحث عنها في التقارير السنوية شركةً شركة يستهلك أسابيع، وخطأ واحد في رقم يربك التحليل كله.\n\nفي المنهجية نجمع لك:\n✅ البيانات المالية الحقيقية من بورصة عمان يدوياً وبدقة عالية\n✅ القوائم المالية للشركات والسنوات التي تحددها دراستك\n✅ ملف منظم حسب متغيرات دراستك وجاهز للتحليل الإحصائي\n\n✨ أرسل متغيرات دراستك اليوم.. واستشارتك الأولى مجانية\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #بورصة_عمان #بيانات_مالية #رسائل_ماجستير #بحوث_محاسبية #تمويل #جمع_البيانات #البحث_العلمي"
+}

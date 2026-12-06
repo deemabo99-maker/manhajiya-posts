@@ -230,7 +230,16 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    perspective with yaw/pitch/scale keyframes, a page block that thickens chapter by chapter with coloured thumb-index
    bands on the fore-edge, a cover that crossfades from blank to typeset, a back cover that carries the CTA when the book
    is spun round) and the split-flap `flap` cell (folds through scrambled values before it lands, per-value styles, a
-   clack per fold — departures boards and flip-clock countdowns), moods bound/depart and sfx flap/riffle (batch-06).
+   clack per fold — departures boards and flip-clock countdowns), moods bound/depart and sfx flap/riffle (batch-06); the mechanical
+   `odometer` (rolling drums in true cylinder projection — one digit plus slivers of its neighbours, motion blur at speed,
+   staggered settle with a latch bounce, unchanged drums stay put, so 2020 → 2021 only rolls the last drum), the live
+   spreadsheet `ledger` (an Excel-style cursor with fill handle glides cell to cell, each figure counts up as it is keyed in
+   with a yellow flash, the formula bar echoes the active cell, rows verified by a green sweep + tick, `exit` shrinks it into
+   a file), the questionnaire `formcard` (answers picked, send pressed, the sheet folds into a paper plane and is launched on
+   a swooping arc), the paper-plane `flight` (Catmull-Rom route through waypoints, tangent heading + banking on turns, dashed
+   contrail over a dotted planned route, waypoint pins that ripple green with a reply bubble as the plane passes, `land`),
+   a `lock_x` follow camera that rides a route vertically only, moods ledger/flight and sfx ratchet/latch/key/plane/ping/fold
+   (batch-07).
    Formats used:
    batch-01 text cards + table; batch-02 chart drawing itself (statistics), journal cover
    assembling → stamp climax (Scopus); batch-03 document filling itself in → red-pen review →
@@ -246,7 +255,13 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    you → stamp climax — a 3-D thesis goes from a blank board to a titled, chapter-indexed volume, takes the
    'جاهزة للمناقشة' stamp, then spins round so the CTA lands on its back cover (thesis from title to defence), and a
    countdown driving the edit on a split-flap departures board — 07 → 00 while the seven proposal elements clatter in
-   and turn green, the CTA landing mid-reel as the board's green boarding row (research proposal). Reusing only these means the reel will move like last week's — so write the
+   and turn green, the CTA landing mid-reel as the board's green boarding row (research proposal); batch-07 numbers counting up — a
+   listed company's annual statements keyed into a live spreadsheet cell by cell while a year odometer rolls 2020 → 2024,
+   rows verified, the sheet shrinks into an Excel file, then the twist 'وآخر رقم تحتاجه لبحثك..' as a 14-drum odometer
+   latches onto the WhatsApp number (Amman Stock Exchange financial data; CTA at the end as the reel's last number), and a
+   path travelled end to end — a questionnaire filled in and folded into a paper plane, a follow camera rides it through
+   five target-sample pins that ripple green, pulls back on the whole route, and the route's destination is the WhatsApp
+   pill (Google Forms questionnaires; CTA mid-reel as the end of the road). Reusing only these means the reel will move like last week's — so write the
    new one the format actually needs (a counter, a typewriter, a wipe, a mask reveal, a
    draw-on line, a camera push, a shake on impact) rather than forcing the idea into the
    existing set.
@@ -287,3 +302,6 @@ them by hand.
 | `laptop_class` | light, an open laptop playing an online class (play disc, lesson rail, progress bar) + floating chips (batch-05) |
 | `funnel_filter` | vivid purple, a glass funnel: draft items fall in (weak ones struck out), reviewer seals on the waist, a validated tool card out of the spout (batch-06) |
 | `cutout_paper` | light, a thesis page with a dashed cut-out window + scissors, the lifted piece tilted as a journal article with Q1–Q4 tabs (batch-06) |
+| `calendar_card` | light, a ring-bound desk calendar: past days struck through, supervisor-note / revision tiles, the defence day circled in the ring gradient + sticky note (batch-07) |
+| `quote_card` | dark, the supervisor's comment as a bold quote: giant ring-gradient quotation mark, red-pen squiggle, answer card with H1–H3 ticked (batch-07) |
+| `donut_infographic` | vivid purple, a big ring-gradient donut in four numbered stages with leader-line labels and a mortarboard centre (batch-07) |

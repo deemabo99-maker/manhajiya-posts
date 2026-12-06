@@ -1323,7 +1323,215 @@ def cutout_paper(p):
     return c
 
 
+# ------------------------------------------------------------------ batch-07
+def calendar_card(p):
+    """Light: a ring-bound desk calendar of the thesis months — past days struck through, the
+    supervisor's notes and the revision days marked as coloured tiles, and one day circled in
+    the ring gradient as the defence, with a sticky note slapped on the corner
+    (continuous follow-up and revisions until the defence)."""
+    from kit import S as _S
+    c = Canvas(C["paper"])
+    c.gradient_bg(["#FFFFFF", C["paper"], C["mist"]], angle=90)
+    c.glow(860, 900, 400, C["pink"], 50)
+    c.glow(200, 420, 330, C["purple"], 45)
+    c.dots(70, 300, 4, 6, gap=22, color=C["purple"], alpha=90)
+    c.plus(1010, 300, color=C["ink"])
+    c.tri(60, 1120, 18, color=C["orange"], rot=20)
+
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 78, 900), fill=C["plum"], anchor="ra")
+    c.text((W - 66, 150), p["title2"], font("kufi", 78, 900), gradient=[C["orange"], C["pink"], C["magenta"]],
+           angle=0, anchor="ra")
+
+    # calendar body
+    x0, y0, x1, y1 = 110, 330, 970, 1062
+    c.shape("round", [x0, y0, x1, y1], fill="#FFFFFF", radius=30,
+            shadow=dict(offset=(0, 22), blur=34, alpha=70, color="#2A0F3A"))
+    c.shape("round", [x0, y0, x1, y0 + 120], gradient=[C["violet"], C["purple"], C["magenta"]], angle=0, radius=30)
+    c.shape("rect", [x0, y0 + 80, x1, y0 + 120], gradient=[C["violet"], C["purple"], C["magenta"]], angle=0)
+    c.text((x1 - 40, y0 + 62), p["cal_head"], font("kufi", 38, 900), fill="#FFFFFF", anchor="rm")
+    c.text((x0 + 40, y0 + 62), p["cal_sub"], font("almarai-xb", 26), fill=C["gold"], anchor="lm")
+    # binder rings
+    for i in range(8):
+        rx = x0 + 80 + i * (x1 - x0 - 160) / 7
+        c.shape("ellipse", [rx - 13, y0 - 6, rx + 13, y0 + 20], fill=C["night"])
+        c.shape("round", [rx - 6, y0 - 34, rx + 6, y0 + 12], fill="#C9BFD2", radius=6)
+    # weekday row (RTL: first day on the right)
+    days = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]
+    gx0, gx1, gy0 = x0 + 26, x1 - 26, y0 + 140
+    cw = (gx1 - gx0) / 7
+    for i, d in enumerate(days):
+        cx = gx1 - cw * (i + 0.5)
+        c.text((cx, gy0 + 18), d, font("almarai-xb", 22), fill=C["muted"], anchor="mm")
+    rows, ch = 5, 104
+    top = gy0 + 48
+    marks = {int(k): v for k, v in p["marks"].items()}
+    target = int(p["target_day"])
+    fday = font("latin", 30)
+    for n in range(1, 36):
+        i = (n - 1) % 7
+        r = (n - 1) // 7
+        cx = gx1 - cw * (i + 0.5)
+        cy = top + ch * (r + 0.5)
+        bx = [cx - cw / 2 + 6, cy - ch / 2 + 6, cx + cw / 2 - 6, cy + ch / 2 - 6]
+        if n in marks:
+            col = marks[n][1]
+            c.shape("round", bx, fill=col, radius=16)
+            c.text((bx[2] - 12, bx[1] + 24), str(n), font("latin", 24), fill="#FFFFFF", anchor="rm")
+            c.text((cx, cy + 22), marks[n][0], font("almarai-xb", 21), fill="#FFFFFF", anchor="mm")
+            continue
+        if n == target:
+            c.shape("ellipse", [cx - 62, cy - 62, cx + 62, cy + 62], fill="#FFFFFF")
+            c.ring(cx, cy, 62, 9)
+            c.text((cx, cy - 14), str(n), font("latin", 32), fill=C["plum"], anchor="mm")
+            c.text((cx, cy + 20), p["target_label"], font("almarai-xb", 18), fill=C["magenta"], anchor="mm")
+            continue
+        c.shape("round", bx, fill="#F6F2F9", radius=16)
+        c.text((cx, cy - 8), str(n), fday, fill=C["ink"] if n < target else "#B5AABE", anchor="mm")
+        if n < p.get("struck_until", 0) and n not in marks:
+            c.line([(bx[0] + 22, bx[3] - 22), (bx[2] - 22, bx[1] + 22)], C["purple"], 4)
+    # sticky note over the bottom-left corner
+    from templates import _note as _nt  # noqa
+    note = _nt(330, 190, 6, C["gold"], p["note"], font("kufi", 30, 800), C["plum"])
+    c.im.alpha_composite(note, (int(p.get("note_x", 20) * _S), int(p.get("note_y", 905) * _S)))
+    # chips
+    cf = font("almarai-xb", 26)
+    xr, y = W - 70, 1128
+    for t in p.get("chips", []):
+        wv, _ = measure(t, cf)
+        c.shape("round", [xr - wv - 44, y - 29, xr, y + 29], fill="#FFFFFF", outline=C["purple"], width=2, radius=29)
+        c.text((xr - 22, y), t, cf, fill=C["plum"], anchor="rm")
+        xr -= wv + 58
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+def quote_card(p):
+    """Dark: the supervisor's comment as a bold quote card — a giant ring-gradient quotation
+    mark, the comment in big type with a red-pen squiggle under the sore point, a dashed
+    signature line, then a bright answer card with the hypotheses ticked H1-H3."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], "#3A1250", C["plum"]], angle=115)
+    c.glow(820, 300, 360, C["magenta"], 70)
+    c.glow(220, 1000, 380, C["purple"], 80)
+    c.dots(60, 1080, 5, 4, gap=22, alpha=110)
+    c.plus(70, 120, color="#FFFFFF")
+    c.tri(1010, 1150, 18, color=C["yellow"], rot=-10)
+    c.logo(150, 112, 150)
+
+    # giant quotation mark — the focal point
+    c.text((1010, -70), "”", font("latin", 520), gradient=RING, angle=60, anchor="ra")
+    c.text((W - 70, 280), p["kicker"], font("almarai-xb", 34), fill=C["gold"], anchor="ra")
+    y = 345
+    fq = font("kufi", 80, 900)
+    for i, ln in enumerate(p["quote"]):
+        c.text((W - 70, y), ln, fq, fill="#FFFFFF", anchor="ra")
+        if i == p.get("underline", len(p["quote"]) - 1):
+            wv, _ = measure(ln, fq)
+            _squiggle(c, W - 70 - wv, W - 70, y + 132, "#FF5A6E", amp=7, step=16, width=7)
+        y += 118
+    c.line([(W - 70, y + 70), (W - 130, y + 70)], C["pink"], 4)
+    c.text((W - 150, y + 70), p["sign"], font("almarai", 28), fill="#D9C8E4", anchor="rm")
+
+    # answer card
+    ax0, ay0, ax1, ay1 = 90, y + 150, 990, y + 520
+    c.shape("round", [ax0, ay0, ax1, ay1], fill="#FFFFFF", radius=34,
+            shadow=dict(offset=(0, 20), blur=30, alpha=90, color="#0E0414"))
+    tf = font("kufi", 28, 900)
+    tw, _ = measure(p["answer_tag"], tf)
+    c.shape("round", [ax1 - 80 - tw, ay0 - 32, ax1 - 40, ay0 + 32], gradient=WARM[::-1], angle=0, radius=32)
+    c.text((ax1 - 60 - tw / 2, ay0), p["answer_tag"], tf, fill="#FFFFFF", anchor="mm")
+    by = ay0 + 92
+    for b in p["bullets"]:
+        check_bullet(c, ax1 - 40, by, b, font("almarai-xb", 32), C["ink"])
+        by += 82
+    # H1..H3 ticked tabs on the left of the card
+    for i, h in enumerate(["H1", "H2", "H3"]):
+        ty = ay0 + 80 + i * 92
+        c.shape("round", [ax0 + 36, ty - 32, ax0 + 176, ty + 32], fill=C["paper"], outline=RING[i + 1], width=3, radius=32)
+        c.text((ax0 + 80, ty + 1), h, font("latin", 28), fill=C["plum"], anchor="mm")
+        c.shape("ellipse", [ax0 + 122, ty - 20, ax0 + 162, ty + 20], fill=C["green"])
+        c.text((ax0 + 142, ty + 1), "✓", font("latin", 24), fill="#FFFFFF", anchor="mm")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def donut_infographic(p):
+    """Vivid purple: one big ring-gradient donut split into the four stages of a graduation
+    project, each segment numbered and joined by a leader line to its label, a mortarboard in
+    the white centre (bachelor graduation projects, every major)."""
+    from PIL import ImageDraw as _D, Image as _I
+    import math as _m
+    from kit import S as _S, rgb as _rgb
+    c = Canvas(C["purple"])
+    c.gradient_bg([C["purple"], C["violet"], C["plum"]], angle=125)
+    c.glow(540, 720, 430, C["pink"], 70)
+    c.dots(60, 1100, 5, 4, gap=22, alpha=120)
+    c.dots(940, 290, 5, 3, gap=22, alpha=120)
+    c.plus(1010, 1120, color="#FFFFFF")
+    c.tri(70, 330, 20, color=C["yellow"], rot=15)
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 80, 900), fill="#FFFFFF", anchor="ra")
+    c.text((W - 66, 150), p["title2"], font("kufi", 62, 900), gradient=WARM, angle=0, anchor="ra")
+
+    cx, cy, R, th = 540, 735, 255, 92
+    k = _S
+    # shadow
+    c.shape("ellipse", [cx - R, cy - R + 26, cx + R, cy + R + 26], fill="#1A0624", opacity=90)
+    lay = _I.new("RGBA", c.im.size, (0, 0, 0, 0))
+    d = _D.Draw(lay)
+    cols = [C["yellow"], C["orange"], C["pink"], C["magenta"]]
+    gap = 5
+    for i in range(4):
+        a0 = -90 + i * 90 + gap / 2
+        a1 = a0 + 90 - gap
+        d.pieslice([(cx - R) * k, (cy - R) * k, (cx + R) * k, (cy + R) * k], a0, a1, fill=_rgb(cols[i]))
+    d.ellipse([(cx - R + th) * k, (cy - R + th) * k, (cx + R - th) * k, (cy + R - th) * k], fill=(0, 0, 0, 0))
+    c.im.alpha_composite(lay)
+    c.shape("ellipse", [cx - R + th, cy - R + th, cx + R - th, cy + R - th], fill="#FFFFFF")
+    # numbers on the segments
+    for i in range(4):
+        a = _m.radians(-45 + i * 90)
+        nx, ny = cx + (R - th / 2) * _m.cos(a), cy + (R - th / 2) * _m.sin(a)
+        c.text((nx, ny + 2), f"0{i + 1}", font("latin", 36), fill=C["plum"] if i < 2 else "#FFFFFF", anchor="mm")
+    # mortarboard in the centre
+    c.shape("poly", [(cx, cy - 92), (cx + 92, cy - 56), (cx, cy - 20), (cx - 92, cy - 56)], fill=C["plum"])
+    c.shape("round", [cx - 50, cy - 46, cx + 50, cy + 4], fill=C["plum"], radius=12)
+    c.line([(cx + 70, cy - 52), (cx + 74, cy - 2)], C["yellow"], 5)
+    c.shape("ellipse", [cx + 64, cy - 8, cx + 84, cy + 12], fill=C["yellow"])
+    c.text((cx, cy + 48), p["centre"][0], font("kufi", 34, 900), fill=C["plum"], anchor="mm")
+    c.text((cx, cy + 92), p["centre"][1], font("almarai-xb", 22), fill=C["magenta"], anchor="mm")
+    # labels with leader lines (segment 1 top-right, clockwise)
+    spots = [(1, -1), (1, 1), (-1, 1), (-1, -1)]
+    fl = font("kufi", 34, 900)
+    fs = font("almarai", 24)
+    for i, ((sx, sy), (t1, t2)) in enumerate(zip(spots, p["stages"])):
+        a = _m.radians(-45 + i * 90)
+        ex, ey = cx + (R + 8) * _m.cos(a), cy + (R + 8) * _m.sin(a)
+        lx, ly = cx + sx * 275, cy + (300 if sy > 0 else -300)
+        c.line([(ex, ey), (lx, ly)], "#FFFFFF", 3)
+        c.shape("ellipse", [ex - 8, ey - 8, ex + 8, ey + 8], fill="#FFFFFF")
+        if sx > 0:
+            hx = W - 60
+            c.line([(lx, ly), (hx, ly)], "#FFFFFF", 3)
+            c.text((hx, ly - 14), t1, fl, fill="#FFFFFF", anchor="rb")
+            c.text((hx, ly + 12), t2, fs, fill="#F1E4F8", anchor="ra")
+        else:
+            hx = 60
+            c.line([(lx, ly), (hx, ly)], "#FFFFFF", 3)
+            c.text((hx, ly - 14), t1, fl, fill="#FFFFFF", anchor="lb")
+            c.text((hx, ly + 12), t2, fs, fill="#F1E4F8", anchor="la")
+    c.shape("round", [190, 1100, 890, 1162], fill="#FFFFFF", radius=31,
+            shadow=dict(offset=(0, 10), blur=18, alpha=70, color="#1A0624"))
+    c.text((540, 1131), p["band"], font("almarai-xb", 30), fill=C["plum"], anchor="mm")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
 TEMPLATES = {
+    "calendar_card": calendar_card,
+    "quote_card": quote_card,
+    "donut_infographic": donut_infographic,
     "funnel_filter": funnel_filter,
     "cutout_paper": cutout_paper,
     "spotlight_dark": spotlight_dark,
