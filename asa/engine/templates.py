@@ -2615,3 +2615,477 @@ TEMPLATES.update({
     "dossier_tabs": dossier_tabs,
     "bilingual_ribbon": bilingual_ribbon,
 })
+
+
+# ======================================================== batch-07 templates (week 7)
+# Weeks 1-5 worked the writing, week 6 the examination of the finished thesis. Week 7 is
+# the week of *technical decisions settled by a criterion rather than by habit*: which
+# statistical test, which quartile, what a thesis becomes once it is a paper, how a table
+# is set, how a reference is formed, how a questionnaire item is written, and how far a
+# doctorate must go beyond a master's. So every hero here is an instrument of selection or
+# measurement -- a locked criteria panel, a quartile tower, a sliced thesis beside the
+# paper cut from it, one correctly set APA table, a citation press, a live form, and two
+# cores drilled to different depths. No template, helper or layout from weeks 1-6 is used.
+# New helpers: a criterion track, a verdict plate, a ruled APA rule and a drilled core.
+
+def crit_track(c, y, name, values, pick, label_x=972, x0=118, x1=520):
+    """One criterion of a selection panel: its name on the right, the value it is locked on
+    in a gold chip beside it, and the track it was chosen from running away to the left --
+    the settings not taken stay visible under their own ticks, greyed."""
+    c.text((label_x, y), name, fit(name, 232, 26, 900), fill=C["forest"], anchor="rm")
+    chip(c, 646, y, values[pick], fit(values[pick], 150, 22, 900), gradient=GOLD,
+         fg=C["deep"], padx=16, h=46, shadow=dict(offset=(0, 5), blur=10, alpha=65, color="#6B5C3A"))
+    c.shape("round", [x0, y - 5, x1, y + 5], fill=C["sand"], radius=5)
+    n = len(values)
+    step = (x1 - x0) / (n - 1)
+    px = x1 - pick * step
+    c.shape("round", [px, y - 5, x1, y + 5], gradient=GOLD_SOFT, angle=0, radius=5)
+    for i, v in enumerate(values):
+        if i == pick:
+            continue
+        tx = x1 - i * step
+        c.shape("ellipse", [tx - 7, y - 7, tx + 7, y + 7], fill=C["cream"],
+                outline=C["sand"], width=2)
+        c.text((tx, y + 20), v, fit(v, step - 16, 18, 700), fill=C["muted"], anchor="ma")
+    c.shape("ellipse", [px - 17, y - 17, px + 17, y + 17], gradient=GOLD, angle=60,
+            shadow=dict(offset=(0, 5), blur=10, alpha=75, color="#6B5C3A"))
+    c.shape("ellipse", [px - 7, y - 7, px + 7, y + 7], fill=C["deep"])
+
+
+def plate(c, box, lines, radius=20, dark_plate=True):
+    """The verdict: a gold-rimmed plate carrying one answer and nothing else.
+    `lines` is a list of (text, font, colour, dy) measured from the plate's top."""
+    x0, y0, x1, y1 = box
+    c.shape("round", [x0 - 8, y0 - 8, x1 + 8, y1 + 8], gradient=GOLD, angle=28, radius=radius + 6,
+            shadow=dict(offset=(0, 14), blur=30, alpha=95, color="#6B5C3A"))
+    fill = [C["forest"], C["emerald"], C["deep"]] if dark_plate else [C["ivory"], C["cream"]]
+    c.shape("round", [x0, y0, x1, y1], gradient=fill, angle=112, radius=radius)
+    for txt, f, col, dy in lines:
+        c.text(((x0 + x1) / 2, y0 + dy), txt, f, fill=col, anchor="mm")
+
+
+def apa_rule(c, x0, x1, y, thick=2.4, color=None):
+    """An APA table rule: horizontal, full width of the table, and the only kind there is."""
+    c.shape("rect", [x0, y - thick / 2, x1, y + thick / 2], fill=color or C["ink"])
+
+
+def core(c, x0, x1, top, bottom, bands, cap, cap_col, lit=False):
+    """A drilled core: a shaft sunk from the ground line, banded stratum by stratum, with
+    its label capped on the surface. The deeper core is the one that had to go further."""
+    c.shape("round", [x0 - 6, top - 4, x1 + 6, bottom + 8], gradient=GOLD if lit else GOLD_SOFT,
+            angle=20, radius=12, shadow=dict(offset=(0, 14), blur=28, alpha=85, color="#6B5C3A"))
+    c.shape("round", [x0, top, x1, bottom], fill=C["deep"] if lit else "#2C3B33", radius=8)
+    n = len(bands)
+    h = (bottom - top - 16) / n
+    for i, b in enumerate(bands):
+        by = top + 8 + i * h
+        tone = ["#0F5236", "#164A2F", "#0B2E1E"][i % 3] if lit else ["#3A4C42", "#33443B", "#2C3B33"][i % 3]
+        c.shape("rect", [x0 + 8, by, x1 - 8, by + h - 6], fill=tone)
+        c.text(((x0 + x1) / 2, by + h / 2 - 3), b, fit(b, x1 - x0 - 34, 23, 800),
+               fill=C["gold_lt"] if lit else C["mint"], anchor="mm")
+    chip(c, (x0 + x1) / 2, top - 48, cap, fit(cap, x1 - x0 - 10, 28, 900),
+         gradient=GOLD if lit else None, fill=None if lit else C["forest"],
+         fg=C["deep"] if lit else cap_col, padx=26, h=58,
+         shadow=dict(offset=(0, 8), blur=16, alpha=70, color="#6B5C3A"))
+
+
+# ------------------------------------------------------------------ G1 the test selector
+def test_selector(p):
+    """Choosing a statistical test is not a matter of taste: three properties of the data
+    decide it. The panel locks each one, and the plate below reads out the single test
+    those three settings allow -- the alternatives sit underneath, ruled out."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=96)
+    c.girih(alpha=24, cell=164, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=140, size=58, maxw=940, subw=900)
+
+    py0, py1 = 424, 752
+    c.shape("round", [70, py0, 1010, py1], fill="#FFFFFF", radius=22,
+            shadow=dict(offset=(0, 18), blur=34, alpha=90, color="#6B5C3A"))
+    c.shape("round", [80, py0 + 10, 1000, py1 - 10], outline=C["sand"], width=1.6, radius=14)
+    c.text((972, py0 + 46), p["panel_title"], font("cairo", 24, 900), fill=C["gold_dk"], anchor="rm")
+    apa_rule(c, 110, 972, py0 + 66, thick=1.4, color=C["sand"])
+    for i, r in enumerate(p["rows"]):
+        crit_track(c, py0 + 104 + i * 80, r["name"], r["values"], r["pick"])
+
+    plate(c, [150, 800, 930, 988], [
+        (p["plate_latin"], font("latin", 38), C["gold_lt"], 64),
+        (p["plate_ar"], fit(p["plate_ar"], 700, 28, 800), C["mint"], 132),
+    ])
+    c.text((972, 1046), p["alts_label"], font("cairo", 22, 800), fill=C["muted"], anchor="rm")
+    for i, a in enumerate(p["alts"]):
+        cx = 652 - i * 212
+        chip(c, cx, 1046, a, fit(a, 170, 21, 800), fill=C["cream"], fg=C["muted"],
+             padx=16, h=46, outline=C["sand"], ow=1.6)
+    c.text((540, 1108), p["note"], fit(p["note"], 900, 24, 800), fill=C["forest"], anchor="mm")
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ G2 the quartile tower
+def quartile_tower(p):
+    """A journal's quartile is not a badge it prints on its own site -- it is a position in
+    Scopus, and the tower makes the position literal: four tiers, the target one lit and
+    raised, with Arcif beside it for the Arabic journals."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=116)
+    c.girih(alpha=22, cell=168)
+    c.glow(392, 820, 330, C["jade"], 58)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=140, size=56, dark=True, maxw=940, subw=540)
+
+    # Arcif card, right: the Arabic index that sits beside Scopus, not under it
+    ax0, ay0, ax1, ay1 = 700, 412, 1014, 572
+    c.shape("round", [ax0, ay0, ax1, ay1], fill="#0A2619", radius=18, outline=C["gold_dk"],
+            width=1.6, shadow=dict(offset=(0, 12), blur=24, alpha=90, color="#04140C"))
+    c.text(((ax0 + ax1) / 2, ay0 + 44), "Arcif", font("latin", 34), fill=C["gold"], anchor="mm")
+    yy = ay0 + 82
+    for ln in p["arcif"]:
+        c.text(((ax0 + ax1) / 2, yy), ln, fit(ln, ax1 - ax0 - 34, 21, 800), fill=C["mint"], anchor="ma")
+        yy += 30
+
+    chip(c, 330, 606, p["pill"], fit(p["pill"], 470, 27, 900), gradient=GOLD, fg=C["deep"],
+         padx=28, h=58, shadow=dict(offset=(0, 8), blur=16, alpha=85, color="#04140C"))
+
+    cx, base, th, gap = 392, 1116, 100, 14
+    for i, t in enumerate(p["tiers"]):            # i = 0 is Q4, the widest, on the ground
+        wpx = 430 - i * 62
+        y1 = base - i * (th + gap)
+        y0 = y1 - th
+        lit = (i == p["target"])
+        if lit:
+            c.shape("round", [cx - wpx / 2 - 8, y0 - 8, cx + wpx / 2 + 8, y1 + 8], gradient=GOLD,
+                    angle=20, radius=16, shadow=dict(offset=(0, 12), blur=26, alpha=95, color="#04140C"))
+        c.shape("round", [cx - wpx / 2, y0, cx + wpx / 2, y1],
+                gradient=(GOLD_SOFT if lit else ["#0E3A26", "#0A2A1C"]), angle=102, radius=12,
+                outline=None if lit else C["gold_dk"], width=0 if lit else 1.5)
+        c.text((cx - wpx / 2 + 26, (y0 + y1) / 2), t["q"], font("latin", 38),
+               fill=C["deep"] if lit else C["gold"], anchor="lm")
+        c.text((cx + wpx / 2 - 24, (y0 + y1) / 2), t["label"],
+               fit(t["label"], wpx - 120, 23, 800), fill=C["deep"] if lit else C["mint"], anchor="rm")
+        if lit:
+            c.diamond(cx - wpx / 2 - 26, (y0 + y1) / 2, 11, gradient=GOLD)
+
+    c.photo(p["photo"], cx=862, bottom=1150, height=540)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ G3 the paper cut from it
+def paper_cut(p):
+    """A finished thesis is not a published paper, and the difference is a cut: four
+    chapters on the right, the article assembled on the left band for band, with the gold
+    cut-line between them. Nothing is added -- the thesis already holds the paper."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=104)
+    c.girih(alpha=20, cell=172)
+    c.glow(270, 700, 320, C["gold"], 44)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=140, size=56, dark=True, maxw=940, subw=600)
+
+    rows = list(zip(p["chapters"], p["sections"]))
+    ys = [530 + i * 96 for i in range(len(rows))]
+
+    # the thesis, sliced
+    sx0, sx1 = 500, 760
+    chip(c, (sx0 + sx1) / 2, 452, p["thesis_label"], fit(p["thesis_label"], sx1 - sx0 - 8, 24, 900),
+         fill="#0A2619", fg=C["gold_lt"], padx=18, h=50, outline=C["gold_dk"], ow=1.5)
+    for y, (ch, _) in zip(ys, rows):
+        c.shape("round", [sx0, y - 43, sx1, y + 43], gradient=["#124430", "#0C3020"], angle=100,
+                radius=9, outline=C["gold_dk"], width=1.4,
+                shadow=dict(offset=(0, 8), blur=16, alpha=80, color="#04140C"))
+        c.shape("rect", [sx1 - 9, y - 43, sx1, y + 43], gradient=GOLD_SOFT, angle=90)
+        c.text((sx1 - 24, y), ch, fit(ch, sx1 - sx0 - 50, 23, 800), fill=C["mint"], anchor="rm")
+
+    # the cut line, and a chevron at every band
+    dashed(c, [(470, 466), (470, 1000)], color=C["gold_dk"], width=2, dash=12, gap=10)
+    for y in ys:
+        c.shape("poly", [(456, y), (478, y - 13), (478, y + 13)], gradient=GOLD, angle=0)
+
+    # the article, assembled
+    ax0, ax1 = 70, 440
+    c.shape("round", [ax0, 430, ax1, 1000], fill=C["ivory"], radius=12,
+            shadow=dict(offset=(0, 16), blur=32, alpha=100, color="#04140C"))
+    c.shape("round", [ax0, 430, ax1, 492], gradient=GOLD, angle=0, radius=12)
+    c.shape("rect", [ax0, 474, ax1, 492], gradient=GOLD_SOFT, angle=0)
+    c.text(((ax0 + ax1) / 2, 458), p["paper_kicker"], font("latin", 21), fill=C["deep"], anchor="mm")
+    for y, (_, sec) in zip(ys, rows):
+        c.text((ax0 + 26, y - 18), sec["en"], font("latin", 22), fill=C["forest"], anchor="lm")
+        c.text((ax1 - 26, y + 14), sec["ar"], fit(sec["ar"], ax1 - ax0 - 52, 21, 700),
+               fill=C["muted"], anchor="rm")
+        apa_rule(c, ax0 + 26, ax1 - 26, y + 40, thick=1.4, color=C["sand"])
+    c.text(((ax0 + ax1) / 2, 952), p["paper_note"], fit(p["paper_note"], ax1 - ax0 - 44, 22, 800),
+           fill=C["gold_dk"], anchor="mm")
+
+    c.photo(p["photo"], cx=935, bottom=1150, height=460)
+    chip(c, 420, 1066, p["pill"], fit(p["pill"], 620, 28, 900), gradient=GOLD, fg=C["deep"],
+         padx=28, h=60, shadow=dict(offset=(0, 8), blur=16, alpha=85, color="#04140C"))
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ G4 one table, set right
+def apa_table(p):
+    """The whole rule of an APA table in one object: the number and the title above it, no
+    vertical rules anywhere, three horizontal ones, and the note underneath. The gridded
+    version the researcher usually hands in is the small struck-out thumbnail."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=102)
+    c.girih(alpha=22, cell=158, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=140, size=58, maxw=940, subw=900)
+
+    tx0, tx1 = 104, 976
+    c.shape("round", [tx0 - 24, 418, tx1 + 24, 880], fill="#FFFFFF", radius=16,
+            shadow=dict(offset=(0, 18), blur=36, alpha=90, color="#6B5C3A"))
+    c.text((tx1, 452), p["table_no"], font("cairo", 25, 900), fill=C["forest"], anchor="rm")
+    c.text((tx1, 492), p["table_title"], fit(p["table_title"], tx1 - tx0, 26, 700),
+           fill=C["ink"], anchor="rm")
+
+    edges = p["edges"]                  # right -> left column boundaries
+    hy = 536
+    apa_rule(c, tx0, tx1, hy)
+    for i, h in enumerate(p["cols"]):
+        mid = (edges[i] + edges[i + 1]) / 2
+        c.text((mid, hy + 36), h, fit(h, edges[i] - edges[i + 1] - 20, 23, 900),
+               fill=C["forest"], anchor="mm")
+    apa_rule(c, tx0, tx1, hy + 68, thick=1.6)
+    for r, row in enumerate(p["rows"]):
+        ry = hy + 68 + 54 + r * 62
+        for i, cell in enumerate(row):
+            mid = (edges[i] + edges[i + 1]) / 2
+            ltr = i > 0 and all(ch.isascii() for ch in cell)
+            f = font("latin", 22) if ltr else fit(cell, edges[i] - edges[i + 1] - 24, 22, 700)
+            c.text((mid, ry), cell, f, fill=C["ink"], anchor="mm")
+    by = hy + 68 + 54 + len(p["rows"]) * 62 - 22
+    apa_rule(c, tx0, tx1, by)
+    c.text((tx1, by + 34), p["note"], fit(p["note"], tx1 - tx0, 21, 700), fill=C["muted"], anchor="rm")
+
+    # the gridded version, struck out
+    im, d, pad = layer(300, 196, 40)
+    box = [pad, pad, pad + 300 * SS2, pad + 196 * SS2]
+    d.rounded_rectangle(box, radius=8 * SS2, fill=rgb(C["ivory"]), outline=rgb(C["red"]),
+                        width=int(2 * SS2))
+    for k in range(1, 4):                                  # the vertical rules that must not be
+        vx = box[0] + k * (300 * SS2) / 4
+        d.line([(vx, box[1] + 12 * SS2), (vx, box[3] - 12 * SS2)], fill=rgb(C["red"]),
+               width=int(1.8 * SS2))
+    for k in range(1, 5):
+        hyy = box[1] + k * (196 * SS2) / 6
+        d.line([(box[0] + 14 * SS2, hyy), (box[2] - 14 * SS2, hyy)], fill=rgb(C["sand"]),
+               width=int(1.6 * SS2))
+    d.line([(box[0] + 18 * SS2, box[1] + 18 * SS2), (box[2] - 18 * SS2, box[3] - 18 * SS2)],
+           fill=rgb(C["red"])[:3] + (210,), width=int(5 * SS2))
+    d.line([(box[2] - 18 * SS2, box[1] + 18 * SS2), (box[0] + 18 * SS2, box[3] - 18 * SS2)],
+           fill=rgb(C["red"])[:3] + (210,), width=int(5 * SS2))
+    paste_rot(c, im, 258, 1002, -3.5,
+              shadow=dict(offset=(0, 14), blur=26, alpha=90, color="#6B5C3A"))
+    chip(c, 258, 1104, p["bad_tag"], fit(p["bad_tag"], 280, 23, 900), fill=C["red"],
+         fg=C["ivory"], padx=22, h=50)
+
+    for i, r in enumerate(p["rules"]):
+        ry = 936 + i * 62
+        c.diamond(962, ry, 10, gradient=GOLD_SOFT)
+        c.text((936, ry), r, fit(r, 460, 24, 800), fill=C["forest"], anchor="rm")
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ G5 the citation press
+def ref_engine(p):
+    """References are not typed, they are formed. Loose citations go in on the right, the
+    press in the middle holds one style, and what comes out on the left is a list that is
+    alphabetical, hanging-indented and identical in shape from first entry to last."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=120)
+    c.girih(alpha=22, cell=166)
+    c.glow(600, 660, 300, C["gold"], 50)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=140, size=56, dark=True, maxw=940, subw=520)
+
+    # the loose citations
+    for i, sl in enumerate(p["messy"]):
+        sx, sy, rot = [(910, 496, 7.0), (908, 640, -6.0), (912, 784, 4.0)][i]
+        im, d, pad = layer(198, 104, 34)
+        box = [pad, pad, pad + 198 * SS2, pad + 104 * SS2]
+        d.rounded_rectangle(box, radius=8 * SS2, fill=rgb(C["ivory"]))
+        lt(d, ((box[0] + box[2]) / 2, box[1] + 30 * SS2), sl["tag"], font("cairo", 20, 900),
+           C["red"], anchor="mm")
+        for k, frac in enumerate(sl["lines"]):
+            ln = 150 * frac * SS2
+            yy = box[1] + (56 + k * 22) * SS2
+            d.rounded_rectangle([box[2] - 24 * SS2 - ln, yy, box[2] - 24 * SS2, yy + 9 * SS2],
+                                radius=4 * SS2, fill=rgb(C["sand"]))
+        paste_rot(c, im, sx, sy, rot,
+                  shadow=dict(offset=(0, 12), blur=22, alpha=90, color="#04140C"))
+
+    arrow_l(c, 798, 726, 640, stops=GOLD, width=6, head=22)
+
+    # the press
+    dx, dy, dr = 600, 640, 112
+    c.shape("ellipse", [dx - dr - 10, dy - dr - 10, dx + dr + 10, dy + dr + 10], gradient=GOLD,
+            angle=40, shadow=dict(offset=(0, 14), blur=30, alpha=95, color="#04140C"))
+    c.shape("ellipse", [dx - dr, dy - dr, dx + dr, dy + dr], gradient=[C["deep"], C["forest"]],
+            angle=110)
+    c.ring(dx, dy, dr - 22, 5, stops=GOLD_SOFT, angle=50)
+    for k in range(12):
+        a = math.radians(k * 30)
+        tx, ty = dx + (dr + 22) * math.cos(a), dy + (dr + 22) * math.sin(a)
+        c.shape("round", [tx - 9, ty - 9, tx + 9, ty + 9], gradient=GOLD_SOFT, angle=0, radius=3)
+    c.text((dx, dy - 22), p["drum_label"], font("latin", 40), fill=C["gold_lt"], anchor="mm")
+    c.text((dx, dy + 30), p["drum_sub"], fit(p["drum_sub"], 180, 23, 800), fill=C["mint"], anchor="mm")
+
+    arrow_l(c, 482, 436, 640, stops=GOLD, width=6, head=20)
+
+    # the formed list
+    ox0, ox1 = 70, 426
+    c.shape("round", [ox0, 448, ox1, 868], fill=C["ivory"], radius=12,
+            shadow=dict(offset=(0, 16), blur=32, alpha=100, color="#04140C"))
+    c.shape("rect", [ox0, 448, ox1, 456], gradient=GOLD, angle=0)
+    c.text(((ox0 + ox1) / 2, 486), p["out_title"], fit(p["out_title"], ox1 - ox0 - 36, 24, 900),
+           fill=C["forest"], anchor="mm")
+    apa_rule(c, ox0 + 22, ox1 - 22, 510, thick=1.4, color=C["sand"])
+    yy = 540
+    for ref in p["refs"]:
+        c.text((ox0 + 20, yy), ref[0], font("latin", 15), fill=C["ink"], anchor="lm")
+        c.text((ox0 + 44, yy + 24), ref[1], font("latin", 15), fill=C["ink"], anchor="lm")
+        yy += 66
+    apa_rule(c, ox0 + 22, ox1 - 22, 806, thick=1.4, color=C["sand"])
+    c.text(((ox0 + ox1) / 2, 834), p["out_note"], fit(p["out_note"], ox1 - ox0 - 36, 20, 800),
+           fill=C["muted"], anchor="mm")
+    chip(c, 580, 962, p["pill"], fit(p["pill"], 700, 28, 900), gradient=GOLD, fg=C["deep"],
+         padx=28, h=60, shadow=dict(offset=(0, 8), blur=16, alpha=85, color="#04140C"))
+    c.text((580, 1048), p["note"], fit(p["note"], 820, 25, 800), fill=C["mint"], anchor="mm")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ G6 the live form
+def form_screen(p):
+    """What the respondent actually sees. One item per idea, a balanced five-point scale
+    with both ends written out, no leading wording -- and a progress bar, because a form
+    that never ends is a form that is never finished."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=100)
+    c.girih(alpha=20, cell=174)
+    c.glow(380, 700, 320, C["jade"], 56)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=140, size=54, dark=True, maxw=940, subw=520)
+
+    fx0, fx1, fy0, fy1 = 70, 700, 424, 1000
+    c.shape("round", [fx0 - 8, fy0 - 8, fx1 + 8, fy1 + 8], gradient=GOLD, angle=25, radius=26,
+            shadow=dict(offset=(0, 18), blur=34, alpha=100, color="#04140C"))
+    c.shape("round", [fx0, fy0, fx1, fy1], fill=C["ivory"], radius=20)
+    # header band
+    c.shape("round", [fx0, fy0, fx1, fy0 + 78], gradient=[C["forest"], C["emerald"]], angle=0,
+            radius=20)
+    c.shape("rect", [fx0, fy0 + 58, fx1, fy0 + 78], fill=C["emerald"])
+    c.text((fx1 - 26, fy0 + 40), p["screen_title"], fit(p["screen_title"], fx1 - fx0 - 150, 26, 900),
+           fill=C["gold_lt"], anchor="rm")
+    c.text((fx0 + 26, fy0 + 40), p["screen_page"], font("latin", 19), fill=C["gold"], anchor="lm")
+
+    # the item
+    iy = fy0 + 120
+    chip(c, fx1 - 72, iy, p["item_no"], font("latin", 20), fill=C["cream"], fg=C["forest"],
+         padx=16, h=44, outline=C["sand"], ow=1.4)
+    yy = iy - 10
+    for ln in p["stem"]:
+        c.text((fx1 - 136, yy), ln, fit(ln, fx1 - fx0 - 200, 27, 800), fill=C["ink"], anchor="ra")
+        yy += 40
+    # the balanced scale
+    sy = iy + 118
+    n = len(p["scale"])
+    span = fx1 - fx0 - 120
+    for i, lab in enumerate(p["scale"]):
+        px = fx1 - 60 - i * (span / (n - 1))
+        on = (i == p["checked"])
+        c.shape("ellipse", [px - 22, sy - 22, px + 22, sy + 22],
+                gradient=GOLD if on else None, fill=None if on else C["cream"],
+                angle=40, outline=None if on else C["sand"], width=0 if on else 2)
+        if on:
+            c.shape("ellipse", [px - 9, sy - 9, px + 9, sy + 9], fill=C["deep"])
+        c.text((px, sy + 46), lab, fit(lab, span / (n - 1) + 8, 18, 800),
+               fill=C["forest"] if on else C["muted"], anchor="ma")
+    apa_rule(c, fx0 + 30, fx1 - 30, sy + 100, thick=1.4, color=C["sand"])
+    # the next item, half-shown, so it reads as a real form
+    yy = sy + 136
+    c.text((fx1 - 36, yy), p["next_item"], fit(p["next_item"], fx1 - fx0 - 90, 24, 800),
+           fill=C["muted"], anchor="rm")
+    for k in range(5):
+        px = fx1 - 60 - k * (span / 4)
+        c.shape("ellipse", [px - 16, yy + 48 - 16, px + 16, yy + 48 + 16], fill=C["cream"],
+                outline=C["sand"], width=2)
+    # progress
+    py = fy1 - 46
+    c.shape("round", [fx0 + 40, py - 9, fx1 - 40, py + 9], fill=C["sand"], radius=9)
+    c.shape("round", [fx1 - 40 - (fx1 - fx0 - 80) * p["progress"], py - 9, fx1 - 40, py + 9],
+            gradient=GOLD_SOFT, angle=0, radius=9)
+    c.text((fx0 + 40, py + 1), p["progress_label"], font("cairo", 19, 800), fill=C["muted"],
+           anchor="lm")
+
+    c.photo(p["photo"], cx=900, bottom=1150, height=500)
+
+    for i, r in enumerate(p["rules"]):
+        cx = 600 - i * 215
+        c.shape("round", [cx - 100, 1038, cx + 100, 1134], fill="#0A2619", radius=14,
+                outline=C["gold_dk"], width=1.4)
+        c.text((cx, 1058), r["n"], font("cairo", 19, 900), fill=C["gold"], anchor="ma")
+        c.text((cx, 1090), r["t"], fit(r["t"], 180, 21, 800), fill=C["mint"], anchor="ma")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ G7 the two depths
+def depth_gauge(p):
+    """A doctorate is not a longer master's. Two cores are sunk from the same ground: one
+    stops where a question has been answered soundly, the other has to keep going until it
+    strikes a seam nobody has cut before -- and that seam is what the examiners look for."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=94)
+    c.girih(alpha=24, cell=160, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=136, size=54, maxw=940, subw=900)
+
+    gy = 508
+    c.shape("rect", [60, gy - 5, 1020, gy + 5], gradient=GOLD, angle=0)
+    for k in range(26):
+        hx = 64 + k * 37
+        c.line([(hx, gy + 8), (hx - 13, gy + 26)], C["sand"], 3)
+    c.text((1014, gy - 26), p["ground"], font("cairo", 23, 800), fill=C["muted"], anchor="rm")
+
+    a, b = p["shallow"], p["deep"]
+    core(c, 420, 640, gy, gy + a["depth"], a["bands"], a["cap"], C["gold_lt"], lit=False)
+    core(c, 170, 390, gy, gy + b["depth"], b["bands"], b["cap"], C["gold_lt"], lit=True)
+
+    # the seam only the deeper core reaches
+    sy = gy + b["depth"] + 16
+    c.shape("round", [164, sy, 396, sy + 68], gradient=GOLD, angle=30, radius=12,
+            shadow=dict(offset=(0, 10), blur=20, alpha=85, color="#6B5C3A"))
+    c.text((280, sy + 34), p["seam"], fit(p["seam"], 210, 24, 900), fill=C["deep"], anchor="mm")
+
+    # where the shallower core stops, written under its own shaft
+    dashed(c, [(420, gy + a["depth"] + 16), (640, gy + a["depth"] + 16)], color=C["sand"],
+           width=2, dash=10, gap=8)
+    c.text((530, gy + a["depth"] + 32), a["depth_label"], fit(a["depth_label"], 250, 23, 800),
+           fill=C["muted"], anchor="ma")
+
+    c.photo(p["photo"], cx=860, bottom=1150, height=500)
+    chip(c, 380, 1104, p["pill"], fit(p["pill"], 500, 27, 900), gradient=GOLD, fg=C["deep"],
+         padx=26, h=56, shadow=dict(offset=(0, 8), blur=16, alpha=75, color="#6B5C3A"))
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+TEMPLATES.update({
+    "test_selector": test_selector,
+    "quartile_tower": quartile_tower,
+    "paper_cut": paper_cut,
+    "apa_table": apa_table,
+    "ref_engine": ref_engine,
+    "form_screen": form_screen,
+    "depth_gauge": depth_gauge,
+})

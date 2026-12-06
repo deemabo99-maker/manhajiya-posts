@@ -39,7 +39,11 @@ BOX_TYPES = {"phone", "proof", "snap",
              # batch-06: split-flap cells (departures board, countdown digits)
              "flap",
              # batch-07: the year / phone odometer, the live spreadsheet, the questionnaire card
-             "odometer", "ledger", "formcard"}
+             "odometer", "ledger", "formcard",
+             # asa batch-07: the selection instruments -- each is read whole, so each is
+             # checked whole (the junction, the locked criterion row, the verdict plate,
+             # the shelf of bound theses, the cut map and the journal slot)
+             "critrow", "forkboard", "testplate", "shelfrow", "cutmap", "journalslot"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 

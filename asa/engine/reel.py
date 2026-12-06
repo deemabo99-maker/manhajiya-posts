@@ -1491,6 +1491,246 @@ def sprite_deckframe(e):
     return _finish(img)
 
 
+
+# ---------------------------------------------------------------- batch-07 sprites (week 7)
+# Week 7's reels are about decisions settled by a criterion: which statistical test the
+# data allow, and which paper a finished thesis already contains. Both need objects that
+# *select* rather than merely state -- a junction, a locked criterion row, a verdict
+# plate, a shelf with one spine pulled out, a cut map and a journal slot.
+
+def rfit(text, maxw, size, wght=800, lo=14):
+    """The largest Cairo size that keeps `text` inside `maxw` design units."""
+    fs = size
+    while fs > lo:
+        f = font("cairo", fs, wght)
+        l, t, r, b = f.getbbox(text, **_kw(text))
+        if (r - l) <= maxw * SS:
+            return f
+        fs -= 1
+    return font("cairo", lo, wght)
+
+
+def sprite_critrow(e):
+    """One criterion locked on one value: the name on the right, the chosen value in a
+    gold chip beside it, and the track it was chosen from running left with its knob."""
+    w, h = e.get("w", 820), e.get("h", 96)
+    img, m = rrect(w, h, 18, fill="#FFFFFF", outline=C["sand"], ow=2)
+    d = ImageDraw.Draw(img)
+    cy = m + h / 2 * SS
+    name = e["name"]
+    d.text((m + (w - 26) * SS, cy), name, font=rfit(name, 215, 26, 900), fill=rgb(C["forest"]),
+           anchor="rm", **_kw(name))
+    val = e["value"]
+    fv = rfit(val, 155, 23, 900)
+    l, t, r, b = fv.getbbox(val, **_kw(val))
+    pw = (r - l) + 40 * SS
+    chip_r = m + (w - 252) * SS            # the chip's right edge, clear of the name
+    cx = chip_r - pw / 2
+    chip_m = Image.new("L", img.size, 0)
+    ImageDraw.Draw(chip_m).rounded_rectangle([cx - pw / 2, cy - 25 * SS, cx + pw / 2, cy + 25 * SS],
+                                             radius=25 * SS, fill=255)
+    fill_mask(img, chip_m, None, GOLD, 40)
+    d.text((cx, cy), val, font=fv, fill=rgb(C["deep"]), anchor="mm", **_kw(val))
+    # the track, and the ticks not taken
+    x0, x1 = m + 34 * SS, cx - pw / 2 - 26 * SS
+    d.rounded_rectangle([x0, cy - 5 * SS, x1, cy + 5 * SS], radius=5 * SS, fill=rgb(C["sand"]))
+    n = max(e.get("ticks", 2), 1)
+    for i in range(n):
+        tx = x1 - (i + 1) * (x1 - x0) / n
+        d.ellipse([tx - 7 * SS, cy - 7 * SS, tx + 7 * SS, cy + 7 * SS], fill=rgb(C["cream"]),
+                  outline=rgb(C["sand"]), width=int(2 * SS))
+    knob = Image.new("L", img.size, 0)
+    ImageDraw.Draw(knob).ellipse([x1 - 17 * SS, cy - 17 * SS, x1 + 17 * SS, cy + 17 * SS], fill=255)
+    fill_mask(img, knob, None, GOLD, 60)
+    d.ellipse([x1 - 7 * SS, cy - 7 * SS, x1 + 7 * SS, cy + 7 * SS], fill=rgb(C["deep"]))
+    return _finish(img)
+
+
+def sprite_forkboard(e):
+    """The junction: one inlet on the right, three branches to the left, and only the one
+    the data allow is lit. Pair it with `hinge` so it opens like a switch."""
+    w, h = e.get("w", 880), e.get("h", 420)
+    img, m = rrect(w, h, 22, fill="#0A2619", outline=C["gold_dk"], ow=2)
+    d = ImageDraw.Draw(img)
+    inlet = e.get("inlet", "")
+    ix, iy = m + (w - 96) * SS, m + h / 2 * SS
+    fi = rfit(inlet, 150, 25, 900)
+    l, t, r, b = fi.getbbox(inlet, **_kw(inlet))
+    pw = (r - l) + 40 * SS
+    im_ = Image.new("L", img.size, 0)
+    ImageDraw.Draw(im_).rounded_rectangle([ix - pw / 2, iy - 30 * SS, ix + pw / 2, iy + 30 * SS],
+                                          radius=30 * SS, fill=255)
+    fill_mask(img, im_, None, GOLD, 40)
+    d.text((ix, iy), inlet, font=fi, fill=rgb(C["deep"]), anchor="mm", **_kw(inlet))
+
+    br = e["branches"]
+    n = len(br)
+    cellw, cellh = 470, 92
+    cx1 = m + (w - 230) * SS                 # right edge of every branch cell
+    gap = (h - 60 - n * cellh) / max(n - 1, 1)
+    for i, bnode in enumerate(br):
+        top = m + (30 + i * (cellh + gap)) * SS
+        mid = top + cellh / 2 * SS
+        lit = bool(bnode.get("lit"))
+        # the branch line from the inlet
+        d.line([(ix - pw / 2, iy), (cx1 + 44 * SS, iy), (cx1 + 44 * SS, mid), (cx1, mid)],
+               fill=rgb(C["gold"] if lit else C["gold_dk"]), width=int((5 if lit else 3) * SS),
+               joint="curve")
+        cell = Image.new("L", img.size, 0)
+        ImageDraw.Draw(cell).rounded_rectangle(
+            [cx1 - cellw * SS, top, cx1, top + cellh * SS], radius=14 * SS, fill=255)
+        if lit:
+            fill_mask(img, cell, None, GOLD_SOFT, 100)
+        else:
+            fill_mask(img, cell, "#0E3A26")
+            d.rounded_rectangle([cx1 - cellw * SS, top, cx1, top + cellh * SS], radius=14 * SS,
+                                outline=rgb(C["gold_dk"]), width=int(1.6 * SS))
+        txt = bnode["t"]
+        d.text((cx1 - 26 * SS, mid), txt, font=rfit(txt, cellw - 150, 27, 900),
+               fill=rgb(C["deep"] if lit else C["mint"]), anchor="rm", **_kw(txt))
+        tag = bnode.get("tag", "")
+        if tag:
+            d.text((cx1 - cellw * SS + 26 * SS, mid), tag, font=font("latin", 22),
+                   fill=rgb(C["deep"] if lit else C["gold_dk"]), anchor="lm")
+    return _finish(img)
+
+
+def sprite_testplate(e):
+    """The verdict plate: one test, named once in each language, rimmed in gold."""
+    w, h = e.get("w", 820), e.get("h", 200)
+    img, m = canvas(w, h)
+    rim = Image.new("L", img.size, 0)
+    ImageDraw.Draw(rim).rounded_rectangle([m, m, m + w * SS, m + h * SS], radius=24 * SS, fill=255)
+    drop_shadow(img, rim, alpha=0.5, blur=18, dy=12)
+    fill_mask(img, rim, None, GOLD, 30)
+    inner = Image.new("L", img.size, 0)
+    ImageDraw.Draw(inner).rounded_rectangle(
+        [m + 9 * SS, m + 9 * SS, m + (w - 9) * SS, m + (h - 9) * SS], radius=18 * SS, fill=255)
+    fill_mask(img, inner, None, [C["forest"], C["emerald"], C["deep"]], 112)
+    d = ImageDraw.Draw(img)
+    d.text((m + w / 2 * SS, m + 74 * SS), e["latin"], font=font("latin", e.get("size", 38)),
+           fill=rgb(C["gold_lt"]), anchor="mm")
+    ar = e["ar"]
+    d.text((m + w / 2 * SS, m + 142 * SS), ar, font=rfit(ar, w - 90, 28, 800), fill=rgb(C["mint"]),
+           anchor="mm", **_kw(ar))
+    return _finish(img)
+
+
+def sprite_shelfrow(e):
+    """A library shelf of bound theses with one spine pulled proud of the row and lit --
+    the one that was finished, filed, and never read again."""
+    w, h = e.get("w", 900), e.get("h", 300)
+    img, m = canvas(w, h)
+    d = ImageDraw.Draw(img)
+    board = Image.new("L", img.size, 0)
+    ImageDraw.Draw(board).rounded_rectangle(
+        [m, m + (h - 30) * SS, m + w * SS, m + h * SS], radius=8 * SS, fill=255)
+    drop_shadow(img, board, alpha=0.45, blur=16, dy=10)
+    fill_mask(img, board, None, GOLD_SOFT, 90)
+    n = e.get("n", 9)
+    lit = e.get("lit", 3)
+    sw = (w - 60) / n
+    for i in range(n):
+        x0 = m + (30 + i * sw) * SS
+        hh = (h - 70) if i != lit else (h - 46)
+        top = m + (h - 30) * SS - hh * SS
+        tone = ["#124430", "#0C3020", "#17503A", "#0E3A26"][i % 4]
+        body = Image.new("L", img.size, 0)
+        ImageDraw.Draw(body).rounded_rectangle(
+            [x0 + 4 * SS, top, x0 + (sw - 8) * SS, m + (h - 30) * SS], radius=5 * SS, fill=255)
+        if i == lit:
+            fill_mask(img, body, None, GOLD, 100)
+        else:
+            fill_mask(img, body, tone)
+            d.rounded_rectangle([x0 + 4 * SS, top, x0 + (sw - 8) * SS, m + (h - 30) * SS],
+                                radius=5 * SS, outline=rgb(C["gold_dk"]), width=int(1.4 * SS))
+        for k in range(3):                       # the embossed bands every binding has
+            by = top + (26 + k * 24) * SS
+            d.line([(x0 + 12 * SS, by), (x0 + (sw - 16) * SS, by)],
+                   fill=rgb(C["deep"] if i == lit else C["gold_dk"]), width=int(2 * SS))
+    tag = e.get("tag")
+    if tag:
+        ft = rfit(tag, 220, 24, 900)
+        l, t, r, b = ft.getbbox(tag, **_kw(tag))
+        pw = (r - l) + 40 * SS
+        tx = m + (30 + lit * sw + sw / 2) * SS
+        ty = m + 24 * SS
+        d.rounded_rectangle([tx - pw / 2, ty - 22 * SS, tx + pw / 2, ty + 22 * SS],
+                            radius=22 * SS, fill=rgb(C["red"]))
+        d.text((tx, ty), tag, font=ft, fill="#FFFFFF", anchor="mm", **_kw(tag))
+    return _finish(img)
+
+
+def sprite_cutmap(e):
+    """Where the paper is cut from the thesis: the chapters on the right, the article's
+    sections on the left, and the gold cut-line between them."""
+    w, h = e.get("w", 860), e.get("h", 420)
+    img, m = rrect(w, h, 22, fill="#FBF8F1", outline=C["gold"], ow=2.2)
+    d = ImageDraw.Draw(img)
+    rows = e["rows"]
+    n = len(rows)
+    rh = (h - 44) / n
+    cutx = m + w * 0.46 * SS
+    for i, row in enumerate(rows):
+        cy = m + (22 + i * rh + rh / 2) * SS
+        # the chapter, right
+        cell = Image.new("L", img.size, 0)
+        ImageDraw.Draw(cell).rounded_rectangle(
+            [cutx + 44 * SS, cy - (rh / 2 - 7) * SS, m + (w - 22) * SS, cy + (rh / 2 - 7) * SS],
+            radius=10 * SS, fill=255)
+        fill_mask(img, cell, None, [C["forest"], C["emerald"]], 100)
+        ch = row["ch"]
+        d.text((m + (w - 44) * SS, cy), ch, font=rfit(ch, w * 0.40 - 70, 26, 900),
+               fill=rgb(C["gold_lt"]), anchor="rm", **_kw(ch))
+        # the section, left
+        d.text((m + 30 * SS, cy - 13 * SS), row["en"], font=font("latin", 23),
+               fill=rgb(C["forest"]), anchor="lm")
+        ar = row["ar"]
+        d.text((cutx - 26 * SS, cy + 17 * SS), ar, font=rfit(ar, w * 0.46 - 80, 21, 700),
+               fill=rgb(C["muted"]), anchor="rm", **_kw(ar))
+        # the chevron that carries it across
+        d.polygon([(cutx - 6 * SS, cy), (cutx + 20 * SS, cy - 14 * SS),
+                   (cutx + 20 * SS, cy + 14 * SS)], fill=rgb(C["gold"]))
+    # the cut itself
+    yy = m + 26 * SS
+    while yy < m + (h - 26) * SS:
+        d.line([(cutx + 8 * SS, yy), (cutx + 8 * SS, min(yy + 13 * SS, m + (h - 26) * SS))],
+               fill=rgb(C["gold_dk"]), width=int(2 * SS))
+        yy += 23 * SS
+    return _finish(img)
+
+
+def sprite_journalslot(e):
+    """The journal the paper is aimed at: a cover, its quartile on a gold badge, and the
+    Arabic index line under it -- the position, not the claim."""
+    w, h = e.get("w", 560), e.get("h", 420)
+    img, m = rrect(w, h, 18, fill="#FBF8F1", outline=C["gold"], ow=2.4)
+    d = ImageDraw.Draw(img)
+    head = Image.new("L", img.size, 0)
+    ImageDraw.Draw(head).rounded_rectangle([m, m, m + w * SS, m + 86 * SS], radius=18 * SS, fill=255)
+    ImageDraw.Draw(head).rectangle([m, m + 60 * SS, m + w * SS, m + 86 * SS], fill=255)
+    fill_mask(img, head, None, [C["forest"], C["emerald"]], 0)
+    name = e.get("journal", "")
+    d.text((m + w / 2 * SS, m + 44 * SS), name, font=font("latin", 26), fill=rgb(C["gold_lt"]),
+           anchor="mm")
+    for k, frac in enumerate(e.get("lines", [0.92, 0.78, 0.86, 0.6])):
+        ln = (w - 80) * frac * SS
+        yy = m + (124 + k * 30) * SS
+        d.rounded_rectangle([m + 40 * SS, yy, m + 40 * SS + ln, yy + 11 * SS], radius=5 * SS,
+                            fill=rgb(C["sand"]))
+    bx, by = m + w / 2 * SS, m + (h - 118) * SS
+    badge = Image.new("L", img.size, 0)
+    ImageDraw.Draw(badge).ellipse([bx - 56 * SS, by - 56 * SS, bx + 56 * SS, by + 56 * SS], fill=255)
+    fill_mask(img, badge, None, GOLD, 45)
+    d.text((bx, by + 2 * SS), e.get("q", "Q2"), font=font("latin", 40), fill=rgb(C["deep"]),
+           anchor="mm")
+    note = e.get("note", "")
+    if note:
+        d.text((m + w / 2 * SS, m + (h - 38) * SS), note, font=rfit(note, w - 70, 23, 800),
+               fill=rgb(C["forest"]), anchor="mm", **_kw(note))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -1510,6 +1750,9 @@ SPRITES = {
     "indexcard": sprite_indexcard,
     "matchline": sprite_matchline, "printdisk": sprite_printdisk, "quotecard": sprite_quotecard,
     "qbubble": sprite_qbubble, "deckframe": sprite_deckframe,
+    "critrow": sprite_critrow, "forkboard": sprite_forkboard,
+    "testplate": sprite_testplate, "shelfrow": sprite_shelfrow,
+    "cutmap": sprite_cutmap, "journalslot": sprite_journalslot,
 }
 
 
@@ -1654,6 +1897,13 @@ def animate(e, t):
         q = ease_out_cubic(p)
         bob = 0.0 if p < 1 else 9 * math.sin((t - t0 - dur) * 1.7)
         return 0, (1 - q) * 46 + bob, q, 1.0
+    if anim == "hinge":  # opens on its own vertical axis, the way a switch board swings out
+        q = ease_out_cubic(p)
+        return 0, 0, clamp(p * 3), 1.0, 1.0, 1.0, max(0.05, q)
+    if anim == "plunge":  # drops hard from above and squashes once on landing
+        q = ease_out_cubic(p)
+        k = 0.0 if p < 0.82 else 0.22 * math.sin((p - 0.82) / 0.18 * math.pi)
+        return 0, -(1 - q) * 520, clamp(p * 4), 1 - k, 1.0, 1.0, (1 + k) / (1 - k)
     return 0, 0, 1, 1
 
 

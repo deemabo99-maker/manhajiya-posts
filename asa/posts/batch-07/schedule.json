@@ -1,0 +1,95 @@
+{
+  "batch": "batch-07",
+  "timezone": "Asia/Amman",
+  "note": "منشور واحد كل يوم الساعة 10:00، وريلز الساعة 19:00 يومَي الثلاثاء والسبت",
+  "items": [
+    {
+      "file": "01.png",
+      "story": "story-01.png",
+      "kind": "design",
+      "service": "اختيار الاختبار الإحصائي المناسب لبيانات الدراسة",
+      "date": "2026-12-08",
+      "day": "الثلاثاء",
+      "time": "10:00",
+      "template": "test_selector"
+    },
+    {
+      "file": "02.png",
+      "story": "story-02.png",
+      "kind": "design",
+      "service": "النشر في Scopus: الربع Q1 / Q2 / Q3 / Q4 ومعامل أرسيف",
+      "date": "2026-12-09",
+      "day": "الأربعاء",
+      "time": "10:00",
+      "template": "quartile_tower"
+    },
+    {
+      "file": "03.png",
+      "story": "story-03.png",
+      "kind": "design",
+      "service": "تحويل الرسالة الجامعية إلى بحث منشور",
+      "date": "2026-12-10",
+      "day": "الخميس",
+      "time": "10:00",
+      "template": "paper_cut"
+    },
+    {
+      "file": "04.png",
+      "story": "story-04.png",
+      "kind": "design",
+      "service": "عرض الجداول والأشكال وفق دليل APA 7",
+      "date": "2026-12-11",
+      "day": "الجمعة",
+      "time": "10:00",
+      "template": "apa_table"
+    },
+    {
+      "file": "05.png",
+      "story": "story-05.png",
+      "kind": "design",
+      "service": "قائمة المراجع والتوثيق في المتن وفق APA 7",
+      "date": "2026-12-12",
+      "day": "السبت",
+      "time": "10:00",
+      "template": "ref_engine"
+    },
+    {
+      "file": "06.png",
+      "story": "story-06.png",
+      "kind": "design",
+      "service": "تصميم الاستبانة الإلكترونية وصياغة بنودها",
+      "date": "2026-12-13",
+      "day": "الأحد",
+      "time": "10:00",
+      "template": "form_screen"
+    },
+    {
+      "file": "07.png",
+      "story": "story-07.png",
+      "kind": "design",
+      "service": "الفرق بين رسالة الماجستير وأطروحة الدكتوراه",
+      "date": "2026-12-14",
+      "day": "الاثنين",
+      "time": "10:00",
+      "template": "depth_gauge"
+    },
+    {
+      "file": "reel-1.mp4",
+      "cover": "reel-1-cover.png",
+      "kind": "reel",
+      "service": "اختبار إحصائي غلط.. وفصل نتائج كامل يسقط معه",
+      "date": "2026-12-08",
+      "day": "الثلاثاء",
+      "time": "19:00"
+    },
+    {
+      "file": "reel-2.mp4",
+      "cover": "reel-2-cover.png",
+      "kind": "reel",
+      "service": "رسالتك على الرفّ.. وفيها ورقة لم تُنشر",
+      "date": "2026-12-12",
+      "day": "السبت",
+      "time": "19:00"
+    }
+  ]
+}
