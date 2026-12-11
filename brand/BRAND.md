@@ -127,6 +127,9 @@ for both brands, follows this before it is scheduled:
 - **Never offer to write for the student.** Banned phrasing: «نكتب رسالتك / بحثك / خطتك»، «نعدّ لك
   الرسالة كاملة»، «إعداد الرسائل كاملة»، «نعدّ خطة البحث كاملة»، «رسالة جاهزة»، «بحث جاهز للبيع»،
   «اشترِ بحثك»، «نسلمك الرسالة»، «نحل الواجبات / الامتحانات».
+  A second post was removed on 5 Dec 2026 for «إعداد البروبوزال، وكتابة خطط…» (a services list), so
+  **«إعداد» / «كتابة» followed by الرسالة / البحث / الخطة / البروبوزال / الأطروحة / المشروع is banned
+  in any form**, even without «كاملة». Use «الإرشاد في…» / «المساعدة في بناء…» / «مراجعة…» instead.
 - **Never promise an outcome.** Banned: «مضمون / مضمونة»، «قبول مضمون»، «نشر مضمون»، «نجاح مضمون»،
   «فقط لدينا»، «100%»، any acceptance or grade guarantee. Scopus is always "journals classified
   Scopus Q1 / Q2 / Q3 / Q4" with "متابعة حتى مرحلة قبول النشر" — never a promise of acceptance.
