@@ -45,8 +45,10 @@ before writing copy or rendering designs.
 
 1. **إعداد البحوث والرسائل الأكاديمية**
    - اقتراح عناوين مبتكرة لرسائل الماجستير والدكتوراه
-   - إعداد خطة البحث الكاملة (المقدمة، المشكلة، الأهمية، الأهداف، المنهج، الأدوات، الفرضيات)
-   - إعداد الرسائل كاملة من المقدمة إلى الخاتمة
+   - الإرشاد في بناء خطة البحث (المقدمة، المشكلة، الأهمية، الأهداف، المنهج، الأدوات، الفرضيات)
+   - مرافقة الرسالة من المقدمة إلى الخاتمة (استشارة، مراجعة، تعديل)
+   - (Public wording only — see "Meta Community Standards" below. The owner's guide lists these as
+     full preparation; never say so in a post, caption, reel or ad.)
    - مشاريع تخرج البكالوريوس بكافة التخصصات
    - التعديل والمتابعة المستمرة طوال فترة الرسالة
 2. **الدعم المنهجي وجمع البيانات**
@@ -112,6 +114,32 @@ before writing copy or rendering designs.
 - 6–8 hashtags, always starting with #المنهجية.
 - No invented numbers, prices or guarantees. Up to ~1,100 characters is fine.
 
+## Meta Community Standards — wording rule (owner, 11 Dec 2026: "اتبع قواعد ميتا في النشر")
+
+Facebook restricted an old post of the page (8 Feb 2026: «انشر في مجلات #سكوبس المعتمدة #والمضمونة
+فقط لدينا») under **Prohibited documents and financial services**. That standard bans content that
+offers *"services that offer to write papers on behalf of the user"*, products that enable cheating,
+and fake educational documents
+(https://transparency.meta.com/policies/community-standards/restricted-goods-services/).
+Repeated strikes can limit the page's reach and its ads. So every post, caption, reel, story and ad,
+for both brands, follows this before it is scheduled:
+
+- **Never offer to write for the student.** Banned phrasing: «نكتب رسالتك / بحثك / خطتك»، «نعدّ لك
+  الرسالة كاملة»، «إعداد الرسائل كاملة»، «نعدّ خطة البحث كاملة»، «رسالة جاهزة»، «بحث جاهز للبيع»،
+  «اشترِ بحثك»، «نسلمك الرسالة»، «نحل الواجبات / الامتحانات».
+- **Never promise an outcome.** Banned: «مضمون / مضمونة»، «قبول مضمون»، «نشر مضمون»، «نجاح مضمون»،
+  «فقط لدينا»، «100%»، any acceptance or grade guarantee. Scopus is always "journals classified
+  Scopus Q1 / Q2 / Q3 / Q4" with "متابعة حتى مرحلة قبول النشر" — never a promise of acceptance.
+- **Frame every service as support the researcher keeps ownership of:** استشارة، إرشاد، مرافقة،
+  مراجعة، تدقيق لغوي، تحليل إحصائي لبياناتك، جمع البيانات، توزيع الاستبيان، تحكيم الأدوات، ترجمة،
+  تنسيق، فحص الاقتباس، تدريب، «نراجع معك»، «نرافقك»، «نساعدك في بناء…»، «ملاحظات المشرف نعالجها معك».
+- **Never** certificates, degrees, attendance letters, acceptance letters or any document "issued"
+  for someone, and nothing about exam answers.
+- Visuals follow the same rule: no "ready thesis for sale" props, no stamped acceptance letters,
+  no "guaranteed" stamps. A stamp may say «جاهزة للمراجعة» or «جاهزة للتحليل», not «مقبول».
+- Check: before scheduling, grep every caption and every on-screen text of the batch for the banned
+  words above (both lists) and rewrite any hit. Report the check in the owner's summary.
+
 ## Weekly workflow (owner's choices, 26 Oct 2026)
 
 Runs every **Sunday morning** (Amman time). The owner chose **direct scheduling**: no
@@ -149,6 +177,8 @@ Steps:
    `python3 engine/reel.py posts/batch-NN/reel-2.json posts/batch-NN/reel-2.mp4`.
 4. Look at every PNG and a contact sheet of frames from both reels: no overlaps, no clipped
    text, phone number exactly 00962778707204, Scopus always Q1/Q2/Q3/Q4. Fix and re-render.
+   Run the Meta Community Standards wording check (section above) on every caption and on-screen
+   text; nothing that offers to write for the student or promises an outcome is scheduled.
 5. Write `posts/batch-NN/captions.md`, commit and push to `main`.
 6. Media links for Metricool:
    `https://raw.githubusercontent.com/deemabo99-maker/manhajiya-posts/main/posts/batch-NN/01.png`
@@ -178,8 +208,8 @@ Each reel covers **one service**, and the two in a week cover two different ones
 collection is no longer the standing subject: it is one entry in the rotation like the rest.
 Work down this list and start again at the top, so no service waits more than a few weeks:
 
-1. إعداد الرسائل والأطاريح من العنوان حتى المناقشة
-2. خطة البحث (Proposal) ومشكلة الدراسة
+1. مرافقة الرسائل والأطاريح من العنوان حتى المناقشة (استشارة ومراجعة ومتابعة)
+2. الإرشاد في خطة البحث (Proposal) ومشكلة الدراسة
 3. جمع البيانات: بيانات بورصة عمان المالية
 4. جمع البيانات: الاستبيانات الإلكترونية عبر Google Forms
 5. التحليل الإحصائي وربط النتائج بالفرضيات

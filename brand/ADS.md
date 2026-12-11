@@ -93,9 +93,14 @@ Sources: Meta Reels ad specs and the unified 9:16 safe zone as documented in 202
    numbers counting up. Keep that bar.
 6. **A CTA that is an action**: the WhatsApp pill with the number, plus
    "استشارتك الأولى مجانية". The objective in Ads Manager is Messages, pointed at WhatsApp.
-7. **No invented claims.** المنهجية: no numbers at all. الأكاديمية: only
+7. **Meta Community Standards wording (owner, 11 Dec 2026).** An ad never offers to write the
+   thesis, paper or proposal for the viewer and never promises acceptance or a result («مضمون»،
+   «فقط لدينا»، «نكتب رسالتك»، «إعداد الرسالة كاملة» are banned) — Meta's *Prohibited documents and
+   financial services* standard removes "services that offer to write papers on behalf of the user".
+   Frame it as consultation, support and review; the full list is in `brand/BRAND.md`.
+8. **No invented claims.** المنهجية: no numbers at all. الأكاديمية: only
    "أكثر من 5000 عمل بحثي" and "أكثر من 100 باحث" — these are the owner's approved figures.
-8. **Little enough text** that it reads on a phone at arm's length. Meta no longer rejects a
+9. **Little enough text** that it reads on a phone at arm's length. Meta no longer rejects a
    text-heavy image, but it still buries it.
 
 ## `ad-copy.md` — what Ads Manager needs
