@@ -53,7 +53,7 @@ before writing copy or rendering designs.
    - التعديل والمتابعة المستمرة طوال فترة الرسالة
 2. **الدعم المنهجي وجمع البيانات**
    - توزيع الاستبيانات الإلكترونية عبر نماذج جوجل (Google Forms)
-   - جمع البيانات المالية الحقيقية من بورصة عمان يدوياً وبدقة عالية للبحوث المالية والمحاسبية
+   - (جمع البيانات المالية من بورصة عمان: still offered, but never mentioned in weekly posts — owner, 13 Dec 2026)
    - توفير المراجع والكتب والدراسات السابقة (عربية وأجنبية)
    - إعداد الإطارين النظري والميداني واستخراج النتائج
    - إعداد أدوات الدراسة (الاستبيانات والبرامج التدريبية والإرشادية)
@@ -213,16 +213,20 @@ Work down this list and start again at the top, so no service waits more than a 
 
 1. مرافقة الرسائل والأطاريح من العنوان حتى المناقشة (استشارة ومراجعة ومتابعة)
 2. الإرشاد في خطة البحث (Proposal) ومشكلة الدراسة
-3. جمع البيانات: بيانات بورصة عمان المالية
-4. جمع البيانات: الاستبيانات الإلكترونية عبر Google Forms
-5. التحليل الإحصائي وربط النتائج بالفرضيات
-6. النشر العلمي في Scopus Q1 / Q2 / Q3 / Q4 و Arcif
-7. أدوات الدراسة وتحكيمها
-8. المراجع والدراسات السابقة
-9. التدقيق اللغوي وفحص Turnitin والتنسيق
-10. مشاريع تخرج البكالوريوس
-11. أبحاث النشر والترقية لأعضاء هيئة التدريس
-12. الترجمة المعتمدة والعروض التقديمية
+3. جمع البيانات: الاستبيانات الإلكترونية عبر Google Forms
+4. التحليل الإحصائي وربط النتائج بالفرضيات
+5. النشر العلمي في Scopus Q1 / Q2 / Q3 / Q4 و Arcif
+6. أدوات الدراسة وتحكيمها
+7. المراجع والدراسات السابقة
+8. التدقيق اللغوي وفحص Turnitin والتنسيق
+9. مشاريع تخرج البكالوريوس
+10. أبحاث النشر والترقية لأعضاء هيئة التدريس
+11. الترجمة المعتمدة والعروض التقديمية
+
+**Owner, 13 Dec 2026: Amman Stock Exchange (بورصة عمان) financial-data collection is dropped
+from all weekly content** — no reel, image post, caption, bullet, hashtag or on-screen text
+mentions بورصة عمان, البيانات المالية or #بورصة_عمان. (The rotation was 12 entries until batch-07,
+which used the stock-exchange and Google Forms entries; carry on from «التحليل الإحصائي».)
 
 Record each week's two services in `reel-1.json` / `reel-2.json` under a `"service"` key, so
 the next run can read the last 3 batches and carry the rotation forward.
