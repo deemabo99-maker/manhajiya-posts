@@ -189,6 +189,13 @@ footer a{text-decoration:none}
 #academy .guide-band{background:#f6f0e2}#academy .gd{background:#fbf8f1;border:1px solid #eadfc6}#academy .gn{background:#c8a02e;color:#0b2e1e}
 #nabigha .guide-band{background:#fff}#nabigha .gd{background:#f2f6fd;border:1px solid #d6e2f7}#nabigha .gn{background:#2f6bff;color:#fff}
 @media(max-width:820px){.guide{grid-template-columns:minmax(0,1fr)}}
+.faq-band{background:#1d0f2a}
+.faq{display:grid;gap:10px;max-width:900px}
+.faq details{border:1px solid var(--line);border-radius:16px;background:#ffffff08;padding:4px 20px}
+.faq summary{cursor:pointer;font-weight:800;font-size:17px;padding:14px 0;list-style:none}
+.faq summary::after{content:"+";float:inline-end;font-size:22px;line-height:1;color:#ffc21a}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 16px;color:var(--mute)}
 @media(min-width:900px){.svc.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1100px){.courses{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
@@ -241,6 +248,7 @@ footer a{text-decoration:none}
    </div>
   </div>
  </div>
+ <div class="band faq-band" id="faq"><div class="wrap"><div class="sec-h"><h2 data-i="faqH"></h2><p data-i="faqP"></p></div><div class="faq" data-faq></div></div></div>
 </section>
 
 <section id="manhajiya" class="wing">
@@ -342,7 +350,7 @@ hallH:["ثلاثة مراكز بحثية<br>وبابٌ واحد إليها","Thr
 hallLead:["المنهجية، وأكاديمية العلماء العرب، والمؤسسة النابغة: مراكز للاستشارات والدعم البحثي لطلبة البكالوريوس والماجستير والدكتوراه ولأعضاء هيئة التدريس، أونلاين من الأردن إلى الدول العربية كافة. اختر المركز وادخل.","Al-Manhajiya, Arab Scholars Academy and Al-Nabigha Foundation offer research consulting and support to undergraduates, master's and PhD students and faculty members, online from Jordan to the whole Arab world. Choose a centre and step in."],
 mTag:["الخدمات البحثية · الدورات · كتاب البحث بالذكاء الاصطناعي","Research services · courses · the AI research book"],
 aTag:["للاستشارات والتدريب · طريقك نحو التميّز الأكاديمي","Consulting and training · your path to academic excellence"],
-nTag:["للخدمات البحثية والعلمية","Research and scientific services"],
+nTag:["للخدمات البحثية · لطلبة الخليج والسعودية","Research services · for Gulf and Saudi students"],
 enter:["ادخل ←","Enter →"],
 s1b:["جلسة استشارية تأسيسية دون رسوم","An initial advisory session at no charge"],s1:["في كل مركز، عبر واتساب","At every centre, on WhatsApp"],
 s2b:["مسار الأصالة العلمية","The originality pathway"],s2:["ثلاث جولات تحقق، والتحقق النهائي دون رسوم","Three verification rounds; the final one at no charge"],
@@ -355,7 +363,7 @@ wa:["واتساب","WhatsApp"],
 mLead:["نرافقك في رحلتك البحثية بالاستشارة والإرشاد والمراجعة، من فكرة العنوان حتى يوم المناقشة، ونعلّمك أدوات البحث الحديثة في دوراتنا وكتابنا.","We walk with you through your research with consulting, guidance and review, from the first idea for a title to the day of your defence, and we teach modern research tools in our courses and our book."],
 svcH:["خدماتنا","Our services"],mSvcP:["تبدأ كل خدمة بجلسة استشارية دون رسوم نتعرّف فيها إلى دراستك ومتطلبات جامعتك.","Every service begins with an advisory session at no charge to understand your study and your university's requirements."],
 crsP:["أونلاين، في مجموعات أو بشكل خاص حسب تخصصك. للحجز ومعرفة المواعيد راسلنا على واتساب.","Online, in groups or one-to-one for your specialism. Message us on WhatsApp to book and see the dates."],
-bookBy:["إصدار المنهجية","Published by Al-Manhajiya"],
+bookBy:["د. ديما بني عمر","Dr. Dima Bani Omar"],
 bookT:["أساليب البحث العلمي باستخدام الذكاء الاصطناعي","Research Methods Using Artificial Intelligence"],
 bookSub:["دليل الباحث العربي إلى أدوات الذكاء الاصطناعي واستخدامها بأمانة علمية","The Arab researcher's guide to AI tools and to using them with academic integrity"],
 bookH:["كتاب: أساليب البحث العلمي باستخدام الذكاء الاصطناعي","The book: Research Methods Using Artificial Intelligence"],
@@ -369,21 +377,21 @@ mCta:["راسل المنهجية","Message Al-Manhajiya"],aCta:["راسل الأ
 aLead:["طريقك نحو التميّز الأكاديمي يبدأ هنا. فريق من الباحثين المتخصصين يرافقك بالإرشاد والمراجعة والتدريب في كل مرحلة من دراستك.","Your path to academic excellence starts here. A team of specialist researchers supports you with guidance, review and training at every stage of your study."],
 cl1:["عمل بحثي تم الإشراف عليه","research projects supervised"],cl2:["باحث متخصص","specialist researchers"],
 aSvcH:["مجالات الاستشارة والتدريب","Consulting and training"],aSvcP:["نحدّد معك المستوى المطلوب لدراستك أولاً، ثم نرافقك بالمعيار لا بالاجتهاد.","We first settle the level your study needs, then guide you by clear standards rather than guesswork."],
-nLead:["دعم بحثي منظّم ودقيق: تحليل إحصائي، وبيانات، ونشر علمي، ومراجعة لغوية، بمواعيد واضحة وتواصل مباشر.","Organised, precise research support: statistics, data, publishing and language review, with clear timelines and direct contact."],
+nLead:["دعم بحثي منظّم لطلبة الدراسات العليا في السعودية ودول الخليج، يراعي أدلّة كتابة الرسائل في جامعاتهم: تحليل إحصائي، وبيانات، ونشر علمي، ومراجعة لغوية، بمواعيد واضحة وتواصل مباشر.","Organised research support for postgraduate students in Saudi Arabia and the Gulf, attentive to their universities' thesis-writing guides: statistics, data, publishing and language review, with clear timelines and direct contact."],
 nSvcH:["خدمات المؤسسة","Our services"],nSvcP:["اختر الخدمة وأرسل تفاصيل دراستك، ونعود إليك بخطة عمل وموعد واضح.","Choose a service and send us the details of your study; we come back with a work plan and a clear date."],
 fine:["نقدّم الاستشارة والإرشاد والمراجعة والتدريب، ويبقى البحث عمل الباحث نفسه وفق أنظمة جامعته. نخدمكم أونلاين من الأردن في جميع الدول العربية.","We provide consulting, guidance, review and training; the research remains the researcher's own work under their university's rules. Serving you online from Jordan across the Arab world."],
 msgCheck:["مرحباً، أودّ الاستفسار عن مسار الأصالة العلمية (فحص الاستلال والذكاء الاصطناعي)","Hello, I would like to ask about the originality pathway (plagiarism and AI checks)"],
 msgBook:["مرحباً، أريد طلب نسخة من كتاب أساليب البحث العلمي باستخدام الذكاء الاصطناعي","Hello, I would like to order a copy of Research Methods Using Artificial Intelligence"],
 msgCourse:["مرحباً، أريد الاستفسار عن دورة: ","Hello, I would like to ask about the course: "],
-book:["احجز مقعدك ←","Book your seat →"],
+book:["احجز مقعدك ←","Book your seat →"],faqH:["أسئلة يطرحها الباحثون","Questions researchers ask"],faqP:["إجابات مختصرة عن أكثر ما يسألنا عنه طلبة الماجستير والدكتوراه.","Short answers to what master's and PhD students ask us most."],
 offersH:["البرامج والمزايا","Programmes and benefits"],offersP:["مزايا قائمة الآن لطلبتنا وباحثينا، والتفاصيل عبر واتساب.","Benefits currently available to our students and researchers; details on WhatsApp."],
-gH_m:["دليل الباحث: ما يجب أن تعرفه","Researcher's guide: what you should know"],gH_a:["من مكتبة الأكاديمية","From the Academy's library"],gH_n:["زاوية الإحصاء والبيانات","Statistics and data corner"],
+gH_m:["دليل الباحث: ما يجب أن تعرفه","Researcher's guide: what you should know"],gH_a:["من مكتبة الأكاديمية","From the Academy's library"],gH_n:["دليل طالب الدراسات العليا في الخليج","A guide for postgraduate students in the Gulf"],
 gP:["نقاط تهمّ كل طالب ماجستير ودكتوراه، من خبرتنا مع الباحثين.","Points that matter to every master's and PhD student, from our work with researchers."],
 ask:["تفاصيل البرنامج ←","Programme details →"],
 msgConsult:["مرحباً، أودّ حجز الجلسة الاستشارية","Hello, I would like to book the advisory session"],
 msgPrivate:["مرحباً، أريد الاستفسار عن التدريب الخاص","Hello, I would like to ask about private training"]
 };
-const CHIPS={m:[["خطة البحث","Proposal"],["الإحصاء","Statistics"],["النشر","Publishing"],["الدورات","Courses"]],a:[["الاستشارة","Consulting"],["التدريب","Training"],["APA 7","APA 7"],["Scopus","Scopus"]],n:[["الإحصاء","Statistics"],["البيانات","Data"],["النشر","Publishing"],["التدقيق","Proofreading"]]};
+const CHIPS={n_:[],m:[["خطة البحث","Proposal"],["الإحصاء","Statistics"],["النشر","Publishing"],["الدورات","Courses"]],a:[["الاستشارة","Consulting"],["التدريب","Training"],["APA 7","APA 7"],["Scopus","Scopus"]],n:[["السعودية","Saudi Arabia"],["الخليج","The Gulf"],["الإحصاء","Statistics"],["النشر","Publishing"]]};
 const SVC={
  m:[
   ["ع",["العنوان وخطة البحث","Title and research proposal"],[["اقتراح عناوين مبتكرة غير مكرّرة","Original, unduplicated title ideas"],["الإرشاد في بناء خطة البحث (Proposal)","Guidance in building your proposal"],["مراجعة المشكلة والأهداف والفرضيات","Review of the problem, aims and hypotheses"]]],
@@ -439,11 +447,18 @@ const GUIDE={
     [["الأرباع Q1 إلى Q4","Quartiles Q1 to Q4"],["تصنّف Scopus المجلات في كل تخصص إلى أرباع حسب معامل التأثير: Q1 أعلاها وQ4 أدناها. اختيار الربع المناسب لبحثك ولمتطلبات ترقيتك أهم من مطاردة الأعلى.","Scopus ranks the journals in each field into quartiles by impact: Q1 is the top, Q4 the lowest. Choosing the quartile that fits your paper and promotion rules matters more than chasing the top."]],
     [["APA 7 ليست تفصيلاً شكلياً","APA 7 is not cosmetic"],["الجداول والأشكال والتوثيق في المتن وقائمة المراجع أول ما تلاحظه لجنة المناقشة والمحكّمون. ضبطها وفق APA 7 يعكس دقة الباحث في كل ما سواها.","Tables, figures, in-text citations and the reference list are the first things committees and reviewers notice. Getting them right in APA 7 shows the researcher's care everywhere else."]],
     [["الاستبانة تُصلَح قبل التوزيع","Fix the questionnaire before you send it"],["البند الذي يسأل عن فكرتين، أو الكلمة الموجِّهة، أو المقياس غير المتوازن، لا يُصلحها التحليل بعد الجمع. التحكيم والتجربة القبلية يحميان بياناتك.","An item that asks two things at once, a leading word or an unbalanced scale cannot be fixed by analysis after collection. Expert validation and a pilot test protect your data."]]],
- n:[[["اختيار الاختبار الإحصائي","Choosing the statistical test"],["نوع المتغيرات وعدد المجموعات وتوزيع البيانات يحدّد الاختبار: t-test أو ANOVA أو الارتباط أو الانحدار. الاختبار الخاطئ يُسقط فصل النتائج كله مهما كانت البيانات جيدة.","The type of variables, the number of groups and the data's distribution decide the test: t-test, ANOVA, correlation or regression. The wrong test brings down the whole results chapter, however good the data."]],
+ n:[[["دليل جامعتك أولاً","Your university's guide comes first"],["لكل جامعة في السعودية والخليج دليلها في كتابة الرسائل: ترتيب الفصول، والهوامش، وأسلوب التوثيق، وصفحات البداية. نبدأ معك من دليل جامعتك نفسه حتى لا تعود إليك الرسالة لملاحظات شكلية.","Every university in Saudi Arabia and the Gulf has its own thesis guide: chapter order, margins, citation style and front matter. We start from your own university's guide so the thesis does not come back for formatting notes."]],
+    [["اختيار الاختبار الإحصائي","Choosing the statistical test"],["نوع المتغيرات وعدد المجموعات وتوزيع البيانات يحدّد الاختبار: t-test أو ANOVA أو الارتباط أو الانحدار. الاختبار الخاطئ يُسقط فصل النتائج كله مهما كانت البيانات جيدة.","The type of variables, the number of groups and the data's distribution decide the test: t-test, ANOVA, correlation or regression. The wrong test brings down the whole results chapter, however good the data."]],
     [["الصدق والثبات","Validity and reliability"],["قبل التحليل تسأل اللجنة: هل تقيس أداتك ما وُضعت لقياسه؟ وهل نتائجها ثابتة؟ صدق المحكّمين ومعامل ألفا كرونباخ أول ما يُطلب في الفصل الثالث.","Before any analysis, committees ask: does your instrument measure what it should, and are its results consistent? Expert validity and Cronbach's alpha are the first things expected in chapter three."]],
-    [["البيانات المالية تُجمع بدقة","Financial data must be collected precisely"],["الدراسات المحاسبية والمالية تعتمد على قوائم الشركات لسنوات متتالية. خطأ واحد في خانة يغيّر النتائج، لذلك تُجمع البيانات يدوياً من التقارير المنشورة وتُراجع.","Accounting and finance studies rely on company statements across consecutive years. One wrong cell changes the results, so the data are collected by hand from published reports and checked."]],
     [["من النتيجة إلى المناقشة","From result to discussion"],["النتيجة وحدها لا تكفي: ماذا تعني؟ هل تدعم الفرضية؟ كيف تتفق أو تختلف مع الدراسات السابقة؟ هنا يظهر عمق الباحث أمام اللجنة.","A result alone is not enough: what does it mean, does it support the hypothesis, and how does it agree or differ with previous studies? This is where a researcher's depth shows."]]]
 };
+const FAQ=[
+ [["هل تكتبون الرسالة بدلاً عني؟","Do you write the thesis for me?"],["لا. نقدّم الاستشارة والإرشاد والمراجعة والتدريب والتحليل الإحصائي لبياناتك، ويبقى البحث عملك أنت وفق أنظمة جامعتك.","No. We provide consulting, guidance, review, training and statistical analysis of your data; the research stays your own work under your university's rules."]],
+ [["كيف أبدأ؟","How do I start?"],["أرسل لنا على واتساب تخصصك ومرحلتك وما تحتاج إليه، ونحدّد معك موعد الجلسة الاستشارية الأولى دون رسوم.","Send us your field, your stage and what you need on WhatsApp, and we will set a time for the first advisory session at no charge."]],
+ [["هل تعملون مع طلبة من خارج الأردن؟","Do you work with students outside Jordan?"],["نعم، نعمل أونلاين مع طلبة من السعودية والخليج والعراق ومصر والمغرب العربي وسائر الدول العربية.","Yes, we work online with students from Saudi Arabia, the Gulf, Iraq, Egypt, North Africa and the rest of the Arab world."]],
+ [["ماذا يشمل مسار الأصالة العلمية؟","What does the originality pathway include?"],["فحصاً أوّلياً للاستلال وللنص المولَّد بالذكاء الاصطناعي بتقرير مفصّل، ومراجعة التقرير معك، وفحصاً بعد المراجعة، وتحققاً نهائياً قبل التسليم دون رسوم.","An initial plagiarism and AI-content check with a detailed report, a review of the report with you, a post-revision check, and a final pre-submission verification at no charge."]],
+ [["هل بياناتي وملفاتي في أمان؟","Are my data and files safe?"],["نتعامل مع ملفاتك وبياناتك بسرّية تامة، ولا نشاركها مع أي جهة.","We handle your files and data in full confidence and never share them with anyone."]]
+];
 let L="ar";try{L=localStorage.getItem("lang")||"ar"}catch(e){}
 const k=()=>L==="ar"?0:1;
 const wa=(n,t)=>"https://wa.me/"+n+(t?"?text="+encodeURIComponent(t):"");
@@ -462,6 +477,7 @@ function render(){
  const NUM={m:"962778707204",a:"962778597330",n:"962777034598"};
  document.querySelectorAll("[data-offers]").forEach(el=>{const c=el.dataset.offers;el.innerHTML=OFF[c].map(([kind,h,p,msg])=>`<article class="off off-${kind}"><h3>${h[i]}</h3><p>${p[i]}</p><a href="${wa(NUM[c],T[msg][i])}">${T.ask[i]}</a></article>`).join("")});
  document.querySelectorAll("[data-guide]").forEach(el=>{el.innerHTML=GUIDE[el.dataset.guide].map(([h,p],j)=>`<article class="gd"><span class="gn">${j+1}</span><h3>${h[i]}</h3><p>${p[i]}</p></article>`).join("")});
+ document.querySelector("[data-faq]").innerHTML=FAQ.map(([q,a])=>`<details><summary>${q[i]}</summary><p>${a[i]}</p></details>`).join("");
  document.querySelector("[data-courses]").innerHTML=COURSES.map(([tag,h,p,priv])=>`<article class="course${priv?" priv":""}"><span class="tag">${tag[i]}</span><h3>${h[i]}</h3><p>${p[i]}</p><a href="${wa("962778707204",T.msgCourse[i]+h[i])}">${T.book[i]}</a></article>`).join("");
 }
 document.getElementById("lang").addEventListener("click",()=>{L=L==="ar"?"en":"ar";try{localStorage.setItem("lang",L)}catch(e){}render()});
