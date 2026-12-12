@@ -99,10 +99,24 @@ before writing copy or rendering designs.
 
 ## Rules for captions (owner asked for stronger captions, 26 Oct 2026)
 
-- Modern Standard Arabic. Structure: **hook** (emoji + pain point or bold promise) →
-  **problem** (one or two lines the student recognises) → **solution** (✅ / numbered list of
-  the real services) → **push** (start today, first consultation free) → **contact block** →
-  regions line (optional) → hashtags.
+- **Owner, 13 Dec 2026 — the page publishes ordinary support, awareness and training content,
+  not a sales list.** "الكابشن ما بدي فيه أي معلومات مالية أو أي شيء يثبت إنا بنكتب أبحاث أو
+  رسائل؛ بدي نشر طبيعي جداً كمحتوى دعم وتوعية وتدريب." So every caption (posts and reels):
+  - **teaches something first**: a practical tip, a common mistake and how to avoid it, a
+    concept explained (sample size, Cronbach's alpha, APA, the research gap, Q1–Q4…). The
+    reader should learn something even if they never message us.
+  - mentions us only lightly at the end, as **support, consultation, review or training**
+    («نسعد بمساعدتك»، «احجز جلسة إرشادية»، «انضم إلى دورتنا»), never as doing the work.
+  - contains **no financial information at all**: no prices, fees, discounts, payment talk,
+    stock-exchange or company financial data (and no #بورصة_عمان / #بيانات_مالية tags).
+  - contains **nothing that suggests we write research, theses, proposals or papers**:
+    besides the Meta banned list below, also avoid «نجهّز لك»، «نسلّمك»، «جاهز للتسليم»،
+    «استلال بحث من رسالتك»، «صياغة الأوراق العلمية»، «إعداد أبحاث النشر والترقية»، «نتولى عنك».
+    Use «نرشدك»، «نراجع معك»، «ندرّبك»، «نوضّح لك»، «تعلّم كيف…».
+- Modern Standard Arabic. Structure: **hook** (emoji + a question or a fact the student
+  recognises) → **the lesson** (2–4 short lines or ✅ tips that teach) → **one line of support**
+  (consultation / review / course) → **contact block** → hashtags (topic and learning tags,
+  e.g. #البحث_العلمي #نصائح_للباحثين #منهجية_البحث).
 - The contact block is mandatory and always exactly:
 
 ```
@@ -211,7 +225,7 @@ Each reel covers **one service**, and the two in a week cover two different ones
 collection is no longer the standing subject: it is one entry in the rotation like the rest.
 Work down this list and start again at the top, so no service waits more than a few weeks:
 
-1. مرافقة الرسائل والأطاريح من العنوان حتى المناقشة (استشارة ومراجعة ومتابعة)
+1. رحلة الرسالة من العنوان حتى المناقشة: إرشاد ومراجعة ومتابعة
 2. الإرشاد في خطة البحث (Proposal) ومشكلة الدراسة
 3. جمع البيانات: الاستبيانات الإلكترونية عبر Google Forms
 4. التحليل الإحصائي وربط النتائج بالفرضيات
@@ -220,8 +234,8 @@ Work down this list and start again at the top, so no service waits more than a 
 7. المراجع والدراسات السابقة
 8. التدقيق اللغوي وفحص Turnitin والتنسيق
 9. مشاريع تخرج البكالوريوس
-10. أبحاث النشر والترقية لأعضاء هيئة التدريس
-11. الترجمة المعتمدة والعروض التقديمية
+10. النشر العلمي والترقية: الإرشاد والمراجعة لأعضاء هيئة التدريس
+11. الترجمة والعروض التقديمية للمناقشة
 
 **Owner, 13 Dec 2026: Amman Stock Exchange (بورصة عمان) financial-data collection is dropped
 from all weekly content** — no reel, image post, caption, bullet, hashtag or on-screen text
