@@ -1,0 +1,486 @@
+<title>بوابة الباحث</title>
+<meta name="claude:search" content="A bilingual Arabic and English website for three research-support centres: المنهجية, أكاديمية العلماء العرب and المؤسسة النابغة, each with its own wing, colours, services, offers and a researcher's guide. A home gateway of three arched doors leads to each centre; المنهجية adds training courses, a book on AI-assisted research methods and a plagiarism and AI-check offer. Bookings go through WhatsApp.">
+<meta name="description" content="بوابة الباحث: المنهجية، أكاديمية العلماء العرب، المؤسسة النابغة — استشارات ودعم بحثي ودورات لطلبة الماجستير والدكتوراه.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="keywords" content="استشارات بحثية, رسائل ماجستير, دكتوراه, تحليل إحصائي SPSS, فحص الاستلال, فحص الذكاء الاصطناعي, Turnitin, النشر في Scopus, خطة بحث, الأردن, research consulting, SPSS, Scopus">
+<meta property="og:title" content="بوابة الباحث — المنهجية · أكاديمية العلماء العرب · المؤسسة النابغة">
+<meta property="og:description" content="استشارات ودعم بحثي ودورات لطلبة الماجستير والدكتوراه، أونلاين من الأردن إلى الدول العربية.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "EducationalOrganization", "name": "المنهجية للخدمات البحثية والعلمية", "alternateName": "Al-Manhajiya for Research and Scientific Services", "telephone": "+962778707204", "areaServed": "Arab world", "address": {"@type": "PostalAddress", "addressCountry": "JO"}, "sameAs": ["https://www.instagram.com/methodology_center"]}, {"@type": "EducationalOrganization", "name": "أكاديمية العلماء العرب للاستشارات والتدريب", "alternateName": "Arab Scholars Academy for Consulting and Training", "telephone": "+962778597330", "email": "asaforconsultingandtraining@gmail.com", "address": {"@type": "PostalAddress", "addressCountry": "JO"}, "sameAs": ["https://www.instagram.com/asa_for_training"]}, {"@type": "EducationalOrganization", "name": "المؤسسة النابغة للخدمات البحثية والعلمية", "alternateName": "Al-Nabigha Foundation for Research and Scientific Services", "telephone": "+962777034598", "address": {"@type": "PostalAddress", "addressCountry": "JO"}}, {"@type": "Book", "name": "أساليب البحث العلمي باستخدام الذكاء الاصطناعي", "alternateName": "Research Methods Using Artificial Intelligence", "inLanguage": "ar", "publisher": {"@type": "Organization", "name": "المنهجية للخدمات البحثية والعلمية"}}]}</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@600;800;900&family=Inter:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, formal and premium: a serious academic house, not a shop
+   IDEA a gateway hall with three doors; each door opens a wing built in that centre's own materials
+   PICTURE three tall portals on the first screen (ring, mihrab arch, sapphire hexagon), each a link into its wing
+   COLOUR night #12091a hall; wings: purple ring gradient / emerald + gold on ivory / sapphire + ice
+   TYPE Noto Kufi Arabic for the hall and المنهجية, Cairo for the academy, IBM Plex Sans Arabic for النابغة
+   LAYOUT laptop: title across the top, three portals side by side beneath; phone: title, then three narrow portals in one row */
+:root{color-scheme:dark;--hall:#12091a;--hall2:#1d0f2a;--ink:#f5effa;--mute:#c9bcd6;--line:#ffffff1f;--wa:#1faf5a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--hall);color:var(--ink);font:16px/1.65 "Almarai","Noto Kufi Arabic",system-ui,sans-serif;overflow-x:clip}
+html[lang=en] body,html[lang=en] #manhajiya,html[lang=en] #academy,html[lang=en] #nabigha{font-family:"Inter","Almarai",system-ui,sans-serif}
+html[lang=en] h1,html[lang=en] h2,html[lang=en] h3,html[lang=en] .brand,html[lang=en] .door{font-family:"Playfair Display",Georgia,serif!important;letter-spacing:0}
+.lang{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #ffffff55;background:transparent;color:#fff;font:800 14px "Inter","Almarai",sans-serif;cursor:pointer}
+.lang:hover{background:#ffffff14}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 auto}
+.chips span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:#ffffff1c;border:1px solid #ffffff2e}
+.door .go{margin-top:18px}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--hall) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--hall);z-index:21}
+.nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px "Noto Kufi Arabic"}
+.brand svg{width:34px;height:34px}
+.links{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+.links a{text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700;color:var(--mute)}
+.links a:hover,.links a[aria-current=page]{background:#ffffff14;color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font:800 15px "Almarai";text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid currentColor}
+.btn:focus-visible,.links a:focus-visible,.door:focus-visible{outline:3px solid #ffd45c;outline-offset:3px}
+.wa-ic{width:20px;height:20px}
+/* hall */
+.hall{background:radial-gradient(120% 80% at 50% 0%,#3a1450 0%,var(--hall) 60%);margin-top:0}
+.hall h1{font:900 clamp(34px,5.4vw,64px)/1.08 "Noto Kufi Arabic";margin:0 0 14px;letter-spacing:-.01em}
+.hall .lead{font-size:clamp(16px,1.6vw,19px);color:var(--mute);max-width:56ch;margin:0}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,28px);margin-top:clamp(28px,4vw,48px)}
+.door{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;padding:clamp(18px,3vw,40px) clamp(8px,2vw,26px) clamp(18px,2.4vw,30px);min-height:clamp(330px,42vw,520px);border-radius:999px 999px 26px 26px;overflow:hidden;isolation:isolate;transition:transform .35s ease}
+.door:hover{transform:translateY(-6px)}
+.door::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background-image:var(--pat);background-size:var(--ps,26px 26px)}
+.door .em{width:clamp(70px,11vw,150px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 10px 30px #0006;margin-block:clamp(8px,2vw,18px) clamp(14px,2vw,22px)}
+.door .em img{width:82%;height:82%;object-fit:contain}
+.door h2{font-size:clamp(16px,2.2vw,28px);line-height:1.25;margin:0 0 6px}
+.door p{font-size:clamp(12.5px,1.25vw,15px);margin:0;opacity:.9}
+.door .go{margin-top:16px;font-weight:800;font-size:clamp(13px,1.3vw,15px);display:inline-flex;gap:6px;align-items:center;padding:8px 16px;border-radius:999px;background:#0000002e}
+.d-m{border:2px solid #ffc21a88;background:linear-gradient(170deg,#9627c4,#5b1878 55%,#2c0c3c);color:#fff;font-family:"Noto Kufi Arabic";--pat:radial-gradient(#ffffff33 1.4px,transparent 1.6px)}
+.d-a{background:linear-gradient(170deg,#0f5236,#0b2e1e);color:#f6f0e2;font-family:"Cairo";border:2px solid #c8a02e;--pat:conic-gradient(from 45deg,#c8a02e22 25%,transparent 0 50%,#c8a02e22 0 75%,transparent 0);--ps:34px 34px;border-radius:999px 999px 26px 26px}
+.d-n{border:2px solid #8fb8ff66;background:linear-gradient(170deg,#1b3a8f,#0d1d4d 60%,#081233);color:#eaf2ff;font-family:"IBM Plex Sans Arabic";--pat:linear-gradient(60deg,#8fb8ff1c 1px,transparent 1px),linear-gradient(-60deg,#8fb8ff1c 1px,transparent 1px);--ps:30px 52px}
+.d-m .em{box-shadow:0 0 0 6px #e8457e,0 0 0 11px #ffc21a,0 14px 30px #0008}
+.d-a .em{border-radius:20px;background:#fbf8f1;box-shadow:0 0 0 3px #c8a02e,0 14px 30px #0008}
+.d-n .em{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border-radius:0;background:#eaf2ff}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-top:28px}
+.strip div{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#ffffff08}
+.strip b{display:block;font:800 16px "Noto Kufi Arabic";margin-bottom:2px}
+.strip span{color:var(--mute);font-size:14px}
+/* offer band */
+.offer{background:linear-gradient(100deg,#ffc21a,#f28c28 45%,#e8457e);color:#1e1a22}
+.offer .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.offer h2{font:900 clamp(26px,3.6vw,44px)/1.15 "Noto Kufi Arabic";margin:0 0 10px}
+.offer p{margin:0 0 18px;font-size:17px}
+.tally{display:flex;gap:clamp(8px,1.6vw,18px);justify-content:center}
+.chk{flex:1;max-width:170px;aspect-ratio:3/4;border-radius:18px;background:#fff;box-shadow:0 14px 28px #7a2a0855;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;position:relative}
+.chk .n{font:900 clamp(30px,4vw,48px) "Noto Kufi Arabic";color:#9627c4}
+.chk small{font-size:13px;color:#6b6272;font-weight:700}
+.chk.free{background:#1e1a22;color:#fff;transform:rotate(-4deg)}
+.chk.free .n{color:#ffc21a}
+.chk.free small{color:#ffd45c}
+.chk.free::before{content:attr(data-free);position:absolute;top:-12px;inset-inline-start:-8px;background:#1faf5a;color:#fff;font:800 14px "Almarai";padding:4px 12px;border-radius:999px;transform:rotate(6deg)}
+/* wings */
+.wing{display:none}
+.wing.on{display:block}
+#home.on{display:block}
+.whero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,60px);align-items:center}
+.whero h1{font-size:clamp(32px,4.6vw,56px);line-height:1.12;margin:0 0 14px;font-weight:900}
+.whero .lead{font-size:18px;margin:0 0 22px;max-width:52ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.phone{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-family:system-ui,sans-serif}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:16px}
+.card{border-radius:20px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:19px;line-height:1.35}
+.card ul{margin:0;padding-inline-start:18px;display:grid;gap:4px;font-size:15px}
+.card .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:800 20px system-ui}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.sec-h h2{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.2;font-weight:900}
+.sec-h p{margin:0;max-width:52ch}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps li{list-style:none;padding:20px;border-radius:18px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);font:900 34px system-ui;display:block;margin-bottom:6px;opacity:.85}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.steps{padding:0;margin:0}
+.cta-band .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.cta-band h2{margin:0;font-size:clamp(24px,3vw,36px);font-weight:900}
+/* المنهجية wing */
+#manhajiya{background:#f5f2f7;color:#1e1a22;font-family:"Almarai"}
+#manhajiya h1,#manhajiya h2,#manhajiya h3{font-family:"Noto Kufi Arabic"}
+#manhajiya .whero{background:linear-gradient(125deg,#9627c4,#7b1fa2 55%,#4b1a5e);color:#fff;position:relative;overflow:hidden}
+#manhajiya .ring{position:relative;aspect-ratio:1;max-width:420px;width:100%;margin:auto;border-radius:50%;background:conic-gradient(#9627c4,#c2309e,#e8457e,#f28c28,#ffc21a,#9627c4);display:grid;place-items:center}
+#manhajiya .ring::before{content:"";position:absolute;inset:7%;border-radius:50%;background:#4b1a5e}
+#manhajiya .ring img{position:relative;width:62%;background:#fff;border-radius:28px;padding:16px;box-shadow:0 20px 40px #0007}
+#manhajiya .card{background:#fff;box-shadow:0 1px 0 #e4dcea,0 10px 30px #4b1a5e12}
+#manhajiya .card .ico{background:linear-gradient(135deg,#9627c4,#e8457e);color:#fff}
+#manhajiya .steps li{background:#fff;border:1px solid #e4dcea}
+#manhajiya .steps li::before{color:#9627c4}
+#manhajiya .cta-band{background:#24092f;color:#fff}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:14px}
+.course{border-radius:20px;padding:20px;background:#24092f;color:#fff;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.course::after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;inset-block-end:-60px;inset-inline-start:-50px;border:16px solid #ffffff14}
+.course .tag{align-self:start;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#ffc21a;color:#1e1a22}
+.course h3{margin:0;font-size:18px}
+.course p{margin:0;color:#e4d5ef;font-size:14.5px}
+.course a{margin-top:auto;font-weight:800;color:#ffd45c;text-decoration:none}
+.course.priv{background:linear-gradient(135deg,#e8457e,#9627c4)}
+.book .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:center}
+.cover{overflow:hidden;width:min(300px,80%);aspect-ratio:3/4.3;margin:auto;border-radius:6px 16px 16px 6px;background:linear-gradient(160deg,#2c0c3c,#12091a);color:#fff;position:relative;box-shadow:-14px 0 0 -6px #1a0724,24px 30px 50px #24092f55;padding:28px 24px;display:flex;flex-direction:column;transform:perspective(900px) rotateY(-14deg)}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:16px;background:linear-gradient(90deg,#0006,transparent);border-radius:6px 0 0 6px}
+.cover .net{position:absolute;inset:auto 0 0 0;height:46%;opacity:.9}
+.cover small{color:#ffc21a;font-weight:800;font-size:13px}
+.cover b{font:900 clamp(20px,2.4vw,27px)/1.3 "Noto Kufi Arabic";margin-top:10px}
+.cover i{font-style:normal;margin-top:8px;color:#d8c6e6;font-size:14px}
+.feats{display:grid;gap:10px;margin:18px 0 22px;padding:0;list-style:none}
+.feats li{display:flex;gap:10px;align-items:start}
+.feats li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#1faf5a;color:#fff;font-weight:800;font-size:14px}
+/* academy wing */
+#academy{background:#fbf8f1;color:#1f2a24;font-family:"Cairo"}
+#academy .whero{background:#0b2e1e;color:#f6f0e2;position:relative;overflow:hidden}
+#academy .whero::before{content:"";position:absolute;inset:0;opacity:.18;background-image:conic-gradient(from 45deg,#c8a02e 25%,transparent 0 50%,#c8a02e 0 75%,transparent 0);background-size:46px 46px}
+#academy .whero .wrap{position:relative}
+#academy .whero h1{color:#eed9a0}
+.arch{max-width:380px;width:100%;margin:auto;aspect-ratio:3/4;border-radius:999px 999px 18px 18px;border:3px solid #c8a02e;outline:2px solid #c8a02e66;outline-offset:8px;background:radial-gradient(70% 50% at 50% 38%,#164a2f,#071c13);display:grid;place-items:center}
+.arch img{width:62%}
+.claims{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 22px}
+.claims div b{display:block;font:900 clamp(28px,3.6vw,42px)/1 "Cairo";color:#eed9a0}
+.claims div span{font-size:14px;color:#d8ccb0}
+#academy .card{background:#fff;border:1px solid #eadfc6;border-top:4px solid #c8a02e}
+#academy .card .ico{background:#0f5236;color:#eed9a0;border-radius:50%}
+#academy .steps li{background:#f6f0e2;border:1px solid #eadfc6}
+#academy .steps li::before{color:#8c6a1f}
+#academy .cta-band{background:#0f5236;color:#f6f0e2}
+/* nabigha wing */
+#nabigha{background:#f2f6fd;color:#0d1a33;font-family:"IBM Plex Sans Arabic"}
+#nabigha .whero{background:linear-gradient(135deg,#0d1d4d,#1b3a8f);color:#eaf2ff;position:relative;overflow:hidden}
+#nabigha .whero::before{content:"";position:absolute;inset:0;opacity:.35;background-image:linear-gradient(60deg,#8fb8ff22 1px,transparent 1px),linear-gradient(-60deg,#8fb8ff22 1px,transparent 1px);background-size:40px 70px}
+#nabigha .whero .wrap{position:relative}
+.hexfig{max-width:360px;width:100%;margin:auto;aspect-ratio:1}
+#nabigha .card{background:#fff;border:1px solid #d6e2f7;box-shadow:0 10px 30px #0d1d4d10}
+#nabigha .card .ico{background:#1b3a8f;color:#fff;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border-radius:0}
+#nabigha .steps li{background:#fff;border:1px solid #d6e2f7}
+#nabigha .steps li::before{color:#2f6bff}
+#nabigha .cta-band{background:#0d1d4d;color:#eaf2ff}
+/* footer */
+footer{background:#0b0610;color:var(--mute);font-size:14px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:22px}
+footer b{color:#fff;display:block;font:800 15px "Noto Kufi Arabic";margin-bottom:6px}
+footer a{text-decoration:none}
+.fine{max-width:1240px;margin:22px auto 0;border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+@media(max-width:820px){.whero .wrap,.offer .wrap,.book .wrap{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.whero .fig{order:-1;max-width:240px;margin:auto}.links{margin-inline-start:0;width:100%;overflow-x:auto;flex-wrap:nowrap}}
+@media(max-width:520px){.doors{gap:8px}.door{border-radius:999px 999px 18px 18px;padding-inline:6px}.door p,.door .chips{display:none}.brand span{display:none}.door .go{padding:6px 10px}.steps{grid-template-columns:minmax(0,1fr)}.cover{transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.door{transition:none}}
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:16px}
+.off{border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;color:#fff}
+.off h3{margin:0;font-size:21px;line-height:1.3}
+.off p{margin:0;opacity:.92}
+.off a{margin-top:auto;padding-top:8px;font-weight:800;text-decoration:none}
+.off::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;inset-block-start:-60px;inset-inline-end:-50px;border:18px solid #ffffff22}
+#manhajiya .off-free{background:linear-gradient(135deg,#9627c4,#4b1a5e)}#manhajiya .off-check{background:linear-gradient(135deg,#f28c28,#e8457e)}#manhajiya .off-course{background:#24092f}
+#academy .off{background:#0f5236;border:2px solid #c8a02e}#academy .off-check{background:#0b2e1e}#academy .off a{color:#eed9a0}
+#nabigha .off{background:#1b3a8f}#nabigha .off-check{background:#0d1d4d}#nabigha .off a{color:#8fb8ff}
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.gd{padding:24px 24px 22px;border-radius:20px;position:relative}
+.gd h3{margin:0 0 8px;font-size:20px;line-height:1.35}
+.gd p{margin:0;font-size:16px}
+.gn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font:900 18px system-ui;margin-bottom:10px}
+#manhajiya .guide-band{background:#fff}#manhajiya .gd{background:#f5f2f7;border:1px solid #e4dcea}#manhajiya .gn{background:#9627c4;color:#fff}
+#academy .guide-band{background:#f6f0e2}#academy .gd{background:#fbf8f1;border:1px solid #eadfc6}#academy .gn{background:#c8a02e;color:#0b2e1e}
+#nabigha .guide-band{background:#fff}#nabigha .gd{background:#f2f6fd;border:1px solid #d6e2f7}#nabigha .gn{background:#2f6bff;color:#fff}
+@media(max-width:820px){.guide{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){.svc.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.courses{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<header class="top">
+ <nav class="nav" aria-label="main">
+  <a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 38V18a16 16 0 0 1 32 0v20" fill="none" stroke="#ffc21a" stroke-width="3"/><path d="M12 38V20a8 8 0 0 1 16 0v18" fill="none" stroke="#e8457e" stroke-width="3"/></svg><span data-i="site"></span></a>
+  <div class="links">
+   <a href="#home" data-r="home" data-i="navHome"></a>
+   <a href="#manhajiya" data-r="manhajiya" data-i="m"></a>
+   <a href="#academy" data-r="academy" data-i="a"></a>
+   <a href="#nabigha" data-r="nabigha" data-i="n"></a>
+   <a href="#offer" data-r="offer" data-i="navOffer"></a>
+   <a href="#m-courses" data-r="m-courses" data-i="navCourses"></a>
+   <a href="#m-book" data-r="m-book" data-i="navBook"></a>
+   <a href="#m-guide" data-r="m-guide" data-i="navGuide"></a>
+  </div>
+  <button class="lang" id="lang" type="button" aria-label="Language / اللغة">EN</button>
+ </nav>
+</header>
+
+<main>
+<section id="home" class="wing on">
+ <div class="hall band">
+  <div class="wrap">
+   <h1 data-i="hallH" data-html></h1>
+   <p class="lead" data-i="hallLead"></p>
+   <div class="doors">
+    <a class="door d-m" href="#manhajiya"><div class="em"><img src="assets/manhajiya.png" alt=""></div><h2 data-i="m"></h2><p data-i="mTag"></p><div class="chips" data-chips="m"></div><span class="go" data-i="enter"></span></a>
+    <a class="door d-a" href="#academy"><div class="em"><img src="assets/academy.png" alt=""></div><h2 data-i="a"></h2><p data-i="aTag"></p><div class="chips" data-chips="a"></div><span class="go" data-i="enter"></span></a>
+    <a class="door d-n" href="#nabigha"><div class="em"><svg viewBox="0 0 100 100" width="70%" aria-hidden="true"><polygon points="50,6 90,28 90,72 50,94 10,72 10,28" fill="#1b3a8f"/><polygon points="50,24 72,36 50,48 28,36" fill="#8fb8ff"/><polygon points="28,36 50,48 50,74 28,62" fill="#2f6bff"/><polygon points="72,36 50,48 50,74 72,62" fill="#0d1d4d"/></svg></div><h2 data-i="n"></h2><p data-i="nTag"></p><div class="chips" data-chips="n"></div><span class="go" data-i="enter"></span></a>
+   </div>
+   <div class="strip">
+    <div><b data-i="s1b"></b><span data-i="s1"></span></div>
+    <div><b data-i="s2b"></b><span data-i="s2"></span></div>
+    <div><b data-i="s3b"></b><span data-i="s3"></span></div>
+   </div>
+  </div>
+ </div>
+ <div class="offer band" id="offer">
+  <div class="wrap">
+   <div>
+    <h2 data-i="offH"></h2>
+    <p data-i="offP"></p>
+    <a class="btn wa" data-wa="962778707204" data-msg="msgCheck" data-i="offBtn"></a>
+   </div>
+   <div class="tally">
+    <div class="chk"><span class="n">1</span><small data-i="chk1"></small></div>
+    <div class="chk"><span class="n">2</span><small data-i="chk2"></small></div>
+    <div class="chk free" data-free=""><span class="n">3</span><small data-i="chk3"></small></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="manhajiya" class="wing">
+ <div class="whero band"><div class="wrap">
+  <div>
+   <h1 data-i="mFull"></h1>
+   <p class="lead" data-i="mLead"></p>
+   <div class="actions"><a class="btn wa" data-wa="962778707204"><span data-i="wa"></span> <span class="phone">00962778707204</span></a><a class="btn ghost" href="#m-courses" style="color:#fff" data-i="navCourses"></a></div>
+  </div>
+  <div class="fig"><div class="ring"><img src="assets/manhajiya.png" alt=""></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="sec-h"><h2 data-i="svcH"></h2><p data-i="mSvcP"></p></div>
+  <div class="svc" data-svc="m"></div>
+ </div></div>
+ <div class="band" id="m-offers"><div class="wrap"><div class="sec-h"><h2 data-i="offersH"></h2><p data-i="offersP"></p></div><div class="offers" data-offers="m"></div></div></div>
+ <div class="band guide-band" id="m-guide"><div class="wrap"><div class="sec-h"><h2 data-i="gH_m"></h2><p data-i="gP"></p></div><div class="guide" data-guide="m"></div></div></div>
+ <div class="band" id="m-courses" style="background:#ede7f1"><div class="wrap">
+  <div class="sec-h"><h2 data-i="navCourses"></h2><p data-i="crsP"></p></div>
+  <div class="courses" data-courses></div>
+ </div></div>
+ <div class="band book" id="m-book"><div class="wrap">
+  <div class="cover" role="img" data-i-aria="bookT">
+   <small data-i="bookBy"></small>
+   <b data-i="bookT"></b>
+   <i data-i="bookSub"></i>
+   <svg class="net" viewBox="0 0 300 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="net"></svg>
+  </div>
+  <div>
+   <h2 style="font:900 clamp(26px,3.4vw,40px)/1.2 'Noto Kufi Arabic';margin:0 0 10px" data-i="bookH"></h2>
+   <p style="margin:0;font-size:17px" data-i="bookP"></p>
+   <ul class="feats"><li data-i="bf1"></li><li data-i="bf2"></li><li data-i="bf3"></li></ul>
+   <a class="btn wa" data-wa="962778707204" data-msg="msgBook" data-i="bookBtn"></a>
+  </div>
+ </div></div>
+ <div class="band" style="background:#ede7f1"><div class="wrap"><div class="sec-h"><h2 data-i="stepsH"></h2></div><ol class="steps" data-steps></ol></div></div>
+ <div class="band cta-band"><div class="wrap"><h2 data-i="freeH"></h2><a class="btn wa" data-wa="962778707204"><span data-i="mCta"></span> <span class="phone">00962778707204</span></a></div></div>
+</section>
+
+<section id="academy" class="wing">
+ <div class="whero band"><div class="wrap">
+  <div>
+   <h1 data-i="aFull"></h1>
+   <p class="lead" data-i="aLead"></p>
+   <div class="claims"><div><b>+5000</b><span data-i="cl1"></span></div><div><b>+100</b><span data-i="cl2"></span></div></div>
+   <div class="actions"><a class="btn wa" data-wa="962778597330"><span data-i="wa"></span> <span class="phone">+962 77859 7330</span></a><a class="btn ghost" href="mailto:asaforconsultingandtraining@gmail.com" style="color:#eed9a0;font-size:13px;white-space:normal;overflow-wrap:anywhere">asaforconsultingandtraining@gmail.com</a></div>
+  </div>
+  <div class="fig"><div class="arch"><img src="assets/academy.png" alt=""></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="sec-h"><h2 data-i="aSvcH"></h2><p data-i="aSvcP"></p></div>
+  <div class="svc" data-svc="a"></div>
+ </div></div>
+ <div class="band"><div class="wrap"><div class="sec-h"><h2 data-i="offersH"></h2><p data-i="offersP"></p></div><div class="offers" data-offers="a"></div></div></div>
+ <div class="band guide-band"><div class="wrap"><div class="sec-h"><h2 data-i="gH_a"></h2><p data-i="gP"></p></div><div class="guide" data-guide="a"></div></div></div>
+ <div class="band" style="background:#f6f0e2"><div class="wrap"><div class="sec-h"><h2 data-i="stepsH"></h2></div><ol class="steps" data-steps></ol></div></div>
+ <div class="band cta-band"><div class="wrap"><h2 data-i="freeH"></h2><a class="btn wa" data-wa="962778597330"><span data-i="aCta"></span> <span class="phone">00962778597330</span></a></div></div>
+</section>
+
+<section id="nabigha" class="wing">
+ <div class="whero band"><div class="wrap">
+  <div>
+   <h1 data-i="nFull"></h1>
+   <p class="lead" data-i="nLead"></p>
+   <div class="actions"><a class="btn wa" data-wa="962777034598"><span data-i="wa"></span> <span class="phone">00962777034598</span></a></div>
+  </div>
+  <div class="fig"><svg class="hexfig" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs><polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="none" stroke="#8fb8ff" stroke-width="2" opacity=".6"/><polygon points="100,26 166,64 166,136 100,174 34,136 34,64" fill="#0d1d4d" stroke="url(#hg)" stroke-width="4"/><polygon points="100,58 142,82 100,106 58,82" fill="#cfe0ff"/><polygon points="58,82 100,106 100,152 58,128" fill="#2f6bff"/><polygon points="142,82 100,106 100,152 142,128" fill="#14306f"/></svg></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="sec-h"><h2 data-i="nSvcH"></h2><p data-i="nSvcP"></p></div>
+  <div class="svc" data-svc="n"></div>
+ </div></div>
+ <div class="band"><div class="wrap"><div class="sec-h"><h2 data-i="offersH"></h2><p data-i="offersP"></p></div><div class="offers" data-offers="n"></div></div></div>
+ <div class="band guide-band"><div class="wrap"><div class="sec-h"><h2 data-i="gH_n"></h2><p data-i="gP"></p></div><div class="guide" data-guide="n"></div></div></div>
+ <div class="band" style="background:#e6eefb"><div class="wrap"><div class="sec-h"><h2 data-i="stepsH"></h2></div><ol class="steps" data-steps></ol></div></div>
+ <div class="band cta-band"><div class="wrap"><h2 data-i="freeH"></h2><a class="btn wa" data-wa="962777034598"><span data-i="nCta"></span> <span class="phone">00962777034598</span></a></div></div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <div><b data-i="mFull"></b><span data-i="wa"></span>: <span class="phone">00962778707204</span><br>Instagram: <span class="phone">@methodology_center</span></div>
+  <div><b data-i="aFull"></b><span data-i="wa"></span>: <span class="phone">00962778597330</span><br>Instagram: <span class="phone">@asa_for_training</span></div>
+  <div><b data-i="nFull"></b><span data-i="wa"></span>: <span class="phone">00962777034598</span></div>
+ </div>
+ <p class="fine" data-i="fine"></p>
+</footer>
+
+<script>
+{
+const T={
+site:["بوابة الباحث","The Researcher's Gateway"],
+navHome:["الرئيسية","Home"],navOffer:["مسار الأصالة","Originality"],navCourses:["الدورات التدريبية","Training courses"],navBook:["الكتاب","The book"],navGuide:["دليل الباحث","Guide"],
+m:["المنهجية","Al-Manhajiya"],a:["أكاديمية العلماء العرب","Arab Scholars Academy"],n:["المؤسسة النابغة","Al-Nabigha Foundation"],
+mFull:["المنهجية للخدمات البحثية والعلمية","Al-Manhajiya for Research and Scientific Services"],
+aFull:["أكاديمية العلماء العرب للاستشارات والتدريب","Arab Scholars Academy for Consulting and Training"],
+nFull:["المؤسسة النابغة للخدمات البحثية والعلمية","Al-Nabigha Foundation for Research and Scientific Services"],
+hallH:["ثلاثة مراكز بحثية<br>وبابٌ واحد إليها","Three research centres,<br>one door to all of them"],
+hallLead:["المنهجية، وأكاديمية العلماء العرب، والمؤسسة النابغة: مراكز للاستشارات والدعم البحثي لطلبة البكالوريوس والماجستير والدكتوراه ولأعضاء هيئة التدريس، أونلاين من الأردن إلى الدول العربية كافة. اختر المركز وادخل.","Al-Manhajiya, Arab Scholars Academy and Al-Nabigha Foundation offer research consulting and support to undergraduates, master's and PhD students and faculty members, online from Jordan to the whole Arab world. Choose a centre and step in."],
+mTag:["الخدمات البحثية · الدورات · كتاب البحث بالذكاء الاصطناعي","Research services · courses · the AI research book"],
+aTag:["للاستشارات والتدريب · طريقك نحو التميّز الأكاديمي","Consulting and training · your path to academic excellence"],
+nTag:["للخدمات البحثية والعلمية","Research and scientific services"],
+enter:["ادخل ←","Enter →"],
+s1b:["جلسة استشارية تأسيسية دون رسوم","An initial advisory session at no charge"],s1:["في كل مركز، عبر واتساب","At every centre, on WhatsApp"],
+s2b:["مسار الأصالة العلمية","The originality pathway"],s2:["ثلاث جولات تحقق، والتحقق النهائي دون رسوم","Three verification rounds; the final one at no charge"],
+s3b:["أونلاين لكل الدول العربية","Online across the Arab world"],s3:["الأردن والخليج والعراق ومصر والمغرب العربي","Jordan, the Gulf, Iraq, Egypt and North Africa"],
+offH:["مسار الأصالة العلمية: ثلاث جولات تحقق قبل التسليم","The originality pathway: three verification rounds before submission"],
+offP:["تبدأ بفحص أوّلي للاستلال وللنص المولَّد بالذكاء الاصطناعي بتقرير مفصّل، ثم نراجع التقرير معك فنصحّح التوثيق ونرشدك في إعادة صياغة المقاطع المؤشَّرة بأسلوبك، ثم يأتي فحص ثانٍ بعد المراجعة. أما التحقق النهائي قبل التسليم فنقدّمه دون رسوم، لتصل رسالتك إلى لجنتها بثقة.","It begins with an initial plagiarism and AI-content check and a detailed report. We review the report with you, correct the citations and guide you as you rewrite the flagged passages in your own words, then run a second check after revision. The final verification before submission is offered at no charge, so your work reaches its committee with confidence."],
+offBtn:["ابدأ مسار الأصالة","Start the originality pathway"],
+chk3:["التحقق النهائي قبل التسليم","Final pre-submission verification"],free:["دون رسوم","No charge"],chk1:["الفحص الأوّلي بتقرير مفصّل","Initial check, detailed report"],chk2:["فحص ما بعد المراجعة","Post-revision check"],
+wa:["واتساب","WhatsApp"],
+mLead:["نرافقك في رحلتك البحثية بالاستشارة والإرشاد والمراجعة، من فكرة العنوان حتى يوم المناقشة، ونعلّمك أدوات البحث الحديثة في دوراتنا وكتابنا.","We walk with you through your research with consulting, guidance and review, from the first idea for a title to the day of your defence, and we teach modern research tools in our courses and our book."],
+svcH:["خدماتنا","Our services"],mSvcP:["تبدأ كل خدمة بجلسة استشارية دون رسوم نتعرّف فيها إلى دراستك ومتطلبات جامعتك.","Every service begins with an advisory session at no charge to understand your study and your university's requirements."],
+crsP:["أونلاين، في مجموعات أو بشكل خاص حسب تخصصك. للحجز ومعرفة المواعيد راسلنا على واتساب.","Online, in groups or one-to-one for your specialism. Message us on WhatsApp to book and see the dates."],
+bookBy:["إصدار المنهجية","Published by Al-Manhajiya"],
+bookT:["أساليب البحث العلمي باستخدام الذكاء الاصطناعي","Research Methods Using Artificial Intelligence"],
+bookSub:["دليل الباحث العربي إلى أدوات الذكاء الاصطناعي واستخدامها بأمانة علمية","The Arab researcher's guide to AI tools and to using them with academic integrity"],
+bookH:["كتاب: أساليب البحث العلمي باستخدام الذكاء الاصطناعي","The book: Research Methods Using Artificial Intelligence"],
+bookP:["كيف يستفيد الباحث من أدوات الذكاء الاصطناعي في كل مرحلة من بحثه، دون أن يفقد أصالة عمله أو يخالف أنظمة جامعته.","How a researcher can use AI tools at every stage of a study without losing the originality of the work or breaking university rules."],
+bf1:["أدوات البحث عن المراجع والدراسات السابقة وتنظيمها","Tools for finding and organising references and previous studies"],
+bf2:["الذكاء الاصطناعي في بناء المنهجية وأدوات الدراسة والتحليل","AI in building the methodology, study instruments and analysis"],
+bf3:["حدود الاستخدام المقبول والأمانة العلمية وفحص النص","Acceptable use, academic integrity and checking your text"],
+bookBtn:["اطلب نسختك عبر واتساب","Order your copy on WhatsApp"],
+stepsH:["كيف نبدأ معك","How we start"],freeH:["ابدأ بجلسة استشارية دون رسوم","Begin with an advisory session at no charge"],
+mCta:["راسل المنهجية","Message Al-Manhajiya"],aCta:["راسل الأكاديمية","Message the Academy"],nCta:["راسل النابغة","Message Al-Nabigha"],
+aLead:["طريقك نحو التميّز الأكاديمي يبدأ هنا. فريق من الباحثين المتخصصين يرافقك بالإرشاد والمراجعة والتدريب في كل مرحلة من دراستك.","Your path to academic excellence starts here. A team of specialist researchers supports you with guidance, review and training at every stage of your study."],
+cl1:["عمل بحثي تم الإشراف عليه","research projects supervised"],cl2:["باحث متخصص","specialist researchers"],
+aSvcH:["مجالات الاستشارة والتدريب","Consulting and training"],aSvcP:["نحدّد معك المستوى المطلوب لدراستك أولاً، ثم نرافقك بالمعيار لا بالاجتهاد.","We first settle the level your study needs, then guide you by clear standards rather than guesswork."],
+nLead:["دعم بحثي منظّم ودقيق: تحليل إحصائي، وبيانات، ونشر علمي، ومراجعة لغوية، بمواعيد واضحة وتواصل مباشر.","Organised, precise research support: statistics, data, publishing and language review, with clear timelines and direct contact."],
+nSvcH:["خدمات المؤسسة","Our services"],nSvcP:["اختر الخدمة وأرسل تفاصيل دراستك، ونعود إليك بخطة عمل وموعد واضح.","Choose a service and send us the details of your study; we come back with a work plan and a clear date."],
+fine:["نقدّم الاستشارة والإرشاد والمراجعة والتدريب، ويبقى البحث عمل الباحث نفسه وفق أنظمة جامعته. نخدمكم أونلاين من الأردن في جميع الدول العربية.","We provide consulting, guidance, review and training; the research remains the researcher's own work under their university's rules. Serving you online from Jordan across the Arab world."],
+msgCheck:["مرحباً، أودّ الاستفسار عن مسار الأصالة العلمية (فحص الاستلال والذكاء الاصطناعي)","Hello, I would like to ask about the originality pathway (plagiarism and AI checks)"],
+msgBook:["مرحباً، أريد طلب نسخة من كتاب أساليب البحث العلمي باستخدام الذكاء الاصطناعي","Hello, I would like to order a copy of Research Methods Using Artificial Intelligence"],
+msgCourse:["مرحباً، أريد الاستفسار عن دورة: ","Hello, I would like to ask about the course: "],
+book:["احجز مقعدك ←","Book your seat →"],
+offersH:["البرامج والمزايا","Programmes and benefits"],offersP:["مزايا قائمة الآن لطلبتنا وباحثينا، والتفاصيل عبر واتساب.","Benefits currently available to our students and researchers; details on WhatsApp."],
+gH_m:["دليل الباحث: ما يجب أن تعرفه","Researcher's guide: what you should know"],gH_a:["من مكتبة الأكاديمية","From the Academy's library"],gH_n:["زاوية الإحصاء والبيانات","Statistics and data corner"],
+gP:["نقاط تهمّ كل طالب ماجستير ودكتوراه، من خبرتنا مع الباحثين.","Points that matter to every master's and PhD student, from our work with researchers."],
+ask:["تفاصيل البرنامج ←","Programme details →"],
+msgConsult:["مرحباً، أودّ حجز الجلسة الاستشارية","Hello, I would like to book the advisory session"],
+msgPrivate:["مرحباً، أريد الاستفسار عن التدريب الخاص","Hello, I would like to ask about private training"]
+};
+const CHIPS={m:[["خطة البحث","Proposal"],["الإحصاء","Statistics"],["النشر","Publishing"],["الدورات","Courses"]],a:[["الاستشارة","Consulting"],["التدريب","Training"],["APA 7","APA 7"],["Scopus","Scopus"]],n:[["الإحصاء","Statistics"],["البيانات","Data"],["النشر","Publishing"],["التدقيق","Proofreading"]]};
+const SVC={
+ m:[
+  ["ع",["العنوان وخطة البحث","Title and research proposal"],[["اقتراح عناوين مبتكرة غير مكرّرة","Original, unduplicated title ideas"],["الإرشاد في بناء خطة البحث (Proposal)","Guidance in building your proposal"],["مراجعة المشكلة والأهداف والفرضيات","Review of the problem, aims and hypotheses"]]],
+  ["م",["الإطار النظري والمراجع","Theoretical framework and references"],[["توفير المراجع والدراسات السابقة العربية والأجنبية","Arabic and English references and previous studies"],["الإرشاد في التعقيب وإبراز الفجوة البحثية","Guidance on the critical review and the research gap"],["التوثيق وفق APA","APA referencing"]]],
+  ["ب",["أدوات الدراسة والبيانات","Instruments and data"],[["بناء الاستبانات وتحكيمها","Building and validating questionnaires"],["توزيع الاستبانات عبر Google Forms","Distributing questionnaires via Google Forms"],["جمع البيانات المالية من بورصة عمّان يدوياً","Hand-collected financial data from the Amman Stock Exchange"]]],
+  ["إ",["التحليل الإحصائي","Statistical analysis"],[["تحليل البيانات بالاختبار المناسب","Analysis with the right test"],["ربط النتائج بالفرضيات وتفسيرها","Linking results to hypotheses and interpreting them"],["البرمجة والدعم التقني للأبحاث التطبيقية","Programming and technical support for applied research"]]],
+  ["ن",["النشر العلمي والترقية","Publishing and promotion"],[["استلال بحث للنشر من رسالتك ومراجعته","Extracting a publishable paper from your thesis, with review"],["اختيار مجلات مصنّفة Scopus Q1 / Q2 / Q3 / Q4 و Arcif","Choosing Scopus Q1 / Q2 / Q3 / Q4 and Arcif journals"],["المتابعة حتى مرحلة قبول النشر","Follow-up through to the acceptance stage"]]],
+  ["%",["فحص الأصالة ومعالجة الاستلال","Originality checks and similarity treatment"],[["فحص الاستلال وفحص الذكاء الاصطناعي بتقرير مفصّل","Plagiarism and AI checks with a detailed report"],["تصحيح التوثيق للمقاطع المقتبسة وعلامات الاقتباس","Correcting citations and quotation marks"],["الإرشاد في إعادة صياغة المقاطع المؤشَّرة بأسلوبك","Guidance as you rewrite flagged passages in your own words"]]],
+  ["ت",["التدقيق والتنسيق والترجمة","Proofreading, formatting and translation"],[["التدقيق اللغوي والإملائي","Language and spelling proofreading"],["التنسيق حسب دليل جامعتك","Formatting to your university's guide"],["ترجمة معتمدة وعروض PowerPoint للمناقشة","Certified translation and PowerPoint for the defence"]]],
+  ["د",["الدورات والكتاب","Courses and the book"],[["دورات أونلاين في مهارات البحث","Online courses in research skills"],["دورات خاصة حسب تخصصك","Private courses for your specialism"],["كتاب البحث العلمي بالذكاء الاصطناعي","The book on AI-assisted research methods"]]]
+ ],
+ a:[
+  ["١",["تقييم الفكرة والمستوى","Idea and level assessment"],[["هل تناسب الماجستير أم الدكتوراه؟","Master's or PhD level?"],["ضبط حدود الموضوع وسؤال الدراسة","Setting the scope and research question"],["تحديد الإضافة العلمية","Defining the contribution"]]],
+  ["٢",["المنهجية والأدوات","Methodology and instruments"],[["اختيار المنهج والعيّنة","Choosing the method and sample"],["صياغة بنود الاستبانة وتحكيمها","Writing and validating questionnaire items"],["تصميم الاستبانة الإلكترونية","Designing the online questionnaire"]]],
+  ["٣",["الإحصاء والنتائج","Statistics and results"],[["اختيار الاختبار الإحصائي المناسب","Choosing the right statistical test"],["قراءة المخرجات وتفسيرها","Reading and interpreting output"],["عرض الجداول والأشكال وفق APA 7","Tables and figures in APA 7"]]],
+  ["٤",["المراجع والتوثيق والأصالة","References, citation and originality"],[["التوثيق في المتن وقائمة المراجع","In-text citation and reference lists"],["فحص الاستلال والذكاء الاصطناعي قبل التسليم","Plagiarism and AI checks before submission"],["تصحيح التوثيق والإرشاد في إعادة الصياغة","Citation correction and rewriting guidance"]]],
+  ["٥",["النشر العلمي","Publishing"],[["تحويل الرسالة إلى ورقة قابلة للنشر","Turning a thesis into a publishable paper"],["مجلات Scopus Q1 / Q2 / Q3 / Q4 و Arcif","Scopus Q1 / Q2 / Q3 / Q4 and Arcif journals"],["أبحاث الترقية لأعضاء هيئة التدريس","Promotion research for faculty members"]]],
+  ["٦",["التدريب","Training"],[["دورات أونلاين في مهارات البحث","Online research-skills courses"],["تدريب خاص حسب التخصص","Private training by specialism"],["التحضير للمناقشة والعرض","Preparing for the defence and presentation"]]]
+ ],
+ n:[
+  ["∑",["التحليل الإحصائي","Statistical analysis"],[["تحليل البيانات وتفسير النتائج","Analysis and interpretation"],["SPSS و AMOS و Excel","SPSS, AMOS and Excel"],["تقرير نتائج منظّم","An organised results report"]]],
+  ["#",["جمع البيانات","Data collection"],[["توزيع الاستبانات إلكترونياً","Online questionnaire distribution"],["بيانات مالية من بورصة عمّان","Amman Stock Exchange financial data"],["تنظيف البيانات وتجهيزها","Cleaning and preparing data"]]],
+  ["Q",["النشر العلمي","Publishing"],[["مراجعة البحث قبل الإرسال","Pre-submission review"],["اختيار مجلات Scopus Q1 / Q2 / Q3 / Q4","Choosing Scopus Q1 / Q2 / Q3 / Q4 journals"],["المتابعة مع المجلة","Follow-up with the journal"]]],
+  ["✎",["المراجعة اللغوية","Language review"],[["تدقيق لغوي وإملائي","Proofreading"],["تنسيق حسب دليل الجامعة","Formatting to university guidelines"],["ترجمة الملخّصات","Abstract translation"]]],
+  ["%",["فحص الأصالة ومعالجة الاستلال","Originality checks and similarity treatment"],[["فحص الاستلال والذكاء الاصطناعي بتقرير مفصّل","Plagiarism and AI checks with a detailed report"],["تصحيح التوثيق والاقتباس","Citation and quotation correction"],["الإرشاد في إعادة صياغة المقاطع المؤشَّرة","Guidance on rewriting flagged passages"]]],
+  ["▤",["مشاريع البكالوريوس","Undergraduate projects"],[["الإرشاد في اختيار الفكرة","Guidance in choosing the idea"],["مراجعة الفصول والتنسيق","Chapter review and formatting"],["عرض تقديمي للمناقشة","A presentation for the defence"]]]
+ ]
+};
+const STEPS=[[["تواصل","Get in touch"],["أرسل لنا عبر واتساب تخصصك ومرحلتك وما تحتاج إليه.","Send us your field, your stage and what you need on WhatsApp."]],[["جلسة استشارية","Advisory session"],["نتعرّف إلى دراستك ومتطلبات جامعتك ونقترح الخطوة المناسبة.","We understand your study and your university's requirements and suggest the right step."]],[["خطة عمل","Work plan"],["نتفق معك على نطاق العمل والمواعيد بوضوح.","We agree the scope and the dates with you clearly."]],[["متابعة","Follow-up"],["نراجع معك أولاً بأول حتى تصل إلى هدفك.","We review with you step by step until you reach your goal."]]];
+const COURSES=[
+ [["مهارة عملية","Hands-on"],["التحليل الإحصائي باستخدام SPSS","Statistical analysis with SPSS"],["من إدخال البيانات حتى قراءة المخرجات وكتابة النتائج.","From data entry to reading the output and writing up the results."]],
+ [["جديد","New"],["البحث العلمي بالذكاء الاصطناعي","Research with artificial intelligence"],["أدوات الذكاء الاصطناعي في كل مرحلة من البحث، باستخدام مسؤول.","AI tools at every stage of research, used responsibly."]],
+ [["أساسيات","Foundations"],["خطة البحث والمنهجية","Research proposal and methodology"],["كيف تبني مشكلة وأهدافاً وفرضيات مترابطة ومنهجاً مناسباً.","How to build a coherent problem, aims, hypotheses and a suitable method."]],
+ [["توثيق","Referencing"],["التوثيق وفق APA وإدارة المراجع","APA referencing and reference management"],["التوثيق في المتن وقائمة المراجع وبرامج إدارة المراجع.","In-text citation, reference lists and reference-management software."]],
+ [["خاص","Private"],["دورات خاصة حسب تخصصك","Private courses for your specialism"],["جلسات فردية (Private) مصمّمة لتخصصك ومرحلتك وموعدك.","One-to-one sessions designed around your field, stage and schedule."],1]
+];
+
+const OFF={
+ m:[["free",["الجلسة الاستشارية التأسيسية","The initial advisory session"],["جلسة دون رسوم نتعرّف فيها إلى دراستك ومتطلبات جامعتك، ونقترح عليك المسار الأنسب لمرحلتك.","A session at no charge to understand your study and your university's requirements, and to propose the path that suits your stage."],"msgConsult"],
+    ["check",["مسار الأصالة العلمية","The originality pathway"],["فحص أوّلي بتقرير مفصّل، ثم فحص بعد المراجعة، والتحقق النهائي قبل التسليم دون رسوم.","An initial check with a detailed report, a post-revision check, and the final pre-submission verification at no charge."],"msgCheck"],
+    ["course",["برنامج التدريب الفردي","The individual training programme"],["جلسات خاصة في SPSS أو المنهجية أو البحث بالذكاء الاصطناعي، تُصمَّم لتخصصك ومرحلتك وموعدك.","Private sessions in SPSS, methodology or AI-assisted research, designed around your field, stage and schedule."],"msgPrivate"]],
+ a:[["free",["جلسة تقييم الفكرة","The idea-assessment session"],["جلسة دون رسوم نقيّم فيها فكرتك ونحدّد المستوى الذي تحتمله: ماجستير أم دكتوراه.","A session at no charge to assess your idea and the level it can carry: master's or PhD."],"msgConsult"],
+    ["check",["مسار الأصالة العلمية","The originality pathway"],["ثلاث جولات تحقق من الاستلال والنص المولَّد بالذكاء الاصطناعي، والتحقق النهائي دون رسوم.","Three rounds of plagiarism and AI-content verification; the final round at no charge."],"msgCheck"]],
+ n:[["free",["جلسة تخطيط التحليل","The analysis-planning session"],["جلسة دون رسوم نراجع فيها بياناتك وفرضياتك، ونقترح خطة التحليل الإحصائي المناسبة.","A session at no charge to review your data and hypotheses and propose a suitable analysis plan."],"msgConsult"],
+    ["check",["مسار الأصالة العلمية","The originality pathway"],["فحص أوّلي بتقرير مفصّل، ثم فحص بعد المراجعة، والتحقق النهائي قبل التسليم دون رسوم.","An initial check with a detailed report, a post-revision check, and the final pre-submission verification at no charge."],"msgCheck"]]
+};
+const GUIDE={
+ m:[[["الرسالة رحلة من خمس محطات","A thesis is a journey of five stations"],["العنوان والخطة، ثم الإطار النظري والدراسات السابقة، ثم المنهجية والأدوات، ثم التحليل والنتائج، ثم المناقشة والتوصيات. تأخّر محطة واحدة يؤخّر ما بعدها، لذلك نبدأ معك بجدول زمني واضح لكل محطة.","Title and proposal, theoretical framework and previous studies, methodology and instruments, analysis and results, then discussion and recommendations. A delay at one station delays the rest, so we start with a clear timeline for each."]],
+    [["مشكلة الدراسة قلب الخطة","The research problem is the heart of the proposal"],["أكثر ملاحظات المشرفين تتعلق بمشكلة غير محدّدة أو أهداف لا تتطابق مع الأسئلة. مشكلة واضحة تقود إلى أهداف وأسئلة وفرضيات مترابطة، ومن ثمّ إلى منهج مناسب.","Most supervisor comments are about a vague problem or aims that do not match the questions. A clear problem leads to coherent aims, questions and hypotheses, and from there to the right method."]],
+    [["الذكاء الاصطناعي مساعد لا مؤلف","AI is an assistant, not an author"],["يمكن للذكاء الاصطناعي أن يسرّع البحث عن المراجع وتنظيمها وفهم الإحصاء، لكن الجامعات تفحص النص اليوم. استخدمه بأمانة، ووثّق ما تقتبسه، واكتب بأسلوبك.","AI can speed up finding and organising references and understanding statistics, but universities now check text. Use it honestly, cite what you quote, and write in your own words."]],
+    [["افحص قبل أن تسلّم","Check before you submit"],["نسبة استلال مرتفعة أو نص مؤشَّر بالذكاء الاصطناعي قد يؤخّر قبول الفصل أو الرسالة. الفحص المبكر يعطيك وقتاً لتصحيح التوثيق وإعادة الصياغة.","A high similarity score or AI-flagged text can delay a chapter or thesis. Checking early gives you time to fix citations and rewrite."]]],
+ a:[[["الماجستير ليس دكتوراه أقصر","A master's is not a shorter PhD"],["رسالة الماجستير تُجيب عن سؤال محدّد بمنهجية سليمة، أما أطروحة الدكتوراه فتحتاج إطاراً أوسع ومنهجية مبرّرة وإضافة علمية لم يسبق إليها أحد. تحديد المستوى من البداية يوفّر عليك أشهراً.","A master's thesis answers a defined question with sound methods; a PhD dissertation needs a wider framework, a justified methodology and an original contribution. Setting the level early saves months."]],
+    [["الأرباع Q1 إلى Q4","Quartiles Q1 to Q4"],["تصنّف Scopus المجلات في كل تخصص إلى أرباع حسب معامل التأثير: Q1 أعلاها وQ4 أدناها. اختيار الربع المناسب لبحثك ولمتطلبات ترقيتك أهم من مطاردة الأعلى.","Scopus ranks the journals in each field into quartiles by impact: Q1 is the top, Q4 the lowest. Choosing the quartile that fits your paper and promotion rules matters more than chasing the top."]],
+    [["APA 7 ليست تفصيلاً شكلياً","APA 7 is not cosmetic"],["الجداول والأشكال والتوثيق في المتن وقائمة المراجع أول ما تلاحظه لجنة المناقشة والمحكّمون. ضبطها وفق APA 7 يعكس دقة الباحث في كل ما سواها.","Tables, figures, in-text citations and the reference list are the first things committees and reviewers notice. Getting them right in APA 7 shows the researcher's care everywhere else."]],
+    [["الاستبانة تُصلَح قبل التوزيع","Fix the questionnaire before you send it"],["البند الذي يسأل عن فكرتين، أو الكلمة الموجِّهة، أو المقياس غير المتوازن، لا يُصلحها التحليل بعد الجمع. التحكيم والتجربة القبلية يحميان بياناتك.","An item that asks two things at once, a leading word or an unbalanced scale cannot be fixed by analysis after collection. Expert validation and a pilot test protect your data."]]],
+ n:[[["اختيار الاختبار الإحصائي","Choosing the statistical test"],["نوع المتغيرات وعدد المجموعات وتوزيع البيانات يحدّد الاختبار: t-test أو ANOVA أو الارتباط أو الانحدار. الاختبار الخاطئ يُسقط فصل النتائج كله مهما كانت البيانات جيدة.","The type of variables, the number of groups and the data's distribution decide the test: t-test, ANOVA, correlation or regression. The wrong test brings down the whole results chapter, however good the data."]],
+    [["الصدق والثبات","Validity and reliability"],["قبل التحليل تسأل اللجنة: هل تقيس أداتك ما وُضعت لقياسه؟ وهل نتائجها ثابتة؟ صدق المحكّمين ومعامل ألفا كرونباخ أول ما يُطلب في الفصل الثالث.","Before any analysis, committees ask: does your instrument measure what it should, and are its results consistent? Expert validity and Cronbach's alpha are the first things expected in chapter three."]],
+    [["البيانات المالية تُجمع بدقة","Financial data must be collected precisely"],["الدراسات المحاسبية والمالية تعتمد على قوائم الشركات لسنوات متتالية. خطأ واحد في خانة يغيّر النتائج، لذلك تُجمع البيانات يدوياً من التقارير المنشورة وتُراجع.","Accounting and finance studies rely on company statements across consecutive years. One wrong cell changes the results, so the data are collected by hand from published reports and checked."]],
+    [["من النتيجة إلى المناقشة","From result to discussion"],["النتيجة وحدها لا تكفي: ماذا تعني؟ هل تدعم الفرضية؟ كيف تتفق أو تختلف مع الدراسات السابقة؟ هنا يظهر عمق الباحث أمام اللجنة.","A result alone is not enough: what does it mean, does it support the hypothesis, and how does it agree or differ with previous studies? This is where a researcher's depth shows."]]]
+};
+let L="ar";try{L=localStorage.getItem("lang")||"ar"}catch(e){}
+const k=()=>L==="ar"?0:1;
+const wa=(n,t)=>"https://wa.me/"+n+(t?"?text="+encodeURIComponent(t):"");
+function render(){
+ const i=k();
+ document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
+ document.getElementById("lang").textContent=L==="ar"?"English":"العربية";
+ document.title=T.site[i];
+ document.querySelectorAll("[data-i]").forEach(el=>{const v=T[el.dataset.i][i];if(el.hasAttribute("data-html"))el.innerHTML=v;else el.textContent=v});
+ document.querySelectorAll("[data-i-aria]").forEach(el=>el.setAttribute("aria-label",T[el.dataset.iAria][i]));
+ document.querySelectorAll("[data-wa]").forEach(el=>el.href=wa(el.dataset.wa,el.dataset.msg?T[el.dataset.msg][i]:""));
+ document.querySelectorAll("[data-free]").forEach(el=>el.dataset.free=T.free[i]);
+ document.querySelectorAll("[data-chips]").forEach(el=>el.innerHTML=CHIPS[el.dataset.chips].map(c=>`<span>${c[i]}</span>`).join(""));
+ document.querySelectorAll("[data-svc]").forEach(el=>{el.classList.toggle("c3",SVC[el.dataset.svc].length%3===0);el.innerHTML=SVC[el.dataset.svc].map(([ic,h,l])=>`<article class="card"><span class="ico" aria-hidden="true">${ic}</span><h3>${h[i]}</h3><ul>${l.map(x=>`<li>${x[i]}</li>`).join("")}</ul></article>`).join("")});
+ document.querySelectorAll("[data-steps]").forEach(el=>{el.innerHTML=STEPS.map(([b,t])=>`<li><b>${b[i]}</b>${t[i]}</li>`).join("")});
+ const NUM={m:"962778707204",a:"962778597330",n:"962777034598"};
+ document.querySelectorAll("[data-offers]").forEach(el=>{const c=el.dataset.offers;el.innerHTML=OFF[c].map(([kind,h,p,msg])=>`<article class="off off-${kind}"><h3>${h[i]}</h3><p>${p[i]}</p><a href="${wa(NUM[c],T[msg][i])}">${T.ask[i]}</a></article>`).join("")});
+ document.querySelectorAll("[data-guide]").forEach(el=>{el.innerHTML=GUIDE[el.dataset.guide].map(([h,p],j)=>`<article class="gd"><span class="gn">${j+1}</span><h3>${h[i]}</h3><p>${p[i]}</p></article>`).join("")});
+ document.querySelector("[data-courses]").innerHTML=COURSES.map(([tag,h,p,priv])=>`<article class="course${priv?" priv":""}"><span class="tag">${tag[i]}</span><h3>${h[i]}</h3><p>${p[i]}</p><a href="${wa("962778707204",T.msgCourse[i]+h[i])}">${T.book[i]}</a></article>`).join("");
+}
+document.getElementById("lang").addEventListener("click",()=>{L=L==="ar"?"en":"ar";try{localStorage.setItem("lang",L)}catch(e){}render()});
+const net=document.getElementById("net");let s=7,r=()=>(s=s*16807%2147483647)/2147483647,pts=[];
+for(let j=0;j<22;j++)pts.push([r()*300,30+r()*130]);
+let g="";pts.forEach((p,j)=>{pts.slice(j+1).forEach(q=>{if(Math.hypot(p[0]-q[0],p[1]-q[1])<70)g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#c2309e" stroke-opacity=".5"/>`})});
+pts.forEach((p,j)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${j%5?2.5:4}" fill="${j%5?"#ffc21a":"#e8457e"}"/>`);
+net.innerHTML=g;
+const ids=["home","manhajiya","academy","nabigha"];
+function route(){
+ let h=(location.hash||"#home").slice(1),t=h;
+ if(h==="offer")t="home";
+ if(h.startsWith("m-"))t="manhajiya";
+ if(!ids.includes(t))t="home";
+ ids.forEach(x=>document.getElementById(x).classList.toggle("on",x===t));
+ document.querySelectorAll(".links a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.r===h));
+ if(h!==t){const el=document.getElementById(h);if(el)requestAnimationFrame(()=>el.scrollIntoView())}else window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+render();route();
+}
+</script>
