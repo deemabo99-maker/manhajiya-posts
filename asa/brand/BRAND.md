@@ -65,9 +65,30 @@ online training courses.
 - Reels: motion graphics + original music (no voice-over); new hook, new layouts, new motion
   each week (`engine/reel.py`).
 
+## Meta rules and content tone — all of the owner's pages (owner, 11–13 Dec 2026)
+
+The owner's rule applies to **every page she runs**, this academy included ("القاعدة على كل
+صفحاتنا"). Facebook restricted the sister page المنهجية (ads, live and calls blocked until
+9 Feb 2027) after posts were removed under *Prohibited documents and financial services*, which
+bans "services that offer to write papers on behalf of the user". The full rule and banned list
+live in `brand/BRAND.md` → "Meta Community Standards" and "Rules for captions"; in short:
+
+- Content is **support, awareness and training**: every caption teaches something first (a tip,
+  a common mistake, a concept explained) and mentions the academy in one closing line as
+  consultation, review or training.
+- **No financial information**: no prices, fees, discounts, payments, stock-exchange or company
+  financial data.
+- **Nothing that suggests we write** research, theses, proposals or papers: never «إعداد / كتابة /
+  نكتب / نعدّ» + رسالة / بحث / خطة / بروبوزال / أطروحة / مشروع / ورقة, nor «نجهّز لك»، «نسلّمك»،
+  «جاهز للتسليم»، «استلال بحث»، «صياغة الأوراق العلمية»، «إعداد أبحاث الترقية»، «نتولى عنك».
+  Use «نرشدك»، «نراجع معك»، «ندرّبك»، «تعلّم كيف…».
+- **No promises**: never «مضمون»، «قبول مضمون»، «فقط لدينا»، «100%»; no certificates, degrees or
+  acceptance letters.
+- Before handing a batch over, grep every caption and on-screen text for these and rewrite hits.
+
 ## Captions
-Hook → problem the student recognises → services (✅ / numbered) → push (first consultation
-free) → contact block exactly:
+Hook (a question or fact the student recognises) → the lesson (2–4 short lines or ✅ tips that
+teach) → one line of support (consultation / review / course) → contact block exactly:
 
 ```
 📞 للتواصل والاستفسار:
