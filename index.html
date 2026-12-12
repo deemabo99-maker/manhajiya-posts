@@ -71,7 +71,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .d-n{border:2px solid #8fb8ff66;background:linear-gradient(170deg,#1b3a8f,#0d1d4d 60%,#081233);color:#eaf2ff;font-family:"IBM Plex Sans Arabic";--pat:linear-gradient(60deg,#8fb8ff1c 1px,transparent 1px),linear-gradient(-60deg,#8fb8ff1c 1px,transparent 1px);--ps:30px 52px}
 .d-m .em{box-shadow:0 0 0 6px #e8457e,0 0 0 11px #ffc21a,0 14px 30px #0008}
 .d-a .em{border-radius:20px;background:#fbf8f1;box-shadow:0 0 0 3px #c8a02e,0 14px 30px #0008}
-.d-n .em{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border-radius:0;background:#eaf2ff}
+.d-n .em{border-radius:24px;background:#fff;box-shadow:0 0 0 3px #8fb8ff,0 14px 30px #0008}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-top:28px}
 .strip div{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#ffffff08}
 .strip b{display:block;font:800 16px "Noto Kufi Arabic";margin-bottom:2px}
@@ -164,7 +164,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 #nabigha .whero{background:linear-gradient(135deg,#0d1d4d,#1b3a8f);color:#eaf2ff;position:relative;overflow:hidden}
 #nabigha .whero::before{content:"";position:absolute;inset:0;opacity:.35;background-image:linear-gradient(60deg,#8fb8ff22 1px,transparent 1px),linear-gradient(-60deg,#8fb8ff22 1px,transparent 1px);background-size:40px 70px}
 #nabigha .whero .wrap{position:relative}
-.hexfig{max-width:360px;width:100%;margin:auto;aspect-ratio:1}
+.hexframe{max-width:380px;margin:auto;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #8fb8ff,0 0 0 12px #8fb8ff22,0 30px 60px #0008}.hexframe img{display:block;width:100%}
 #nabigha .card{background:#fff;border:1px solid #d6e2f7;box-shadow:0 10px 30px #0d1d4d10}
 #nabigha .card .ico{background:#1b3a8f;color:#fff;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border-radius:0}
 #nabigha .steps li{background:#fff;border:1px solid #d6e2f7}
@@ -235,7 +235,7 @@ footer a{text-decoration:none}
    <div class="doors">
     <a class="door d-m" href="#manhajiya"><div class="em"><img src="assets/manhajiya.png" alt=""></div><h2 data-i="m"></h2><p data-i="mTag"></p><div class="chips" data-chips="m"></div><span class="go" data-i="enter"></span></a>
     <a class="door d-a" href="#academy"><div class="em"><img src="assets/academy.png" alt=""></div><h2 data-i="a"></h2><p data-i="aTag"></p><div class="chips" data-chips="a"></div><span class="go" data-i="enter"></span></a>
-    <a class="door d-n" href="#nabigha"><div class="em"><svg viewBox="0 0 100 100" width="70%" aria-hidden="true"><polygon points="50,6 90,28 90,72 50,94 10,72 10,28" fill="#1b3a8f"/><polygon points="50,24 72,36 50,48 28,36" fill="#8fb8ff"/><polygon points="28,36 50,48 50,74 28,62" fill="#2f6bff"/><polygon points="72,36 50,48 50,74 72,62" fill="#0d1d4d"/></svg></div><h2 data-i="n"></h2><p data-i="nTag"></p><div class="chips" data-chips="n"></div><span class="go" data-i="enter"></span></a>
+    <a class="door d-n" href="#nabigha"><div class="em"><img src="assets/nabigha.png" alt=""></div><h2 data-i="n"></h2><p data-i="nTag"></p><div class="chips" data-chips="n"></div><span class="go" data-i="enter"></span></a>
    </div>
    <div class="strip">
     <div><b data-i="s1b"></b><span data-i="s1"></span></div>
@@ -325,7 +325,7 @@ footer a{text-decoration:none}
    <p class="lead" data-i="nLead"></p>
    <div class="actions"><a class="btn wa" data-wa="962777034598"><span data-i="wa"></span> <span class="phone">00962777034598</span></a></div>
   </div>
-  <div class="fig"><svg class="hexfig" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs><polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="none" stroke="#8fb8ff" stroke-width="2" opacity=".6"/><polygon points="100,26 166,64 166,136 100,174 34,136 34,64" fill="#0d1d4d" stroke="url(#hg)" stroke-width="4"/><polygon points="100,58 142,82 100,106 58,82" fill="#cfe0ff"/><polygon points="58,82 100,106 100,152 58,128" fill="#2f6bff"/><polygon points="142,82 100,106 100,152 142,128" fill="#14306f"/></svg></div>
+  <div class="fig"><div class="hexframe"><img src="assets/nabigha-full.png" alt=""></div></div>
  </div></div>
  <div class="band"><div class="wrap">
   <div class="sec-h"><h2 data-i="nSvcH"></h2><p data-i="nSvcP"></p></div>
@@ -427,6 +427,7 @@ const SVC={
   ["Q",["النشر العلمي","Publishing"],[["مراجعة البحث قبل الإرسال","Pre-submission review"],["اختيار مجلات Scopus Q1 / Q2 / Q3 / Q4","Choosing Scopus Q1 / Q2 / Q3 / Q4 journals"],["المتابعة مع المجلة","Follow-up with the journal"]]],
   ["✎",["المراجعة اللغوية","Language review"],[["تدقيق لغوي وإملائي","Proofreading"],["تنسيق حسب دليل الجامعة","Formatting to university guidelines"],["ترجمة الملخّصات","Abstract translation"]]],
   ["%",["فحص الأصالة ومعالجة الاستلال","Originality checks and similarity treatment"],[["فحص الاستلال والذكاء الاصطناعي بتقرير مفصّل","Plagiarism and AI checks with a detailed report"],["تصحيح التوثيق والاقتباس","Citation and quotation correction"],["الإرشاد في إعادة صياغة المقاطع المؤشَّرة","Guidance on rewriting flagged passages"]]],
+  ["◎",["جلسات خاصة مع المختصين","Private sessions with specialists"],[["لقاءات فردية بين الطالب والمختص","One-to-one meetings between student and specialist"],["شرح المنهجية والإحصاء لدراستك","Methodology and statistics explained for your study"],["التحضير لأسئلة المناقشة","Preparing for defence questions"]]],
   ["▤",["مشاريع البكالوريوس","Undergraduate projects"],[["الإرشاد في اختيار الفكرة","Guidance in choosing the idea"],["مراجعة الفصول والتنسيق","Chapter review and formatting"],["عرض تقديمي للمناقشة","A presentation for the defence"]]]
  ]
 };
