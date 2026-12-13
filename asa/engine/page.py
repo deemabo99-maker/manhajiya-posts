@@ -134,7 +134,11 @@ def build(batch, out):
     print("page.html +", len(os.listdir(img)), "media files")
 
 
-TEMPLATE = r"""<title>منشورات الأكاديمية — الأسبوع {{WEEK}}</title>
+TEMPLATE = r"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>منشورات الأكاديمية — الأسبوع {{WEEK}}</title>
+<meta name="claude:search" content="صفحة تسليم المحتوى الأسبوعي لأكاديمية العلماء العرب للاستشارات والتدريب: سبعة تصاميم لمنشورات فيسبوك وانستغرام مع كابشن جاهز لكل تصميم وزر نسخ، ونسخة ستوري بجانب كل تصميم، وريلزان يعملان داخل الصفحة. لكل عنصر اسم ملفه ويوم وساعة نشره بتوقيت عمّان. A weekly social-media delivery page in Arabic: designs, captions with copy buttons, story versions and playable reels with their schedule.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap">
 <style>
