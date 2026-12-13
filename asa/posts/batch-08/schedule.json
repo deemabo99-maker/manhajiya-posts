@@ -1,0 +1,95 @@
+{
+  "batch": "batch-08",
+  "timezone": "Asia/Amman",
+  "note": "منشور واحد كل يوم الساعة 10:00، وريلز الساعة 19:00 يومَي الثلاثاء والسبت",
+  "items": [
+    {
+      "file": "01.png",
+      "story": "story-01.png",
+      "kind": "design",
+      "service": "مشكلة الدراسة وصياغة سؤال البحث",
+      "date": "2026-12-15",
+      "day": "الثلاثاء",
+      "time": "10:00",
+      "template": "problem_knot"
+    },
+    {
+      "file": "02.png",
+      "story": "story-02.png",
+      "kind": "design",
+      "service": "مجتمع الدراسة والعيّنة وطريقة اختيارها",
+      "date": "2026-12-16",
+      "day": "الأربعاء",
+      "time": "10:00",
+      "template": "sample_wedge"
+    },
+    {
+      "file": "03.png",
+      "story": "story-03.png",
+      "kind": "design",
+      "service": "الفرضية الصفرية والبديلة وربطها بأسئلة الدراسة",
+      "date": "2026-12-17",
+      "day": "الخميس",
+      "time": "10:00",
+      "template": "hypo_mirror"
+    },
+    {
+      "file": "04.png",
+      "story": "story-04.png",
+      "kind": "design",
+      "service": "البحث في قواعد البيانات العلمية وبناء جملة البحث",
+      "date": "2026-12-18",
+      "day": "الجمعة",
+      "time": "10:00",
+      "template": "query_builder"
+    },
+    {
+      "file": "05.png",
+      "story": "story-05.png",
+      "kind": "design",
+      "service": "مناقشة النتائج ومقارنتها بالدراسات السابقة",
+      "date": "2026-12-19",
+      "day": "السبت",
+      "time": "10:00",
+      "template": "finding_orbit"
+    },
+    {
+      "file": "06.png",
+      "story": "story-06.png",
+      "kind": "design",
+      "service": "ملخّص الرسالة (Abstract) وكلماته المفتاحية",
+      "date": "2026-12-20",
+      "day": "الأحد",
+      "time": "10:00",
+      "template": "abstract_press"
+    },
+    {
+      "file": "07.png",
+      "story": "story-07.png",
+      "kind": "design",
+      "service": "مشاريع تخرّج البكالوريوس وعرضها أمام اللجنة",
+      "date": "2026-12-21",
+      "day": "الاثنين",
+      "time": "10:00",
+      "template": "project_easel"
+    },
+    {
+      "file": "reel-1.mp4",
+      "cover": "reel-1-cover.png",
+      "kind": "reel",
+      "service": "خطة تُردّ من صفحتها الأولى.. والسبب سطر واحد",
+      "date": "2026-12-15",
+      "day": "الثلاثاء",
+      "time": "19:00"
+    },
+    {
+      "file": "reel-2.mp4",
+      "cover": "reel-2-cover.png",
+      "kind": "reel",
+      "service": "نتيجة تخالف ما سبقها.. ليست خطأً",
+      "date": "2026-12-19",
+      "day": "السبت",
+      "time": "19:00"
+    }
+  ]
+}

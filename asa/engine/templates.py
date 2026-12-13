@@ -3089,3 +3089,448 @@ TEMPLATES.update({
     "form_screen": form_screen,
     "depth_gauge": depth_gauge,
 })
+
+
+# ======================================================== batch-08 templates (week 8)
+# Seven compositions written this week, none of them a week-7 layout. Each one is built
+# around a single drawn instrument that carries the idea on its own: a tangle of notes
+# resolving into one question, a population disc with its sample lifted out, two hinged
+# hypothesis plates, a search query narrowing itself, a finding with the literature in
+# orbit around it, a thesis pressed into one page, and a graduation-project board.
+
+def _rng(seed):
+    import random
+    return random.Random(seed)
+
+
+def tangle(c, cx, cy, r, seed=11, color=None, loops=19, alpha=165):
+    """A ball of scribbled thread: overlapping rotated ellipse outlines, plus loose ends.
+    Reads as 'many scattered notes' at thumbnail size without ever leaving its circle."""
+    g = _rng(seed)
+    col = rgb(color or C["muted"])[:3] + (alpha,)
+    for _ in range(loops):
+        a = g.uniform(0, math.pi)
+        ra = g.uniform(0.42, 0.99) * r
+        rb = g.uniform(0.14, 0.52) * r
+        ox, oy = g.uniform(-0.12, 0.12) * r, g.uniform(-0.12, 0.12) * r
+        pts = []
+        for k in range(49):
+            th = k / 48 * 2 * math.pi
+            px, py = ra * math.cos(th), rb * math.sin(th)
+            pts.append((cx + ox + px * math.cos(a) - py * math.sin(a),
+                        cy + oy + px * math.sin(a) + py * math.cos(a)))
+        c.line(pts, col, 2.2)
+    for k in range(5):                      # loose ends poking out of the ball
+        a = g.uniform(0, 2 * math.pi)
+        x0, y0 = cx + r * 0.86 * math.cos(a), cy + r * 0.86 * math.sin(a)
+        x1, y1 = cx + r * 1.17 * math.cos(a), cy + r * 1.16 * math.sin(a)
+        c.line([(x0, y0), ((x0 + x1) / 2 + g.uniform(-9, 9), (y0 + y1) / 2 + g.uniform(-9, 9)),
+                (x1, y1)], col, 2.2)
+
+
+# ------------------------------------------------------------------ E1 notes -> one question
+def problem_knot(p):
+    """The research problem: a ball of scattered reading pulled through one criterion and coming
+    out as a single researchable question."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=100)
+    c.girih(alpha=26, cell=165, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, size=80, subw=940)
+
+    # the tangle, top left
+    cx, cy, r = 300, 628, 110
+    c.glow(cx, cy, 146, C["sand"], 120)
+    tangle(c, cx, cy, r, seed=p.get("seed", 11), loops=22, alpha=195)
+    chip(c, cx, 766, p["mess"], fit(p["mess"], 380, 26, 800), fill=C["sand"], fg=C["ink"], padx=22, h=50)
+
+    # the criterion it is pulled through
+    ry = 866
+    dashed(c, [(cx, 796), (cx, ry - 58)], color=C["gold_dk"], width=3, dash=11, gap=8)
+    c.ring(cx, ry, 56, 9, stops=GOLD, angle=40, shadow=True)
+    c.star8(cx, ry, 24, gradient=GOLD_SOFT)
+    c.star8(cx, ry, 9, fill=C["ivory"])
+    c.text((cx + 78, ry), p["filter"], fit(p["filter"], 300, 27, 900), fill=C["gold_dk"], anchor="lm")
+
+    # the single question that comes out
+    c.line([(cx, ry + 54), (cx, 940)], C["gold"], 7)
+    c.shape("round", [70, 944, 620, 1070], gradient=[C["forest"], C["emerald"]], angle=20, radius=20,
+            shadow=dict(offset=(0, 14), blur=26, alpha=90, color="#6B5C3A"))
+    c.text((596, 978), p["q_label"], font("cairo", 24, 800), fill=C["gold_lt"], anchor="ra")
+    c.text((596, 1018), p["question"], fit(p["question"], 500, 30, 900), fill=C["ivory"], anchor="ra")
+
+    # the three tests a problem has to pass, right column under the head
+    for i, t in enumerate(p["tests"]):
+        yy = 530 + i * 74
+        c.star8(1006, yy, 13, gradient=GOLD_SOFT)
+        c.text((976, yy), t, fit(t, 400, 28, 800), fill=C["ink"], anchor="rm")
+
+    c.photo(p["photo"], cx=886, bottom=1150, height=404)
+    chip(c, 300, 1112, p["pill"], fit(p["pill"], 440, 27, 900), gradient=GOLD, fg=C["deep"],
+         padx=24, h=56, shadow=dict(offset=(0, 8), blur=16, alpha=75, color="#6B5C3A"))
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E2 population -> sample
+def sample_wedge(p):
+    """The whole population as a disc of respondents, with one wedge lifted clear of it:
+    the sample is a slice that carries the same mix, not a handful off the top."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=120)
+    c.girih(alpha=22, cell=170)
+    c.glow(400, 760, 330, C["jade"], 85)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, size=76, dark=True, subw=940)
+
+    cx, cy, r = 388, 764, 228
+    a0, a1 = -78, -18                     # the wedge: up and to the right of the disc
+    mid = math.radians((a0 + a1) / 2)
+    ox, oy = 34 * math.cos(mid), 34 * math.sin(mid)
+
+    # the population: a hex field of small dots, the wedge's own dots lifted with it
+    def in_wedge(ang):
+        return a0 <= ang <= a1
+
+    step = 25.5
+    row = 0
+    yy = cy - r + 10
+    while yy <= cy + r - 8:
+        xx = cx - r + 10 + (step / 2 if row % 2 else 0)
+        while xx <= cx + r - 8:
+            dx, dy = xx - cx, yy - cy
+            if dx * dx + dy * dy <= (r - 13) ** 2 and not in_wedge(math.degrees(math.atan2(dy, dx))):
+                c.shape("ellipse", [xx - 4.6, yy - 4.6, xx + 4.6, yy + 4.6],
+                        fill=(255, 255, 255, 120))
+            xx += step
+        yy += step * 0.866
+        row += 1
+
+    # the disc outline, with the wedge's bite taken out of it
+    c.arc_band(cx, cy, r, r - 3, a1, a0 + 360, fill=(255, 255, 255, 90))
+    c.line([(cx, cy), (cx + r * math.cos(math.radians(a0)), cy + r * math.sin(math.radians(a0)))],
+           (255, 255, 255, 70), 2)
+    c.line([(cx, cy), (cx + r * math.cos(math.radians(a1)), cy + r * math.sin(math.radians(a1)))],
+           (255, 255, 255, 70), 2)
+
+    # the lifted wedge itself
+    c.arc_band(cx + ox, cy + oy, r, 0, a0, a1, gradient=GOLD, angle=40,
+               shadow=dict(offset=(6, 12), blur=24, alpha=120, color="#000000"))
+    # the sample's own respondents, drawn on top of the foil so the slice is a slice of
+    # the same field rather than a blank wedge
+    row, yy = 0, cy - r + 10
+    while yy <= cy + r - 8:
+        xx = cx - r + 10 + (step / 2 if row % 2 else 0)
+        while xx <= cx + r - 8:
+            dx, dy = xx - cx, yy - cy
+            if dx * dx + dy * dy <= (r - 13) ** 2 and in_wedge(math.degrees(math.atan2(dy, dx))):
+                c.shape("ellipse", [xx + ox - 5, yy + oy - 5, xx + ox + 5, yy + oy + 5],
+                        fill=C["deep"], opacity=190)
+            xx += step
+        yy += step * 0.866
+        row += 1
+
+    lx = cx + ox + r * 0.60 * math.cos(mid)
+    ly = cy + oy + r * 0.60 * math.sin(mid)
+    chip(c, lx, ly, p["wedge"], fit(p["wedge"], 180, 30, 900), fill=C["deep"], fg=C["gold_lt"],
+         padx=22, h=58, shadow=dict(offset=(0, 6), blur=12, alpha=90, color="#000000"))
+
+    chip(c, 300, 1038, p["disc"], fit(p["disc"], 360, 27, 900), fill=(255, 255, 255, 30),
+         fg=C["ivory"], padx=24, h=56, outline=C["gold"], ow=2)
+
+    c.photo(p["photo"], cx=862, bottom=1150, height=556)
+
+    # the sampling methods, as one row of chips under the disc, laid out right to left
+    fw = font("cairo", 24, 800)
+    widths = [measure(t, fw)[0] + 38 for t in p["ways"]]
+    total = sum(widths) + 14 * (len(widths) - 1)
+    x = 60 + total
+    for t, wdt in zip(p["ways"], widths):
+        chip(c, x - wdt / 2, 1098, t, fw, fill=C["deep"], fg=C["gold_lt"], padx=19, h=50,
+             outline=C["gold_dk"], ow=1.6)
+        x -= wdt + 14
+
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E3 the two hypotheses
+def hypo_mirror(p):
+    """One question, two hinged plates: the null on the right, the alternative on the left,
+    and a gold axis between them. What decides is the significance value, not a preference."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=100)
+    c.girih(alpha=22, cell=168)
+    c.glow(540, 700, 380, C["jade"], 80)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_center(c, p, y0=162, size=62, maxw=940)
+
+    # the question both plates answer
+    c.shape("round", [230, 452, 850, 572], fill=(255, 255, 255, 26), radius=18,
+            outline=C["gold_dk"], width=2)
+    c.text((818, 484), p["q_label"], font("cairo", 23, 800), fill=C["gold_lt"], anchor="ra")
+    c.text((818, 524), p["question"], fit(p["question"], 550, 29, 800), fill=C["ivory"], anchor="ra")
+
+    # the axis the two plates hang on
+    c.line([(540, 580), (540, 998)], C["gold_dk"], 4)
+    c.diamond(540, 612, 13, gradient=GOLD_SOFT)
+    c.diamond(540, 998, 9, fill=C["gold_dk"])
+
+    plates = [
+        dict(box=(566, 640, 1012, 944), lit=False, d=p["null"]),      # right: H0
+        dict(box=(68, 640, 514, 944), lit=True, d=p["alt"]),          # left: H1
+    ]
+    for pl in plates:            # the hinge arms first, so they run behind the plates
+        x0, y0, x1, y1 = pl["box"]
+        c.line([(x1 if pl["lit"] else x0, (y0 + y1) / 2), (540, (y0 + y1) / 2)], C["gold_dk"], 3)
+    for pl in plates:
+        x0, y0, x1, y1 = pl["box"]
+        d = pl["d"]
+        if pl["lit"]:
+            c.shape("round", [x0, y0, x1, y1], gradient=GOLD, angle=35, radius=20,
+                    shadow=dict(offset=(0, 14), blur=28, alpha=130, color="#000000"))
+            tag_fg, head_fg, body_fg = C["gold_lt"], C["deep"], C["deep"]
+            tag_bg, reads_fg = C["deep"], C["deep"]
+        else:
+            c.shape("round", [x0, y0, x1, y1], fill=(255, 255, 255, 20), radius=20,
+                    outline=C["gold_dk"], width=2)
+            tag_fg, head_fg, body_fg = C["deep"], C["gold_lt"], C["mint"]
+            tag_bg, reads_fg = C["gold_lt"], C["gold"]
+        cxp = (x0 + x1) / 2
+        chip(c, cxp, y0 + 44, d["code"], font("latin", 26), fill=tag_bg, fg=tag_fg, padx=24, h=54)
+        c.text((cxp, y0 + 104), d["name"], fit(d["name"], 380, 31, 900), fill=head_fg, anchor="ma")
+        yy = y0 + 156
+        for ln in d["lines"]:
+            c.text((cxp, yy), ln, fit(ln, 390, 26, 700), fill=body_fg, anchor="ma")
+            yy += 40
+        hrule(c, x0 + 46, x1 - 46, yy + 10, color=reads_fg, width=1.4, opacity=130)
+        c.text((cxp, yy + 24), d["reads"], fit(d["reads"], 376, 23, 800), fill=reads_fg, anchor="ma")
+
+    c.shape("round", [150, 1020, 930, 1104], fill=(255, 255, 255, 18), radius=16,
+            outline=C["gold_dk"], width=1.6)
+    c.text((540, 1062), p["decides"], fit(p["decides"], 700, 28, 800), fill=C["gold_lt"], anchor="mm")
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E4 the search itself
+def query_builder(p):
+    """The literature search as an instrument: one query line with its operators in gold,
+    and the result count narrowing from a field nobody can read to a set that can be."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=95)
+    c.girih(alpha=24, cell=160, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, size=76, subw=940)
+
+    # the query field
+    x0, y0, x1, y1 = 70, 514, 1010, 636
+    c.shape("round", [x0, y0, x1, y1], fill="#FFFFFF", radius=20,
+            shadow=dict(offset=(0, 14), blur=26, alpha=85, color="#6B5C3A"))
+    c.shape("round", [x0, y0, x1, y1], outline=GOLD, width=2.4, radius=20, angle=20)
+    # magnifier at the reading end (right, the way Arabic starts)
+    gx, gy = x1 - 62, (y0 + y1) / 2
+    c.ring(gx, gy, 25, 6, stops=GOLD, angle=40)
+    c.line([(gx - 17, gy + 17), (gx - 32, gy + 32)], C["gold_dk"], 7)
+    # the query, token by token, laid right to left
+    fq = font("cairo", 27, 800)
+    fo = font("latin", 24)
+    x = x1 - 108
+    for tok in p["query"]:
+        if tok["kind"] == "op":
+            w = measure(tok["t"], fo)[0] + 30
+            c.shape("round", [x - w, gy - 24, x, gy + 24], fill=C["gold_dk"], radius=10)
+            c.text((x - w / 2, gy + 1), tok["t"], fo, fill=C["ivory"], anchor="mm")
+        else:
+            w = measure(tok["t"], fq)[0] + 34
+            c.shape("round", [x - w, gy - 27, x, gy + 27], fill=C["sand"], radius=12)
+            c.text((x - w / 2, gy + 1), tok["t"], fq, fill=C["ink"], anchor="mm")
+        x -= w + 12
+
+    # what the query does to the count
+    c.text((1010, 684), p["count_from"], font("cairo", 27, 800), fill=C["muted"], anchor="rm")
+    c.line([(690, 684), (610, 684)], C["gold"], 4)
+    c.tri(598, 684, 12, color=C["gold"], rot=180)
+    c.text((566, 684), p["count_to"], font("cairo", 31, 900), fill=C["forest"], anchor="rm")
+
+    # the three operators, each with what it does to the set
+    for i, op in enumerate(p["ops"]):
+        yy = 744 + i * 88
+        c.shape("round", [70, yy - 34, 620, yy + 34], fill="#FFFFFF", radius=14,
+                shadow=dict(offset=(0, 6), blur=12, alpha=55, color="#6B5C3A"))
+        chip(c, 548, yy, op["t"], font("latin", 21), fill=C["forest"], fg=C["gold_lt"], padx=18, h=44)
+        c.text((468, yy), op["does"], fit(op["does"], 360, 26, 800), fill=C["ink"], anchor="rm")
+
+    # the databases the query is run against
+    fdb = font("latin", 22)
+    x = 620
+    for db in p["dbs"]:
+        w = measure(db, fdb)[0] + 36
+        c.shape("round", [x - w, 970, x, 1024], fill=C["sand"], radius=16, outline=C["gold_dk"], width=1.4)
+        c.text((x - w / 2, 998), db, fdb, fill=C["gold_dk"], anchor="mm")
+        x -= w + 12
+
+    c.photo(p["photo"], cx=862, bottom=1150, height=430)
+    chip(c, 340, 1088, p["pill"], fit(p["pill"], 470, 27, 900), gradient=GOLD, fg=C["deep"],
+         padx=24, h=56, shadow=dict(offset=(0, 8), blur=16, alpha=75, color="#6B5C3A"))
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E5 the finding in orbit
+def finding_orbit(p):
+    """Your result at the centre, the earlier studies in orbit around it. Agreeing,
+    disagreeing and untouched are three different jobs -- all three need an explanation."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=115)
+    c.girih(alpha=22, cell=172)
+    c.glow(540, 744, 360, C["jade"], 90)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_center(c, p, y0=166, size=62, maxw=940)
+
+    ccx, ccy, rx, ry = 540, 744, 300, 250
+    # the orbit the studies sit on -- an ellipse, so the one below the finding still clears
+    # the pill and the gold rule at the foot of the design
+    c.shape("ellipse", [ccx - rx, ccy - ry, ccx + rx, ccy + ry],
+            outline=[C["gold_dk"], C["gold"], C["gold_dk"]], width=2, angle=30)
+
+    # the three earlier-study cards, each wired back to the centre
+    for s in p["studies"]:
+        a = math.radians(s["ang"])
+        sx, sy = ccx + rx * math.cos(a), ccy + ry * math.sin(a)
+        c.line([(ccx + 176 * math.cos(a), ccy + 118 * math.sin(a)), (sx, sy)], C["gold_dk"], 3)
+        wdt, hgt = 316, 128
+        bx0, by0 = sx - wdt / 2, sy - hgt / 2
+        bx0 = min(max(bx0, 66), W - 66 - wdt)
+        c.shape("round", [bx0, by0, bx0 + wdt, by0 + hgt], fill=(255, 255, 255, 26), radius=16,
+                outline=C["gold_dk"], width=2,
+                shadow=dict(offset=(0, 10), blur=20, alpha=100, color="#000000"))
+        c.text((bx0 + wdt - 22, by0 + 40), s["t"], fit(s["t"], 268, 27, 900), fill=C["ivory"], anchor="rm")
+        c.text((bx0 + wdt - 22, by0 + 88), s["job"], fit(s["job"], 268, 23, 700), fill=C["mint"], anchor="rm")
+        chip(c, bx0 + 42, by0 + 8, s["tag"], font("cairo", 20, 900), gradient=GOLD_SOFT, fg=C["deep"],
+             padx=16, h=40)
+
+    # the finding itself
+    c.shape("ellipse", [ccx - 182, ccy - 124, ccx + 182, ccy + 124], gradient=GOLD_SOFT, angle=40,
+            shadow=dict(offset=(0, 16), blur=30, alpha=140, color="#000000"))
+    c.shape("ellipse", [ccx - 166, ccy - 108, ccx + 166, ccy + 108], outline=C["deep"], width=3)
+    c.text((ccx, ccy - 32), p["centre"], fit(p["centre"], 280, 44, 900), fill=C["deep"], anchor="mm")
+    hrule(c, ccx - 118, ccx + 118, ccy + 12, color=C["gold_dk"], width=1.6, opacity=150)
+    c.text((ccx, ccy + 44), p["centre_sub"], fit(p["centre_sub"], 290, 23, 800), fill=C["deep"],
+           anchor="mm")
+
+    chip(c, 540, 1098, p["pill"], fit(p["pill"], 740, 28, 900), gradient=GOLD, fg=C["deep"],
+         padx=28, h=58, shadow=dict(offset=(0, 8), blur=16, alpha=100, color="#000000"))
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E6 the thesis pressed flat
+def abstract_press(p):
+    """Two hundred pages under a gold press, coming out as one page. What survives the
+    pressing is exactly the five things an abstract has to carry."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["forest"]], angle=105)
+    c.girih(alpha=20, cell=175)
+    c.glow(300, 700, 300, C["jade"], 70)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, size=72, dark=True, subw=940)
+
+    # the press plate, bearing down
+    c.shape("round", [96, 544, 508, 590], gradient=GOLD, angle=0, radius=10,
+            shadow=dict(offset=(0, 12), blur=22, alpha=130, color="#000000"))
+    for x in (168, 302, 436):
+        c.shape("rect", [x - 7, 504, x + 7, 544], fill=C["gold_dk"])
+        c.tri(x, 608, 13, color=C["gold"], rot=90)
+
+    # the thesis: a squeezed stack of sheets
+    top, sheets = 628, 13
+    for i in range(sheets):
+        yy = top + i * 12
+        inset = 10 + abs(i - sheets / 2) * 0.8
+        c.shape("rect", [132 + inset, yy, 472 - inset, yy + 9], fill=(251, 248, 241, 230 - i * 4))
+    c.text((472, top + sheets * 12 + 24), p["stack_label"], fit(p["stack_label"], 330, 25, 800),
+           fill=C["mint"], anchor="ra")
+
+    # what comes out: one page
+    py0 = 846
+    c.shape("round", [132, py0, 472, py0 + 178], fill=C["ivory"], radius=12,
+            shadow=dict(offset=(0, 14), blur=26, alpha=130, color="#000000"))
+    c.shape("rect", [132, py0, 472, py0 + 8], gradient=GOLD, angle=0)
+    c.text((448, py0 + 48), p["page_title"], fit(p["page_title"], 290, 26, 900), fill=C["forest"],
+           anchor="ra")
+    for i in range(5):
+        yy = py0 + 86 + i * 20
+        c.shape("rect", [156 + (0 if i < 4 else 90), yy, 448, yy + 6], fill=C["sand"])
+    chip(c, 302, py0 + 216, p["one_page"], fit(p["one_page"], 320, 26, 900), gradient=GOLD,
+         fg=C["deep"], padx=24, h=54)
+
+    # the five things that must survive the pressing
+    for i, t in enumerate(p["parts"]):
+        yy = 544 + i * 104
+        c.shape("round", [556, yy - 40, 1012, yy + 40], fill=(255, 255, 255, 22), radius=15,
+                outline=C["gold_dk"], width=1.6)
+        c.shape("ellipse", [954, yy - 24, 1002, yy + 24], gradient=GOLD_SOFT, angle=45)
+        c.text((978, yy + 1), str(i + 1), font("latin", 24), fill=C["deep"], anchor="mm")
+        c.text((934, yy + 1), t, fit(t, 350, 27, 800), fill=C["ivory"], anchor="rm")
+
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ E7 the project board
+def project_easel(p):
+    """The graduation project as the board it is defended from: three panels on an easel,
+    and the student standing beside the work rather than behind it."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=100)
+    c.girih(alpha=26, cell=162, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, size=74, subw=940)
+
+    bx0, by0, bx1, by1 = 70, 516, 644, 1032
+    # the easel legs, behind the board
+    for (lx0, lx1) in ((150, 108), (564, 606)):
+        c.line([(lx0, by1 - 40), (lx1, 1136)], C["gold_dk"], 9)
+    c.line([(140, 1078), (574, 1078)], C["gold_dk"], 7)
+
+    c.shape("round", [bx0, by0, bx1, by1], fill=C["cream"], radius=16,
+            shadow=dict(offset=(0, 18), blur=32, alpha=95, color="#6B5C3A"))
+    c.gold_frame([bx0 + 10, by0 + 10, bx1 - 10, by1 - 10], radius=12, inset=11, corners=True)
+    c.shape("round", [bx0 + 34, by0 + 34, bx1 - 34, by0 + 106], gradient=[C["forest"], C["emerald"]],
+            angle=0, radius=12)
+    c.text(((bx0 + bx1) / 2, by0 + 70), p["board"], fit(p["board"], 460, 30, 900), fill=C["gold_lt"],
+           anchor="mm")
+
+    for i, s in enumerate(p["panels"]):
+        yy = by0 + 150 + i * 122
+        c.shape("round", [bx0 + 34, yy, bx1 - 34, yy + 104], fill="#FFFFFF", radius=12,
+                shadow=dict(offset=(0, 5), blur=11, alpha=50, color="#6B5C3A"))
+        c.shape("ellipse", [bx1 - 96, yy + 26, bx1 - 44, yy + 78], gradient=GOLD_SOFT, angle=45)
+        c.text((bx1 - 70, yy + 53), str(i + 1), font("latin", 25), fill=C["deep"], anchor="mm")
+        c.text((bx1 - 116, yy + 40), s["t"], fit(s["t"], 360, 27, 900), fill=C["forest"], anchor="rm")
+        c.text((bx1 - 116, yy + 78), s["d"], fit(s["d"], 380, 22, 700), fill=C["muted"], anchor="rm")
+
+    c.photo(p["photo"], cx=856, bottom=1150, height=596)
+    chip(c, 330, 1102, p["pill"], fit(p["pill"], 470, 27, 900), gradient=GOLD, fg=C["deep"],
+         padx=24, h=56, shadow=dict(offset=(0, 8), blur=16, alpha=75, color="#6B5C3A"))
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+TEMPLATES.update({
+    "problem_knot": problem_knot,
+    "sample_wedge": sample_wedge,
+    "hypo_mirror": hypo_mirror,
+    "query_builder": query_builder,
+    "finding_orbit": finding_orbit,
+    "abstract_press": abstract_press,
+    "project_easel": project_easel,
+})

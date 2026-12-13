@@ -1731,6 +1731,148 @@ def sprite_journalslot(e):
     return _finish(img)
 
 
+
+# ------------------------------------------------------------------ batch-08 sprites (week 8)
+# The scattered-reading ball, the criterion sieve it is pulled through, the single question
+# that comes out, the three ways a finding meets the literature, and the card that asks why.
+
+def sprite_knotball(e):
+    """A ball of scribbled thread: twenty scattered notes before any of them is a question."""
+    import random
+    r = e.get("r", 200)
+    w = h = r * 2
+    img, m = canvas(w, h)
+    d = ImageDraw.Draw(img)
+    g = random.Random(e.get("seed", 7))
+    cx = cy = m + r * SS
+    col = rgb(e.get("color", C["muted"]))[:3] + (int(e.get("alpha", 185)),)
+    for _ in range(e.get("loops", 21)):
+        a = g.uniform(0, math.pi)
+        ra, rb = g.uniform(0.42, 0.97) * r, g.uniform(0.14, 0.52) * r
+        ox, oy = g.uniform(-0.11, 0.11) * r, g.uniform(-0.11, 0.11) * r
+        pts = []
+        for k in range(49):
+            th = k / 48 * 2 * math.pi
+            px, py = ra * math.cos(th), rb * math.sin(th)
+            pts.append((cx + (ox + px * math.cos(a) - py * math.sin(a)) * SS,
+                        cy + (oy + px * math.sin(a) + py * math.cos(a)) * SS))
+        d.line(pts, fill=col, width=int(2.4 * SS), joint="curve")
+    for _ in range(5):
+        a = g.uniform(0, 2 * math.pi)
+        x0, y0 = cx + r * 0.86 * math.cos(a) * SS, cy + r * 0.86 * math.sin(a) * SS
+        x1, y1 = cx + r * 1.0 * math.cos(a) * SS, cy + r * 1.0 * math.sin(a) * SS
+        d.line([(x0, y0), (x1, y1)], fill=col, width=int(2.4 * SS))
+    return _finish(img)
+
+
+def sprite_sieve(e):
+    """The criterion a research topic is pulled through: a heavy gold ring with three
+    diamonds set in its rim, and one cord running through it from top to bottom."""
+    r = e.get("r", 170)
+    w = h = r * 2 + 40
+    img, m = canvas(w, h)
+    d = ImageDraw.Draw(img)
+    cx = cy = m + (r + 20) * SS
+    cord = rgb(e.get("cord", C["gold_dk"]))
+    d.line([(cx, m), (cx, cy - r * SS)], fill=cord, width=int(9 * SS))
+    d.line([(cx, cy + r * SS), (cx, m + h * SS)], fill=rgb(C["gold"]), width=int(13 * SS))
+    ring = Image.new("L", img.size, 0)
+    dr = ImageDraw.Draw(ring)
+    dr.ellipse([cx - r * SS, cy - r * SS, cx + r * SS, cy + r * SS], fill=255)
+    dr.ellipse([cx - (r - 26) * SS, cy - (r - 26) * SS, cx + (r - 26) * SS, cy + (r - 26) * SS], fill=0)
+    drop_shadow(img, ring, alpha=0.45, blur=16, dy=10)
+    fill_mask(img, ring, None, GOLD, 40)
+    for k in range(3):
+        a = math.radians(-90 + k * 120)
+        dx, dy_ = cx + (r - 13) * math.cos(a) * SS, cy + (r - 13) * math.sin(a) * SS
+        q = 14 * SS
+        d.polygon([(dx, dy_ - q), (dx + q, dy_), (dx, dy_ + q), (dx - q, dy_)], fill=rgb(C["deep"]))
+    return _finish(img)
+
+
+def sprite_qplate(e):
+    """The one question that survives the sieve: a label, the question, a gold spine."""
+    w, h = e.get("w", 860), e.get("h", 180)
+    img, m = rrect(w, h, 22, gradient=[C["forest"], C["emerald"], C["deep"]], angle=20,
+                   outline=GOLD, ow=2.4)
+    d = ImageDraw.Draw(img)
+    spine = Image.new("L", img.size, 0)
+    ImageDraw.Draw(spine).rounded_rectangle(
+        [m + (w - 16) * SS, m + 18 * SS, m + (w - 6) * SS, m + (h - 18) * SS], radius=5 * SS, fill=255)
+    fill_mask(img, spine, None, GOLD, 90)
+    lab = e.get("label", "")
+    xr = m + (w - 44) * SS
+    d.text((xr, m + 54 * SS), lab, font=rfit(lab, w - 110, 25, 800), fill=rgb(C["gold_lt"]),
+           anchor="rm", **_kw(lab))
+    q = e["q"]
+    d.text((xr, m + 118 * SS), q, font=rfit(q, w - 110, e.get("size", 36), 900),
+           fill=rgb(C["ivory"]), anchor="rm", **_kw(q))
+    return _finish(img)
+
+
+def sprite_casecard(e):
+    """One way a finding can meet the literature: a tag, what happened, and the job it sets."""
+    w, h = e.get("w", 860), e.get("h", 168)
+    lit = bool(e.get("lit"))
+    if lit:
+        img, m = rrect(w, h, 18, gradient=GOLD_SOFT, angle=35, outline=C["gold_dk"], ow=2)
+        head, body, tag_bg, tag_fg = C["deep"], C["forest"], C["deep"], C["gold_lt"]
+    else:
+        img, m = rrect(w, h, 18, fill="#FFFFFF", outline=C["sand"], ow=2)
+        head, body, tag_bg, tag_fg = C["forest"], C["muted"], C["forest"], C["gold_lt"]
+    d = ImageDraw.Draw(img)
+    tag = e.get("tag", "")
+    ft = rfit(tag, 190, 24, 900)
+    l, t, r, b = ft.getbbox(tag, **_kw(tag))
+    pw = (r - l) + 44 * SS
+    tx = m + (w - 30) * SS - pw / 2
+    tm = Image.new("L", img.size, 0)
+    ImageDraw.Draw(tm).rounded_rectangle([tx - pw / 2, m + 26 * SS, tx + pw / 2, m + 80 * SS],
+                                         radius=27 * SS, fill=255)
+    fill_mask(img, tm, tag_bg)
+    d.text((tx, m + 53 * SS), tag, font=ft, fill=rgb(tag_fg), anchor="mm", **_kw(tag))
+    xr = tx - pw / 2 - 26 * SS
+    ttl = e["title"]
+    d.text((xr, m + 56 * SS), ttl, font=rfit(ttl, w - 300, 30, 900), fill=rgb(head),
+           anchor="rm", **_kw(ttl))
+    job = e.get("job", "")
+    d.text((m + (w - 30) * SS, m + (h - 44) * SS), job, font=rfit(job, w - 70, 25, 700),
+           fill=rgb(body), anchor="rm", **_kw(job))
+    return _finish(img)
+
+
+def sprite_whycard(e):
+    """The card that asks why: a gold disc carrying the question, and under it the four
+    places an unexpected result usually comes from."""
+    w, h = e.get("w", 860), e.get("h", 520)
+    img, m = rrect(w, h, 22, fill="#0A2619", outline=C["gold_dk"], ow=2)
+    d = ImageDraw.Draw(img)
+    rr = 62
+    dx, dy_ = m + (w - 30 - rr) * SS, m + (30 + rr) * SS
+    disc = Image.new("L", img.size, 0)
+    ImageDraw.Draw(disc).ellipse([dx - rr * SS, dy_ - rr * SS, dx + rr * SS, dy_ + rr * SS], fill=255)
+    fill_mask(img, disc, None, GOLD, 45)
+    why = e.get("why", "لماذا؟")
+    d.text((dx, dy_), why, font=rfit(why, rr * 1.6, 34, 900), fill=rgb(C["deep"]),
+           anchor="mm", **_kw(why))
+    lead = e.get("lead", "")
+    if lead:
+        d.text((m + (w - 30 - rr * 2 - 26) * SS, dy_), lead,
+               font=rfit(lead, w - rr * 2 - 110, 28, 800), fill=rgb(C["gold_lt"]),
+               anchor="rm", **_kw(lead))
+    rows = e.get("rows", [])
+    top = m + (30 + rr * 2 + 26) * SS
+    rowh = (h - 30 - rr * 2 - 26 - 30) / max(len(rows), 1)
+    for i, t in enumerate(rows):
+        yy = top + (i + 0.5) * rowh * SS
+        q = 11 * SS
+        qx = m + (w - 42) * SS
+        d.polygon([(qx, yy - q), (qx + q, yy), (qx, yy + q), (qx - q, yy)], fill=rgb(C["gold"]))
+        d.text((qx - 32 * SS, yy), t, font=rfit(t, w - 120, 28, 800), fill=rgb(C["mint"]),
+               anchor="rm", **_kw(t))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -1753,6 +1895,8 @@ SPRITES = {
     "critrow": sprite_critrow, "forkboard": sprite_forkboard,
     "testplate": sprite_testplate, "shelfrow": sprite_shelfrow,
     "cutmap": sprite_cutmap, "journalslot": sprite_journalslot,
+    "knotball": sprite_knotball, "sieve": sprite_sieve, "qplate": sprite_qplate,
+    "casecard": sprite_casecard, "whycard": sprite_whycard,
 }
 
 

@@ -43,7 +43,10 @@ BOX_TYPES = {"phone", "proof", "snap",
              # asa batch-07: the selection instruments -- each is read whole, so each is
              # checked whole (the junction, the locked criterion row, the verdict plate,
              # the shelf of bound theses, the cut map and the journal slot)
-             "critrow", "forkboard", "testplate", "shelfrow", "cutmap", "journalslot"}
+             "critrow", "forkboard", "testplate", "shelfrow", "cutmap", "journalslot",
+             # asa batch-08: the single question, the three ways a finding meets the
+             # literature, and the card that asks why -- each is read whole
+             "qplate", "casecard", "whycard"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 
