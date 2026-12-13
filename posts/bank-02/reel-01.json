@@ -1,0 +1,296 @@
+{
+ "title": "عيّنتك تمثّل مجتمعك؟",
+ "service": "الإرشاد في المنهجية: العيّنة وحجمها",
+ "format": "a population of people in three groups; a magnifying lens sweeps the crowd and picks the same share from each group; the sample gathers below",
+ "music": {
+  "mood": "focus",
+  "bpm": 100
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 1,
+  "t": 6.6
+ },
+ "scenes": [
+  {
+   "bg": "dark",
+   "dur": 2.8,
+   "glow": "#9627C4",
+   "shake": [
+    {
+     "t": 0.55,
+     "amp": 20
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 110,
+     "x": 540,
+     "y": 345,
+     "t": 0.0,
+     "anim": "fade",
+     "dur": 0.15,
+     "hud": true
+    },
+    {
+     "type": "text",
+     "text": "كم مشاركاً",
+     "font": "kufi",
+     "size": 104,
+     "x": 540,
+     "y": 540,
+     "t": 0.0,
+     "anim": "pop",
+     "shadow": true,
+     "wght": 900,
+     "dur": 0.28
+    },
+    {
+     "type": "text",
+     "text": "تحتاج في عيّنتك؟",
+     "font": "kufi",
+     "size": 88,
+     "x": 540,
+     "y": 690,
+     "t": 0.15,
+     "anim": "slam",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "السؤال الأشهر في الفصل الثالث",
+     "font": "almarai-xb",
+     "size": 42,
+     "x": 540,
+     "y": 840,
+     "t": 1.0,
+     "anim": "up",
+     "shadow": true,
+     "color": "#E9DDF0"
+    }
+   ]
+  },
+  {
+   "bg": "dark",
+   "dur": 7.6,
+   "glow": "#C86BF0",
+   "cut": true,
+   "sfx": [
+    {
+     "t": 1.2,
+     "kind": "scan"
+    },
+    {
+     "t": 5.2,
+     "kind": "whoosh"
+    }
+   ],
+   "elements": [
+    {
+     "type": "text",
+     "text": "العيّنة الجيدة تمثّل المجتمع",
+     "font": "kufi",
+     "size": 54,
+     "x": 540,
+     "y": 330,
+     "t": 0.0,
+     "anim": "wipe",
+     "shadow": true,
+     "wght": 900,
+     "dur": 0.6
+    },
+    {
+     "type": "crowd",
+     "x": 540,
+     "y": 700,
+     "w": 840,
+     "h": 520,
+     "cols": 10,
+     "rows": 9,
+     "size": 50,
+     "every": 5,
+     "groups": [
+      [
+       "#E8457E",
+       3
+      ],
+      [
+       "#FFC21A",
+       3
+      ],
+      [
+       "#8FD3FF",
+       3
+      ]
+     ],
+     "t": 0.2,
+     "lens": {
+      "t": 1.2,
+      "dur": 3.6
+     },
+     "lens_r": 80,
+     "gather": {
+      "t": 5.2,
+      "x": 540,
+      "y": 1070,
+      "cols": 18,
+      "dx": 52,
+      "dy": 84
+     }
+    },
+    {
+     "type": "pill",
+     "text": "من كل فئة.. بنسبتها في المجتمع",
+     "size": 34,
+     "x": 540,
+     "y": 1170,
+     "t": 6.0,
+     "anim": "pop",
+     "gradient": "warm",
+     "fg": "#1E1A22"
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 3.8,
+   "glow": "#E8457E",
+   "elements": [
+    {
+     "type": "text",
+     "text": "حجم العيّنة يتحدّد بثلاثة أسئلة",
+     "font": "kufi",
+     "size": 54,
+     "x": 540,
+     "y": 360,
+     "t": 0.0,
+     "anim": "up",
+     "shadow": true,
+     "wght": 900
+    },
+    {
+     "type": "pill",
+     "text": "كم حجم مجتمع الدراسة؟",
+     "size": 40,
+     "x": 540,
+     "y": 540,
+     "t": 0.35,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "ما هامش الخطأ المقبول؟",
+     "size": 40,
+     "x": 540,
+     "y": 660,
+     "t": 0.6,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "ما مستوى الثقة المطلوب؟",
+     "size": 40,
+     "x": 540,
+     "y": 780,
+     "t": 0.85,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "text",
+     "text": "ثم المعادلة أو جدول تحديد العيّنة المناسب",
+     "font": "almarai-xb",
+     "size": 38,
+     "x": 540,
+     "y": 930,
+     "t": 1.4,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    }
+   ],
+   "cut": true
+  },
+  {
+   "bg": "light",
+   "dur": 3.6,
+   "glow": "#E8457E",
+   "shake": [
+    {
+     "t": 1.2,
+     "amp": 18
+    }
+   ],
+   "sfx": [
+    {
+     "t": 1.22,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 190,
+     "x": 540,
+     "y": 400,
+     "t": 0.0,
+     "anim": "pop"
+    },
+    {
+     "type": "text",
+     "text": "نراجع معك منهجية عيّنتك",
+     "font": "kufi",
+     "size": 62,
+     "x": 540,
+     "y": 610,
+     "t": 0.2,
+     "anim": "up",
+     "shadow": false,
+     "wght": 900,
+     "color": "#1E1A22"
+    },
+    {
+     "type": "text",
+     "text": "احجز جلسة إرشادية",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 715,
+     "t": 0.4,
+     "anim": "up",
+     "shadow": false,
+     "color": "#9627C4"
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.05,
+     "x": 540,
+     "y": 900,
+     "t": 0.85,
+     "anim": "slam",
+     "dur": 0.36
+    },
+    {
+     "type": "burst",
+     "x": 540,
+     "y": 900,
+     "r": 300,
+     "color": "#FFC21A",
+     "t": 1.2
+    }
+   ],
+   "cut": true
+  }
+ ],
+ "caption": "👥 كم مشاركاً تحتاج في عيّنتك؟\n\nالعدد وحده لا يكفي، المهم أن تمثّل العيّنة المجتمع. إذا كان مجتمعك من فئات مختلفة (تخصصات، مراحل، مدن) فالعيّنة الطبقية تأخذ من كل فئة بنسبتها فيه.\n\n✅ حجم العيّنة يتحدّد بثلاثة أسئلة:\n1️⃣ كم حجم مجتمع الدراسة؟\n2️⃣ ما هامش الخطأ الذي تقبله؟\n3️⃣ ما مستوى الثقة المطلوب؟\nثم تستخدم المعادلة أو جدول تحديد العيّنة المناسب، وتذكره في الفصل الثالث.\n\n💡 إذا احتجت من يراجع معك منهجية عيّنتك، نسعد بإرشادك في جلسة استشارية.\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #منهجية_البحث #العينة #البحث_العلمي #نصائح_للباحثين #الدراسات_العليا #رسائل_ماجستير",
+ "brand": "manhajiya"
+}

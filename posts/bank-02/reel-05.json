@@ -1,0 +1,255 @@
+{
+ "title": "Q1 أم Q4؟",
+ "service": "النشر العلمي: ماذا تعني أرباع Scopus",
+ "format": "journals as bars of impact rain in, sort themselves tallest-first and split into four equal quartiles that light up Q1..Q4",
+ "music": {
+  "mood": "steady",
+  "bpm": 92
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 1,
+  "t": 6.8
+ },
+ "scenes": [
+  {
+   "bg": "light",
+   "dur": 2.6,
+   "glow": "#C86BF0",
+   "elements": [
+    {
+     "type": "logo",
+     "width": 110,
+     "x": 540,
+     "y": 345,
+     "t": 0.0,
+     "anim": "fade",
+     "dur": 0.15,
+     "hud": true
+    },
+    {
+     "type": "text",
+     "text": "Q1 أم Q4؟",
+     "font": "kufi",
+     "size": 120,
+     "x": 540,
+     "y": 560,
+     "t": 0.0,
+     "anim": "slam",
+     "shadow": false,
+     "wght": 900,
+     "color": "#1E1A22",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "ماذا يعني الربع فعلاً؟",
+     "font": "almarai-xb",
+     "size": 50,
+     "x": 540,
+     "y": 720,
+     "t": 0.5,
+     "anim": "up",
+     "shadow": false,
+     "color": "#9627C4"
+    }
+   ]
+  },
+  {
+   "bg": "dark",
+   "dur": 8.2,
+   "glow": "#9627C4",
+   "cut": true,
+   "sfx": [
+    {
+     "t": 0.4,
+     "kind": "riffle"
+    },
+    {
+     "t": 2.2,
+     "kind": "whoosh"
+    },
+    {
+     "t": 3.8,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "text",
+     "text": "مجلات التخصص الواحد",
+     "font": "kufi",
+     "size": 52,
+     "x": 540,
+     "y": 330,
+     "t": 0.0,
+     "anim": "wipe",
+     "shadow": true,
+     "wght": 900,
+     "dur": 0.6
+    },
+    {
+     "type": "text",
+     "text": "مرتّبة حسب معامل التأثير",
+     "font": "almarai-xb",
+     "size": 40,
+     "x": 540,
+     "y": 420,
+     "t": 0.3,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    },
+    {
+     "type": "sortbars",
+     "x": 540,
+     "y": 760,
+     "w": 880,
+     "h": 520,
+     "n": 40,
+     "seed": 5,
+     "t": 0.4,
+     "sort_t": 2.2,
+     "split_t": 3.8,
+     "label_dy": 64,
+     "label_size": 54,
+     "qcolors": [
+      "#1FAF5A",
+      "#FFC21A",
+      "#F28C28",
+      "#E8457E"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "كل ربع = ربع مجلات التخصص",
+     "font": "kufi",
+     "size": 46,
+     "x": 540,
+     "y": 1200,
+     "t": 5.0,
+     "anim": "pop",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm"
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 3.6,
+   "glow": "#E8457E",
+   "elements": [
+    {
+     "type": "text",
+     "text": "اختر الربع الذي يناسب بحثك",
+     "font": "kufi",
+     "size": 58,
+     "x": 540,
+     "y": 420,
+     "t": 0.0,
+     "anim": "up",
+     "shadow": true,
+     "wght": 900
+    },
+    {
+     "type": "text",
+     "text": "ومتطلبات ترقيتك.. لا الأعلى فقط",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 540,
+     "t": 0.3,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    },
+    {
+     "type": "pill",
+     "text": "Scopus Q1 / Q2 / Q3 / Q4",
+     "size": 40,
+     "x": 540,
+     "y": 720,
+     "t": 0.7,
+     "anim": "pop",
+     "fname": "latin",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    }
+   ],
+   "cut": true
+  },
+  {
+   "bg": "light",
+   "dur": 3.6,
+   "glow": "#E8457E",
+   "shake": [
+    {
+     "t": 1.2,
+     "amp": 18
+    }
+   ],
+   "sfx": [
+    {
+     "t": 1.22,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 190,
+     "x": 540,
+     "y": 400,
+     "t": 0.0,
+     "anim": "pop"
+    },
+    {
+     "type": "text",
+     "text": "نرشدك في اختيار المجلة",
+     "font": "kufi",
+     "size": 62,
+     "x": 540,
+     "y": 610,
+     "t": 0.2,
+     "anim": "up",
+     "shadow": false,
+     "wght": 900,
+     "color": "#1E1A22"
+    },
+    {
+     "type": "text",
+     "text": "ونراجع بحثك معك قبل الإرسال",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 715,
+     "t": 0.4,
+     "anim": "up",
+     "shadow": false,
+     "color": "#9627C4"
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.05,
+     "x": 540,
+     "y": 900,
+     "t": 0.85,
+     "anim": "slam",
+     "dur": 0.36
+    },
+    {
+     "type": "burst",
+     "x": 540,
+     "y": 900,
+     "r": 300,
+     "color": "#FFC21A",
+     "t": 1.2
+    }
+   ],
+   "cut": true
+  }
+ ],
+ "caption": "📊 Q1 أم Q4؟ ماذا يعني الربع فعلاً؟\n\nتُرتّب Scopus مجلات كل تخصص حسب معامل التأثير، ثم تقسمها إلى أربعة أرباع متساوية: Q1 أعلى ربع، وQ4 الربع الأخير. والتصنيف داخل التخصص نفسه، فقد تكون المجلة Q1 في تخصص وQ2 في آخر.\n\n✅ قبل اختيار المجلة:\n1️⃣ تحقّق من ربعها في تخصصك تحديداً\n2️⃣ راجع متطلبات جامعتك أو لجنة الترقية\n3️⃣ اقرأ نطاق المجلة وتعليمات المؤلفين\n4️⃣ اختر الربع الذي يناسب بحثك، لا الأعلى فقط\n\n💡 نسعد بإرشادك في اختيار المجلة المناسبة ومراجعة بحثك قبل الإرسال.\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #سكوبس #Scopus #النشر_العلمي #الترقية_الأكاديمية #نصائح_للباحثين #البحث_العلمي",
+ "brand": "manhajiya"
+}

@@ -1,0 +1,379 @@
+{
+ "title": "توثيقك صحيح؟",
+ "service": "التدقيق والتنسيق: التوثيق وفق APA 7",
+ "format": "a citation as word blocks: in the wrong order they shake red, then reorder themselves and settle green — in-text first, then the reference-list entry",
+ "music": {
+  "mood": "spark",
+  "bpm": 112
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 1,
+  "t": 7.0
+ },
+ "scenes": [
+  {
+   "bg": "dark",
+   "dur": 2.6,
+   "glow": "#9627C4",
+   "shake": [
+    {
+     "t": 0.5,
+     "amp": 22
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 110,
+     "x": 540,
+     "y": 345,
+     "t": 0.0,
+     "anim": "fade",
+     "dur": 0.15,
+     "hud": true
+    },
+    {
+     "type": "text",
+     "text": "توثيقك صحيح؟",
+     "font": "kufi",
+     "size": 108,
+     "x": 540,
+     "y": 560,
+     "t": 0.0,
+     "anim": "slam",
+     "shadow": true,
+     "wght": 900,
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "خطأ صغير تلاحظه اللجنة فوراً",
+     "font": "almarai-xb",
+     "size": 46,
+     "x": 540,
+     "y": 720,
+     "t": 0.55,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 7.6,
+   "glow": "#E8457E",
+   "cut": true,
+   "sfx": [
+    {
+     "t": 1.5,
+     "kind": "tap"
+    },
+    {
+     "t": 2.6,
+     "kind": "snap"
+    },
+    {
+     "t": 4.7,
+     "kind": "tap"
+    },
+    {
+     "t": 5.8,
+     "kind": "snap"
+    }
+   ],
+   "elements": [
+    {
+     "type": "pill",
+     "text": "APA 7",
+     "size": 34,
+     "x": 540,
+     "y": 345,
+     "t": 0.0,
+     "anim": "pop",
+     "fname": "latin",
+     "fg": "#FFD45C",
+     "outline": "#FFD45C"
+    },
+    {
+     "type": "text",
+     "text": "داخل المتن",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 470,
+     "t": 0.2,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFFFFF"
+    },
+    {
+     "type": "tokens",
+     "x": 540,
+     "y": 590,
+     "size": 40,
+     "gap": 8,
+     "items": [
+      {
+       "text": ")",
+       "padx": 14
+      },
+      {
+       "text": "العتيبي،"
+      },
+      {
+       "text": "2021،"
+      },
+      {
+       "text": "ص. 45"
+      },
+      {
+       "text": "(",
+       "padx": 14
+      }
+     ],
+     "states": [
+      {
+       "t": 0.4,
+       "order": [
+        0,
+        2,
+        3,
+        1,
+        4
+       ]
+      },
+      {
+       "t": 1.5,
+       "order": [
+        0,
+        2,
+        3,
+        1,
+        4
+       ],
+       "style": "wrong"
+      },
+      {
+       "t": 2.5,
+       "order": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "style": "right"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "في قائمة المراجع",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 790,
+     "t": 3.1,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFFFFF"
+    },
+    {
+     "type": "tokens",
+     "x": 540,
+     "y": 910,
+     "size": 32,
+     "gap": 8,
+     "items": [
+      {
+       "text": "العتيبي، م."
+      },
+      {
+       "text": "(2021)."
+      },
+      {
+       "text": "عنوان الكتاب."
+      },
+      {
+       "text": "اسم الناشر."
+      }
+     ],
+     "states": [
+      {
+       "t": 3.4,
+       "order": [
+        2,
+        0,
+        3,
+        1
+       ]
+      },
+      {
+       "t": 4.6,
+       "order": [
+        2,
+        0,
+        3,
+        1
+       ],
+       "style": "wrong"
+      },
+      {
+       "t": 5.7,
+       "order": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "style": "right"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "المؤلف ← السنة ← العنوان ← الناشر",
+     "font": "almarai-xb",
+     "size": 40,
+     "x": 540,
+     "y": 1100,
+     "t": 6.3,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    }
+   ]
+  },
+  {
+   "bg": "light",
+   "dur": 3.6,
+   "glow": "#C86BF0",
+   "elements": [
+    {
+     "type": "text",
+     "text": "قاعدة لا تُنسى",
+     "font": "kufi",
+     "size": 62,
+     "x": 540,
+     "y": 380,
+     "t": 0.0,
+     "anim": "up",
+     "shadow": false,
+     "wght": 900,
+     "color": "#1E1A22"
+    },
+    {
+     "type": "text",
+     "text": "كل اقتباس في المتن",
+     "font": "kufi",
+     "size": 56,
+     "x": 540,
+     "y": 540,
+     "t": 0.25,
+     "anim": "up",
+     "shadow": false,
+     "wght": 900,
+     "color": "#9627C4"
+    },
+    {
+     "type": "text",
+     "text": "له مرجعه في القائمة.. والعكس",
+     "font": "kufi",
+     "size": 50,
+     "x": 540,
+     "y": 650,
+     "t": 0.45,
+     "anim": "up",
+     "shadow": false,
+     "wght": 900,
+     "color": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "وطابق الأسماء والسنوات حرفاً بحرف",
+     "size": 36,
+     "x": 540,
+     "y": 810,
+     "t": 0.9,
+     "anim": "pop",
+     "gradient": "ring"
+    }
+   ],
+   "cut": true
+  },
+  {
+   "bg": "dark",
+   "dur": 3.6,
+   "glow": "#9627C4",
+   "shake": [
+    {
+     "t": 1.2,
+     "amp": 18
+    }
+   ],
+   "sfx": [
+    {
+     "t": 1.22,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 190,
+     "x": 540,
+     "y": 400,
+     "t": 0.0,
+     "anim": "pop"
+    },
+    {
+     "type": "text",
+     "text": "نراجع توثيقك وتنسيقك",
+     "font": "kufi",
+     "size": 62,
+     "x": 540,
+     "y": 610,
+     "t": 0.2,
+     "anim": "up",
+     "shadow": true,
+     "wght": 900,
+     "color": "#FFFFFF"
+    },
+    {
+     "type": "text",
+     "text": "وفق APA 7 ودليل جامعتك",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 715,
+     "t": 0.4,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.05,
+     "x": 540,
+     "y": 900,
+     "t": 0.85,
+     "anim": "slam",
+     "dur": 0.36
+    },
+    {
+     "type": "burst",
+     "x": 540,
+     "y": 900,
+     "r": 300,
+     "color": "#FFC21A",
+     "t": 1.2
+    }
+   ],
+   "cut": true
+  }
+ ],
+ "caption": "📚 توثيقك صحيح؟ خطأ صغير في التوثيق تلاحظه اللجنة من الصفحة الأولى.\n\n✅ في المتن وفق APA 7: (اسم العائلة، السنة، ص. رقم الصفحة) عند الاقتباس المباشر، مثل: (العتيبي، 2021، ص. 45)\n✅ في قائمة المراجع: المؤلف ← (السنة). ← عنوان الكتاب. ← الناشر.\n✅ كل اقتباس في المتن له مرجعه في القائمة، وكل مرجع في القائمة مذكور في المتن\n✅ طابق الأسماء والسنوات بين المتن والقائمة حرفاً بحرف\n\n💡 نسعد بمراجعة توثيقك وتنسيقك معك وفق APA 7 ودليل جامعتك.\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #APA7 #التوثيق #قائمة_المراجع #البحث_العلمي #نصائح_للباحثين #الدراسات_العليا",
+ "brand": "manhajiya"
+}

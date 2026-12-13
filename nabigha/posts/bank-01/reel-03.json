@@ -1,0 +1,305 @@
+{
+ "title": "دليل جامعتك هو المفتاح",
+ "service": "المراجعة والتنسيق وفق دليل الجامعة",
+ "format": "a key whose teeth are cut one by one (each tooth a requirement of the university's thesis guide) slides into a hexagonal lock and turns it",
+ "music": {
+  "mood": "bound",
+  "bpm": 94
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 1,
+  "t": 7.6
+ },
+ "scenes": [
+  {
+   "bg": "purple",
+   "dur": 2.8,
+   "glow": "#2F6BFF",
+   "shake": [
+    {
+     "t": 0.55,
+     "amp": 20
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 110,
+     "x": 540,
+     "y": 365,
+     "t": 0.0,
+     "anim": "fade",
+     "dur": 0.15,
+     "hud": true
+    },
+    {
+     "type": "text",
+     "text": "رسالتك رجعت",
+     "font": "kufi",
+     "size": 104,
+     "x": 540,
+     "y": 560,
+     "t": 0.0,
+     "anim": "pop",
+     "shadow": true,
+     "wght": 900,
+     "dur": 0.28
+    },
+    {
+     "type": "text",
+     "text": "بملاحظات شكلية؟",
+     "font": "kufi",
+     "size": 92,
+     "x": 540,
+     "y": 710,
+     "t": 0.15,
+     "anim": "slam",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "الهوامش، التوثيق، ترتيب الفصول..",
+     "font": "almarai-xb",
+     "size": 42,
+     "x": 540,
+     "y": 860,
+     "t": 0.9,
+     "anim": "up",
+     "shadow": true,
+     "color": "#A9CCFF"
+    }
+   ]
+  },
+  {
+   "bg": "dark",
+   "dur": 8.6,
+   "glow": "#2F6BFF",
+   "cut": true,
+   "sfx": [
+    {
+     "t": 1.0,
+     "kind": "key"
+    },
+    {
+     "t": 1.7,
+     "kind": "key"
+    },
+    {
+     "t": 2.4,
+     "kind": "key"
+    },
+    {
+     "t": 3.1,
+     "kind": "key"
+    },
+    {
+     "t": 5.0,
+     "kind": "whoosh"
+    },
+    {
+     "t": 6.0,
+     "kind": "latch"
+    },
+    {
+     "t": 6.45,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "text",
+     "text": "دليل جامعتك هو المفتاح",
+     "font": "kufi",
+     "size": 58,
+     "x": 540,
+     "y": 330,
+     "t": 0.0,
+     "anim": "wipe",
+     "shadow": true,
+     "wght": 900,
+     "dur": 0.6
+    },
+    {
+     "type": "keylock",
+     "y": 640,
+     "t": 0.2,
+     "key_x": -10,
+     "len": 500,
+     "lock_x": 900,
+     "lock_r": 165,
+     "travel": 130,
+     "label_x": 540,
+     "label_y": 880,
+     "label_dy": 82,
+     "teeth": [
+      {
+       "t": 1.0,
+       "label": "ترتيب الفصول"
+      },
+      {
+       "t": 1.7,
+       "label": "الهوامش والخطوط"
+      },
+      {
+       "t": 2.4,
+       "label": "أسلوب التوثيق"
+      },
+      {
+       "t": 3.1,
+       "label": "صفحات البداية"
+      }
+     ],
+     "insert_t": 5.0,
+     "turn_t": 6.0
+    },
+    {
+     "type": "text",
+     "text": "ابدأ من دليل جامعتك نفسه",
+     "font": "kufi",
+     "size": 54,
+     "x": 540,
+     "y": 1000,
+     "t": 6.6,
+     "anim": "pop",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm"
+    },
+    {
+     "type": "text",
+     "text": "فتقلّ الملاحظات الشكلية",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 1110,
+     "t": 7.0,
+     "anim": "up",
+     "shadow": true,
+     "color": "#A9CCFF"
+    }
+   ]
+  },
+  {
+   "bg": "light",
+   "dur": 3.4,
+   "glow": "#8FB8FF",
+   "elements": [
+    {
+     "type": "text",
+     "text": "لكل جامعة في السعودية",
+     "font": "kufi",
+     "size": 56,
+     "x": 540,
+     "y": 400,
+     "t": 0.0,
+     "anim": "up",
+     "shadow": false,
+     "wght": 900,
+     "color": "#0D1A33"
+    },
+    {
+     "type": "text",
+     "text": "والخليج دليلها الخاص",
+     "font": "kufi",
+     "size": 56,
+     "x": 540,
+     "y": 500,
+     "t": 0.2,
+     "anim": "up",
+     "shadow": false,
+     "wght": 900,
+     "color": "#1B3A8F"
+    },
+    {
+     "type": "text",
+     "text": "اقرأه قبل أن تبدأ الفصل الأول",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 650,
+     "t": 0.6,
+     "anim": "up",
+     "shadow": false,
+     "color": "#0D1A33"
+    }
+   ],
+   "cut": true
+  },
+  {
+   "bg": "purple",
+   "dur": 3.6,
+   "glow": "#2F6BFF",
+   "shake": [
+    {
+     "t": 1.2,
+     "amp": 18
+    }
+   ],
+   "sfx": [
+    {
+     "t": 1.22,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 190,
+     "x": 540,
+     "y": 400,
+     "t": 0.0,
+     "anim": "pop"
+    },
+    {
+     "type": "text",
+     "text": "نراجع رسالتك وفق دليل جامعتك",
+     "font": "kufi",
+     "size": 62,
+     "x": 540,
+     "y": 610,
+     "t": 0.2,
+     "anim": "up",
+     "shadow": true,
+     "wght": 900,
+     "color": "#FFFFFF"
+    },
+    {
+     "type": "text",
+     "text": "تدقيق لغوي وتنسيق ومطابقة التوثيق",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 715,
+     "t": 0.4,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.05,
+     "x": 540,
+     "y": 900,
+     "t": 0.85,
+     "anim": "slam",
+     "dur": 0.36
+    },
+    {
+     "type": "burst",
+     "x": 540,
+     "y": 900,
+     "r": 300,
+     "color": "#8FB8FF",
+     "t": 1.2
+    }
+   ],
+   "cut": true
+  }
+ ],
+ "caption": "🔑 رسالتك رجعت بملاحظات شكلية؟\n\nلكل جامعة في السعودية والخليج دليلها في كتابة الرسائل، وأكثر الملاحظات الشكلية تأتي من تجاوزه، لا من ضعف المحتوى.\n\n✅ قبل أن تبدأ، استخرج من دليل جامعتك:\n1️⃣ ترتيب الفصول وعناوينها\n2️⃣ الهوامش والخطوط والمسافات\n3️⃣ أسلوب التوثيق المعتمد (APA أو غيره)\n4️⃣ صفحات البداية: الغلاف، الإقرار، الملخّصان، الفهارس\n\n💡 نسعد بمراجعة رسالتك معك وفق دليل جامعتك: تدقيق لغوي، وتنسيق، ومطابقة التوثيق.\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962777034598\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962777034598\n\n#المؤسسة_النابغة #دليل_الجامعة #تنسيق_الرسالة #التدقيق_اللغوي #الدراسات_العليا #طلاب_السعودية #البحث_العلمي",
+ "brand": "nabigha"
+}

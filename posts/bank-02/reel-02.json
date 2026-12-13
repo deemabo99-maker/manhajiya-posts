@@ -1,0 +1,416 @@
+{
+ "title": "استبيانك ثابت؟",
+ "service": "أدوات الدراسة وتحكيمها: الثبات (ألفا كرونباخ)",
+ "format": "a reliability dial: the needle stalls in the red, one weak item is struck out of the scale, and the needle swings into the green with the readout counting",
+ "music": {
+  "mood": "rise",
+  "bpm": 104
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 1,
+  "t": 7.2
+ },
+ "scenes": [
+  {
+   "bg": "purple",
+   "dur": 2.6,
+   "glow": "#E8457E",
+   "shake": [
+    {
+     "t": 0.5,
+     "amp": 22
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 110,
+     "x": 540,
+     "y": 345,
+     "t": 0.0,
+     "anim": "fade",
+     "dur": 0.15,
+     "hud": true
+    },
+    {
+     "type": "text",
+     "text": "استبيانك ثابت؟",
+     "font": "kufi",
+     "size": 112,
+     "x": 540,
+     "y": 560,
+     "t": 0.0,
+     "anim": "slam",
+     "shadow": true,
+     "wght": 900,
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "اسأل ألفا كرونباخ",
+     "font": "almarai-xb",
+     "size": 54,
+     "x": 540,
+     "y": 720,
+     "t": 0.5,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    }
+   ]
+  },
+  {
+   "bg": "dark",
+   "dur": 8.0,
+   "glow": "#9627C4",
+   "cut": true,
+   "sfx": [
+    {
+     "t": 1.0,
+     "kind": "rise"
+    },
+    {
+     "t": 2.9,
+     "kind": "tap"
+    },
+    {
+     "t": 4.2,
+     "kind": "pen"
+    },
+    {
+     "t": 5.6,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "pill",
+     "text": "مثال توضيحي",
+     "size": 32,
+     "x": 540,
+     "y": 345,
+     "t": 0.1,
+     "anim": "fade",
+     "fg": "#FFD45C",
+     "outline": "#FFD45C"
+    },
+    {
+     "type": "gauge",
+     "x": 540,
+     "y": 800,
+     "r": 320,
+     "t": 0.2,
+     "zones": [
+      [
+       0,
+       0.6,
+       "#E8457E"
+      ],
+      [
+       0.6,
+       0.7,
+       "#F28C28"
+      ],
+      [
+       0.7,
+       1.0,
+       "#1FAF5A"
+      ]
+     ],
+     "ticks": [
+      0,
+      0.5,
+      0.7,
+      1
+     ],
+     "keys": [
+      [
+       0.3,
+       0.0
+      ],
+      [
+       1.3,
+       0.52
+      ],
+      [
+       4.8,
+       0.52
+      ],
+      [
+       5.6,
+       0.81
+      ]
+     ],
+     "read_dy": 118,
+     "read_size": 70
+    },
+    {
+     "type": "pill",
+     "text": "ثبات ضعيف",
+     "size": 36,
+     "x": 540,
+     "y": 1030,
+     "t": 1.6,
+     "anim": "pop",
+     "bg": "#E8457E",
+     "fg": "#FFFFFF",
+     "out": 5.3
+    },
+    {
+     "type": "pill",
+     "text": "ثبات مقبول",
+     "size": 36,
+     "x": 540,
+     "y": 1030,
+     "t": 5.7,
+     "anim": "pop",
+     "bg": "#1FAF5A",
+     "fg": "#FFFFFF"
+    },
+    {
+     "type": "pill",
+     "text": "ف1",
+     "size": 34,
+     "x": 860.0,
+     "y": 1120,
+     "t": 2.2,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "ف2",
+     "size": 34,
+     "x": 732.0,
+     "y": 1120,
+     "t": 2.27,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "ف3",
+     "size": 34,
+     "x": 604.0,
+     "y": 1120,
+     "t": 2.3400000000000003,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "ف4",
+     "size": 34,
+     "x": 476.0,
+     "y": 1120,
+     "t": 2.41,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "ف5",
+     "size": 34,
+     "x": 348.0,
+     "y": 1120,
+     "t": 2.4800000000000004,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "ف6",
+     "size": 34,
+     "x": 220.0,
+     "y": 1120,
+     "t": 2.5500000000000003,
+     "anim": "pop",
+     "bg": "#FFFFFF",
+     "fg": "#1E1A22"
+    },
+    {
+     "type": "pill",
+     "text": "ف4",
+     "size": 34,
+     "x": 476.0,
+     "y": 1120,
+     "t": 2.9,
+     "anim": "pop",
+     "bg": "#E8457E",
+     "fg": "#FFFFFF"
+    },
+    {
+     "type": "box",
+     "w": 118,
+     "h": 8,
+     "radius": 4,
+     "fill": "#FFFFFF",
+     "shadow": false,
+     "x": 476.0,
+     "y": 1120,
+     "t": 4.2,
+     "anim": "wipe",
+     "dur": 0.3
+    },
+    {
+     "type": "text",
+     "text": "فقرة ضعيفة الارتباط تُضعف الأداة كلها",
+     "font": "almarai-xb",
+     "size": 36,
+     "x": 540,
+     "y": 1215,
+     "t": 3.0,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C",
+     "out": 4.9
+    },
+    {
+     "type": "text",
+     "text": "حذفها أو إعادة صياغتها يرفع الثبات",
+     "font": "almarai-xb",
+     "size": 36,
+     "x": 540,
+     "y": 1215,
+     "t": 5.1,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    }
+   ]
+  },
+  {
+   "bg": "light",
+   "dur": 3.6,
+   "glow": "#C86BF0",
+   "elements": [
+    {
+     "type": "pill",
+     "text": "قاعدة عملية",
+     "size": 34,
+     "x": 540,
+     "y": 380,
+     "t": 0.0,
+     "anim": "pop",
+     "gradient": "ring"
+    },
+    {
+     "type": "text",
+     "text": "ألفا 0.70 فأعلى",
+     "font": "kufi",
+     "size": 80,
+     "x": 540,
+     "y": 540,
+     "t": 0.2,
+     "anim": "up",
+     "shadow": false,
+     "wght": 900,
+     "color": "#1E1A22"
+    },
+    {
+     "type": "text",
+     "text": "يُعدّ مقبولاً في أغلب الدراسات",
+     "font": "almarai-xb",
+     "size": 48,
+     "x": 540,
+     "y": 660,
+     "t": 0.4,
+     "anim": "up",
+     "shadow": false,
+     "color": "#9627C4"
+    },
+    {
+     "type": "text",
+     "text": "والتحكيم قبل التوزيع يحمي بياناتك",
+     "font": "almarai-xb",
+     "size": 40,
+     "x": 540,
+     "y": 800,
+     "t": 0.9,
+     "anim": "up",
+     "shadow": false,
+     "color": "#1E1A22"
+    }
+   ],
+   "cut": true
+  },
+  {
+   "bg": "purple",
+   "dur": 3.6,
+   "glow": "#E8457E",
+   "shake": [
+    {
+     "t": 1.2,
+     "amp": 18
+    }
+   ],
+   "sfx": [
+    {
+     "t": 1.22,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 190,
+     "x": 540,
+     "y": 400,
+     "t": 0.0,
+     "anim": "pop"
+    },
+    {
+     "type": "text",
+     "text": "نراجع معك أداة دراستك",
+     "font": "kufi",
+     "size": 62,
+     "x": 540,
+     "y": 610,
+     "t": 0.2,
+     "anim": "up",
+     "shadow": true,
+     "wght": 900,
+     "color": "#FFFFFF"
+    },
+    {
+     "type": "text",
+     "text": "تحكيم الأداة وقراءة الثبات",
+     "font": "almarai-xb",
+     "size": 44,
+     "x": 540,
+     "y": 715,
+     "t": 0.4,
+     "anim": "up",
+     "shadow": true,
+     "color": "#FFD45C"
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.05,
+     "x": 540,
+     "y": 900,
+     "t": 0.85,
+     "anim": "slam",
+     "dur": 0.36
+    },
+    {
+     "type": "burst",
+     "x": 540,
+     "y": 900,
+     "r": 300,
+     "color": "#FFC21A",
+     "t": 1.2
+    }
+   ],
+   "cut": true
+  }
+ ],
+ "caption": "📏 استبيانك ثابت؟ اسأل ألفا كرونباخ.\n\nمعامل ألفا كرونباخ يقيس اتساق فقرات الأداة: هل تقيس الفقرات الشيء نفسه؟ والقيمة 0.70 فأعلى تُعدّ مقبولة في أغلب الدراسات.\n\n✅ إذا جاءت القيمة منخفضة:\n1️⃣ راجع عمود «ألفا عند حذف الفقرة» في مخرجات SPSS\n2️⃣ الفقرة التي يرتفع الثبات بحذفها غالباً ضعيفة الارتباط بالبقية\n3️⃣ أعد صياغتها أو احذفها، ثم أعد الحساب\n4️⃣ والأفضل: حكّم الأداة وجرّبها على عيّنة استطلاعية قبل التوزيع\n\n💡 نسعد بمراجعة أداة دراستك معك وتحكيمها قبل التطبيق.\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #ألفا_كرونباخ #الثبات #أدوات_الدراسة #الاستبانة #SPSS #نصائح_للباحثين",
+ "brand": "manhajiya"
+}

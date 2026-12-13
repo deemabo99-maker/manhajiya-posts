@@ -290,7 +290,10 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    a swooping arc), the paper-plane `flight` (Catmull-Rom route through waypoints, tangent heading + banking on turns, dashed
    contrail over a dotted planned route, waypoint pins that ripple green with a reply bubble as the plane passes, `land`),
    a `lock_x` follow camera that rides a route vertically only, moods ledger/flight and sfx ratchet/latch/key/plane/ping/fold
-   (batch-07).
+   (batch-07); and for reel bank 02 (`engine/bank02.py`, Dec 2026) the sampling `crowd` with a picking lens, the
+   reliability `gauge`, the jigsaw `puzzle` with an open gap, citation `tokens` that reorder, `sortbars` that sort and
+   split into quartiles, the decision `tree`, the scanning `radar` page, the `keylock`, the `honey` comb of flipping
+   cells and the data `sieve` gate; plus `engine/brands.py`, which re-skins the engine for المؤسسة النابغة.
    Formats used:
    batch-01 text cards + table; batch-02 chart drawing itself (statistics), journal cover
    assembling → stamp climax (Scopus); batch-03 document filling itself in → red-pen review →
