@@ -3346,7 +3346,7 @@ class Reel:
                 elif e.get("anim") == "iris":
                     self.sfx.append((t0, "whoosh"))
                 elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck", "book", "flap",
-                                   "odometer", "ledger", "flight", "formcard"):   # batch-04/05: scene-local (time, sfx) pairs
+                                   "odometer", "ledger", "flight", "formcard", "galton", "quiz"):   # batch-04/05: scene-local (time, sfx) pairs
                     self.sfx += [(sc["start"] + tt, kd) for tt, kd in DYNAMIC[e["type"]](e).times()]
                 if "press" in e:
                     self.sfx.append((sc["start"] + e["press"], "tap"))
@@ -3658,6 +3658,25 @@ def _sfx(out, sr, kind, t0):
         pt = np.arange(ln) / sr
         rng = np.random.default_rng(5)
         sig = 0.16 * np.exp(-pt * 14) * rng.standard_normal(ln) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * pt))
+    elif kind == "bead":     # batch-08: a bead drops into its bin — tiny glassy clink
+        ln = int(0.09 * sr)
+        pt = np.arange(ln) / sr
+        f0 = 2400 + 900 * ((t0 * 7.3) % 1.0)
+        sig = 0.05 * np.exp(-pt * 55) * np.sin(2 * np.pi * f0 * pt)
+    elif kind == "correct":  # batch-08: right answer — rising major arpeggio chime
+        ln = int(0.7 * sr)
+        pt = np.arange(ln) / sr
+        sig = np.zeros(ln)
+        for j, fr in enumerate((1046.5, 1318.5, 1568.0)):
+            s0 = int(j * 0.07 * sr)
+            sig[s0:] += 0.09 * np.exp(-pt[: ln - s0] * 6) * np.sin(2 * np.pi * fr * pt[: ln - s0])
+    elif kind == "buzz":     # batch-08: wrong answer — short low two-pulse buzz
+        ln = int(0.42 * sr)
+        pt = np.arange(ln) / sr
+        sq = np.sign(np.sin(2 * np.pi * 110 * pt))
+        gate = ((pt < 0.16) | ((pt > 0.22) & (pt < 0.38))).astype(float)
+        sig = 0.09 * sq * gate * np.exp(-pt * 2)
+        sig = np.convolve(sig, np.ones(6) / 6, mode="same")
     else:
         return
     ln = min(len(sig), n - p0)
@@ -3718,6 +3737,458 @@ def music(path, seconds, bpm=96, sr=44100, mood="calm", sfx=()):
         w.setsampwidth(2)
         w.setframerate(sr)
         w.writeframes(data)
+
+
+# ------------------------------------------------------------------ batch-08 elements
+# galton — a Galton board (quincunx): beads are released from a funnel, bounce left or right
+#          off every row of pegs and pile up in the bins until the pile *is* a bell curve; the
+#          normal curve then draws itself over the pile, the two rejection tails shade in, a
+#          mean line drops, and a gold "test statistic" bead falls into one tail on impact.
+#          A chart that draws itself out of its own data (statistics reel).
+# quiz   — a live multiple-choice card fired at the viewer: a draining timer bar, lettered
+#          options that slide in, a finger cursor that travels to an option and taps it, a wrong
+#          answer that turns red, gets crossed out and shakes, the right one that turns green,
+#          ticks and glows, the rest that dim, and an explanation line that wipes in under it.
+
+def _bin_color(k, n):
+    """Bin colour: the brand ring gradient folded so the centre is gold and the tails purple."""
+    u = abs(k - (n - 1) / 2) / ((n - 1) / 2)          # 0 centre .. 1 edge
+    cols = [_rgba(c) for c in (C["yellow"], C["orange"], C["pink"], C["magenta"], C["purple"])]
+    x = u * (len(cols) - 1)
+    i = min(int(x), len(cols) - 2)
+    f = x - i
+    return tuple(int(cols[i][j] + (cols[i + 1][j] - cols[i][j]) * f) for j in range(3)) + (255,)
+
+
+class DynGalton:
+    K = 2
+
+    def __init__(self, e):
+        self.e = e
+        self.rows = R = e.get("rows", 8)
+        self.nb = R + 1
+        self.dx = e.get("dx", 74)
+        self.dy = e.get("dy", 40)
+        self.br = e.get("br", 7)
+        self.cx = e.get("x", 540)
+        self.top = e.get("top", 460)                  # funnel mouth
+        self.peg0 = self.top + 70                     # first peg row
+        self.base = e.get("base", 1235)               # bin floor
+        counts = e.get("counts") or [1, 3, 10, 19, 24, 19, 10, 3, 1]
+        rng = np.random.default_rng(e.get("seed", 8))
+        balls = [k for k, n in enumerate(counts) for _ in range(n)]
+        rng.shuffle(balls)
+        self.n = len(balls)
+        t0, span = e.get("t", 0.2), e.get("span", 4.2)
+        self.balls = []
+        level = [0] * self.nb
+        for i, k in enumerate(balls):
+            steps = [1] * k + [0] * (R - k)
+            rng.shuffle(steps)
+            rel = t0 + span * (i / max(self.n - 1, 1)) ** 1.7     # a trickle, then a pour
+            self.balls.append(dict(k=k, steps=steps, rel=rel, lvl=level[k]))
+            level[k] += 1
+        self.row_t = e.get("row_t", 0.075)
+        self.counts = counts
+        W2 = self.dx * self.nb / 2 + 30
+        self.box = (self.cx - W2, self.top - 40, self.cx + W2, self.base + 14)
+        self._static = None
+        # the falling-time of one bead from release to rest
+        self.sigma = math.sqrt(R) / 2                  # binomial(R, .5) sd, in bins
+
+    def bin_x(self, k):
+        return self.cx + (k - (self.nb - 1) / 2) * self.dx
+
+    def stack_y(self, lvl):
+        return self.base - self.br - lvl * (2 * self.br + 0.6)
+
+    def ball_pos(self, b, t):
+        """(x, y, landed) of bead b at scene time t, or None before release."""
+        u = t - b["rel"]
+        if u < 0:
+            return None
+        R, rt = self.rows, self.row_t
+        enter = 0.12
+        if u < enter:                                  # out of the funnel
+            q = u / enter
+            return self.cx, self.top + (self.peg0 - 18 - self.top) * q * q, False
+        u -= enter
+        pos = 0.0                                      # offset in half-steps from centre
+        if u < R * rt:
+            r = int(u / rt)
+            q = (u - r * rt) / rt
+            for s in b["steps"][:r]:
+                pos += 1 if s else -1
+            nxt = 1 if b["steps"][r] else -1
+            x = self.cx + (pos + nxt * ease_out_cubic(q)) * self.dx / 2
+            y0 = self.peg0 - 18 + r * self.dy
+            y = y0 + self.dy * q - 16 * math.sin(math.pi * q)    # a little hop off each peg
+            return x, y, False
+        u -= R * rt
+        x = self.bin_x(b["k"])
+        ystart = self.peg0 - 18 + R * self.dy
+        yend = self.stack_y(b["lvl"])
+        fall = math.sqrt(max(yend - ystart, 1) / 2600.0)          # gravity
+        if u < fall:
+            q = u / fall
+            return x, ystart + (yend - ystart) * q * q, False
+        return x, yend, True
+
+    def land_time(self, b):
+        R = self.rows
+        ystart = self.peg0 - 18 + R * self.dy
+        return b["rel"] + 0.12 + R * self.row_t + math.sqrt(max(self.stack_y(b["lvl"]) - ystart, 1) / 2600.0)
+
+    def times(self):
+        out = [(self.land_time(b), "bead") for i, b in enumerate(self.balls) if i % 3 == 0]
+        e = self.e
+        if "curve" in e:
+            out.append((e["curve"], "rise"))
+        if "tails" in e:
+            out.append((e["tails"], "whoosh"))
+        if "marker" in e:
+            out.append((e["marker"]["t"] + e["marker"].get("fall", 0.55), "hit"))
+        return out
+
+    def _pegs(self):
+        if self._static is not None:
+            return self._static
+        k = self.K
+        x0, y0, x1, y1 = self.box
+        lay = Image.new("RGBA", (int((x1 - x0) * k), int((y1 - y0) * k)), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        X = lambda v: (v - x0) * k
+        Y = lambda v: (v - y0) * k
+        dark = self.e.get("ink", "light") == "light"
+        peg = (255, 255, 255, 235) if dark else rgb(C["plum"])[:3] + (235,)
+        line = (255, 255, 255, 70) if dark else rgb(C["plum"])[:3] + (70,)
+        # funnel
+        fw = 120
+        d.polygon([(X(self.cx - fw), Y(self.top - 34)), (X(self.cx + fw), Y(self.top - 34)),
+                   (X(self.cx + 16), Y(self.top + 26)), (X(self.cx - 16), Y(self.top + 26))],
+                  fill=(255, 255, 255, 38) if dark else rgb(C["purple"])[:3] + (40,),
+                  outline=line[:3] + (150,), width=3 * k)
+        for r in range(self.rows):
+            for j in range(r + 1):
+                px = self.cx + (j - r / 2) * self.dx
+                py = self.peg0 + r * self.dy
+                rr = 6.5 * k
+                d.ellipse([X(px) - rr, Y(py) - rr, X(px) + rr, Y(py) + rr], fill=peg)
+        # bin walls + floor
+        btop = self.peg0 + (self.rows - 1) * self.dy + 40
+        for j in range(self.nb + 1):
+            bx = self.cx + (j - self.nb / 2) * self.dx
+            d.line([(X(bx), Y(btop)), (X(bx), Y(self.base))], fill=line, width=2 * k)
+        d.line([(X(self.cx - self.nb / 2 * self.dx - 6), Y(self.base + 2)),
+                (X(self.cx + self.nb / 2 * self.dx + 6), Y(self.base + 2))], fill=peg, width=4 * k)
+        self._static = lay
+        return lay
+
+    def curve_pts(self):
+        peak = self.stack_y(max(self.counts) - 1) - self.br - 26
+        hgt = self.base - peak
+        pts = []
+        span = self.nb / 2 + 0.25
+        for i in range(121):
+            z = -span + 2 * span * i / 120
+            y = self.base - hgt * math.exp(-0.5 * (z / self.sigma) ** 2)
+            pts.append((self.cx + z * self.dx, y))
+        return pts
+
+    def draw(self, frame, t):
+        e = self.e
+        if t < e.get("show", 0):
+            return
+        k = self.K
+        x0, y0, x1, y1 = self.box
+        lay = self._pegs().copy()
+        d = ImageDraw.Draw(lay)
+        X = lambda v: (v - x0) * k
+        Y = lambda v: (v - y0) * k
+        # rejection tails (behind the beads)
+        if "tails" in e and t >= e["tails"]:
+            q = ease_out_cubic(clamp((t - e["tails"]) / 0.5))
+            zc = 1.96 * self.sigma
+            pts = self.curve_pts()
+            for side in (1, -1):
+                cp = [(X(px), Y(py)) for px, py in pts if side * (px - self.cx) / self.dx >= zc]
+                if not cp:
+                    continue
+                edge = self.cx + side * zc * self.dx
+                poly = [(cp[0][0], Y(self.base))] + cp + [(cp[-1][0], Y(self.base))]
+                d.polygon(poly, fill=rgb(C["pink"])[:3] + (int(120 * q),))
+                d.line([(X(edge), Y(self.base)), (X(edge), Y(self.base - 150))],
+                       fill=rgb(C["pink"])[:3] + (int(255 * q),), width=3 * k)
+        # beads
+        for b in self.balls:
+            p = self.ball_pos(b, t)
+            if p is None:
+                continue
+            bx, by, landed = p
+            col = _bin_color(b["k"], self.nb)
+            if not landed:
+                col = (255, 255, 255, 255) if e.get("ink", "light") == "light" else rgb(C["plum"])
+            rr = self.br * k
+            d.ellipse([X(bx) - rr, Y(by) - rr, X(bx) + rr, Y(by) + rr], fill=col)
+        # the normal curve draws itself on, left to right
+        if "curve" in e and t >= e["curve"]:
+            q = ease_out_cubic(clamp((t - e["curve"]) / e.get("curve_dur", 1.1)))
+            part, head = _partial(self.curve_pts(), q)
+            P = [(X(px), Y(py)) for px, py in part]
+            if len(P) > 1:
+                d.line(P, fill=(0, 0, 0, 60), width=12 * k, joint="curve")
+                d.line(P, fill=rgb(C["gold"]), width=7 * k, joint="curve")
+                if head and q < 1:
+                    hr = 11 * k
+                    d.ellipse([X(head[0]) - hr, Y(head[1]) - hr, X(head[0]) + hr, Y(head[1]) + hr],
+                              fill=(255, 255, 255, 255), outline=rgb(C["gold"]), width=4 * k)
+        # mean line drops from the peak
+        if "mean" in e and t >= e["mean"]:
+            q = ease_out_cubic(clamp((t - e["mean"]) / 0.45))
+            peak = self.curve_pts()[60][1]
+            yb = peak + (self.base - peak) * q
+            yy = peak
+            while yy < yb:
+                d.line([(X(self.cx), Y(yy)), (X(self.cx), Y(min(yy + 14, yb)))], fill=(255, 255, 255, 230), width=4 * k)
+                yy += 26
+        # the test statistic: a big gold bead falls into one tail
+        m = e.get("marker")
+        if m and t >= m["t"]:
+            fall = m.get("fall", 0.55)
+            z = m.get("z", 3.25) * self.sigma / 1.414 if m.get("scale_sd") else m.get("z", 3.25)
+            mx = self.cx + z * self.dx
+            ytop = self.top - 30
+            yend = self.base - 150 - 22
+            q = clamp((t - m["t"]) / fall)
+            my = ytop + (yend - ytop) * q * q
+            if q >= 1:                                  # settle bounce
+                u = t - m["t"] - fall
+                my = yend - 30 * math.exp(-u * 9) * abs(math.sin(u * 16))
+            rr = 22 * k
+            d.ellipse([X(mx) - rr * 1.6, Y(my) - rr * 1.6, X(mx) + rr * 1.6, Y(my) + rr * 1.6],
+                      fill=rgb(C["gold"])[:3] + (70,))
+            d.ellipse([X(mx) - rr, Y(my) - rr, X(mx) + rr, Y(my) + rr], fill=rgb(C["gold"]),
+                      outline=(255, 255, 255, 255), width=4 * k)
+            if q >= 1:
+                ring = clamp((t - m["t"] - fall) / 0.6)
+                if ring < 1:
+                    R2 = rr * (1.2 + 2.4 * ring)
+                    d.ellipse([X(mx) - R2, Y(my) - R2, X(mx) + R2, Y(my) + R2],
+                              outline=rgb(C["gold"])[:3] + (int(255 * (1 - ring)),), width=5 * k)
+        frame.alpha_composite(lay.resize((int(x1 - x0), int(y1 - y0)), Image.LANCZOS),
+                              (int(x0), int(y0)))
+
+
+class DynQuiz:
+    K = 2
+    LET = ["أ", "ب", "ج", "د"]
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = e.get("w", 920), e.get("h", 840)
+        self.x, self.y = e.get("x", 540), e.get("y", 815)
+        self.opt_h = e.get("opt_h", 96)
+        self.gap = e.get("gap", 20)
+        self.fq = font("kufi", e.get("q_size", 44), 900)
+        self.fo = font("almarai-xb", e.get("o_size", 33))
+        self.qlines = _wrap(e["question"], self.fq, (self.w - 110) * SS)
+        self.q_top = 120
+        self.opt_top = self.q_top + len(self.qlines) * e.get("q_lh", 66) + 34
+        self.picks = e.get("picks", [])               # [[t, index], ...]
+        self.correct = e.get("correct", 0)
+        self.reveal = e.get("reveal")                 # time the right answer is shown anyway
+        self._card = None
+
+    def opt_box(self, i):
+        x0 = self.x - self.w / 2 + 40
+        y0 = self.y - self.h / 2 + self.opt_top + i * (self.opt_h + self.gap)
+        return x0, y0, self.x + self.w / 2 - 40, y0 + self.opt_h
+
+    def times(self):
+        e, out = self.e, []
+        t0, td = e.get("timer", e.get("t", 0) + 0.3), e.get("timer_dur", 3.0)
+        stop = self.picks[0][0] if self.picks else t0 + td
+        tt = t0
+        while tt < min(stop, t0 + td):
+            out.append((tt, "clock"))
+            tt += 0.5
+        for i, _ in enumerate(e["options"]):
+            out.append((e.get("t", 0) + 0.25 + i * 0.12, "flick"))
+        for pt, idx in self.picks:
+            out.append((pt, "tap"))
+            out.append((pt + 0.08, "correct" if idx == self.correct else "buzz"))
+        if self.reveal is not None:
+            out.append((self.reveal, "correct"))
+        return out
+
+    def _base(self):
+        if self._card is not None:
+            return self._card
+        e, k = self.e, self.K
+        img, m = _round_rect((int(self.w), int(self.h)), 44, fill="#FFFFFF", shadow=True)
+        d = ImageDraw.Draw(img)
+        X = lambda v: m + v * k
+        # header chip
+        tag = e.get("tag", "سؤال")
+        ft = font("kufi", 26, 900)
+        tw = ft.getlength(tag, **_kw(tag)) / k
+        d.rounded_rectangle([X(self.w - 48 - tw - 44), X(34), X(self.w - 48), X(82)], radius=24 * k,
+                            fill=rgb(C["purple"]))
+        d.text((X(self.w - 48 - (tw + 44) / 2), X(58)), tag, font=ft, fill="#FFFFFF", anchor="mm", **_kw(tag))
+        side = e.get("side_tag")
+        if side:
+            fs = font("latin", 26)
+            d.text((X(52), X(58)), side, font=fs, fill=rgb(C["magenta"]), anchor="lm")
+        yq = self.q_top + 30
+        for ln in self.qlines:
+            d.text((X(self.w - 55), X(yq)), ln, font=self.fq, fill=rgb(C["ink"]), anchor="rm", **_kw(ln))
+            yq += e.get("q_lh", 66)
+        self._card = (img, m)
+        return self._card
+
+    def state(self, i, t):
+        """'idle' | 'wrong' | 'right' | 'dim' for option i."""
+        chosen = [(pt, idx) for pt, idx in self.picks if pt <= t]
+        right_at = None
+        for pt, idx in chosen:
+            if idx == self.correct:
+                right_at = pt
+        if self.reveal is not None and t >= self.reveal:
+            right_at = self.reveal if right_at is None else min(right_at, self.reveal)
+        if i == self.correct and right_at is not None:
+            return "right", t - right_at
+        for pt, idx in chosen:
+            if idx == i:
+                return "wrong", t - pt
+        if right_at is not None:
+            return "dim", t - right_at
+        return "idle", 0
+
+    def draw(self, frame, t):
+        e = self.e
+        t0 = e.get("t", 0)
+        if t < t0:
+            return
+        k = self.K
+        img, m = self._base()
+        card = img.copy()
+        d = ImageDraw.Draw(card)
+        X = lambda v: m + v * k
+        ox, oy = self.x - self.w / 2, self.y - self.h / 2
+        # timer bar
+        tt0, td = e.get("timer", t0 + 0.3), e.get("timer_dur", 3.0)
+        stop = min([pt for pt, _ in self.picks] or [1e9])
+        if self.reveal is not None:
+            stop = min(stop, self.reveal)
+        p = clamp((min(t, stop) - tt0) / td)
+        bx0, bx1, by = 52, self.w - 52, 100
+        d.rounded_rectangle([X(bx0), X(by - 6), X(bx1), X(by + 6)], radius=6 * k, fill=rgb(C["mist"]))
+        if p < 1:
+            # RTL: drains from the left edge towards the right
+            xl = bx0 + (bx1 - bx0) * p
+            col = rgb(C["pink"]) if p > 0.7 else rgb(C["orange"]) if p > 0.4 else rgb(C["green"])
+            d.rounded_rectangle([X(xl), X(by - 6), X(bx1), X(by + 6)], radius=6 * k, fill=col)
+        # options
+        for i, txt in enumerate(e["options"]):
+            appear = clamp((t - (t0 + 0.2 + i * 0.12)) / 0.35)
+            if appear <= 0:
+                continue
+            x0, y0, x1, y1 = self.opt_box(i)
+            x0, y0, x1, y1 = x0 - ox, y0 - oy, x1 - ox, y1 - oy
+            st, dt = self.state(i, t)
+            shift = (1 - ease_out_cubic(appear)) * 120
+            if st == "wrong" and dt < 0.5:
+                shift += 18 * math.sin(dt * 55) * (1 - dt / 0.5)
+            fill, ink, edge, badge, bink = "#F6F1FA", C["ink"], "#E5D9EE", C["purple"], "#FFFFFF"
+            if st == "right":
+                fill, ink, edge, badge = "#E3F7EA", "#0F5C2E", C["green"], C["green"]
+            elif st == "wrong":
+                fill, ink, edge, badge = "#FDE6EA", "#9B1C35", "#E5485F", "#E5485F"
+            elif st == "dim":
+                fill, ink, edge, badge, bink = "#F7F5F9", "#B9AFC2", "#EEE8F2", "#D9CFE1", "#FFFFFF"
+            pressed = 0
+            for pt, idx in self.picks:
+                if idx == i and 0 <= t - pt < 0.25:
+                    pressed = math.sin(math.pi * (t - pt) / 0.25)
+            ins = pressed * 8
+            a = int(255 * appear)
+            box = [X(x0 + shift + ins), X(y0 + ins / 2), X(x1 + shift - ins), X(y1 - ins / 2)]
+            d.rounded_rectangle(box, radius=26 * k, fill=_rgba(fill)[:3] + (a,), outline=_rgba(edge)[:3] + (a,),
+                                width=(5 if st in ("right", "wrong") else 3) * k)
+            # letter badge (right side, RTL)
+            cyy = (y0 + y1) / 2
+            bxc = x1 + shift - 52
+            r = 30
+            d.ellipse([X(bxc - r), X(cyy - r), X(bxc + r), X(cyy + r)], fill=_rgba(badge)[:3] + (a,))
+            mark = {"right": "✓", "wrong": "✕"}.get(st)
+            if mark:
+                d.text((X(bxc), X(cyy + 1)), mark, font=font("latin", 32), fill=(255, 255, 255, a), anchor="mm")
+            else:
+                d.text((X(bxc), X(cyy + 2)), self.LET[i], font=font("kufi", 28, 900), fill=_rgba(bink)[:3] + (a,),
+                       anchor="mm", **_kw(self.LET[i]))
+            fo, _ = _fit_font(txt, "almarai-xb", e.get("o_size", 33), x1 - x0 - 140)
+            d.text((X(bxc - 52), X(cyy + 1)), txt, font=fo, fill=_rgba(ink)[:3] + (a,), anchor="rm", **_kw(txt))
+            if st == "wrong":                                     # strike-through draws on
+                q = ease_out_cubic(clamp(dt / 0.3))
+                tw = fo.getlength(txt, **_kw(txt)) / k
+                xs = bxc - 52
+                d.line([(X(xs), X(cyy + 2)), (X(xs - tw * q), X(cyy + 2))], fill=(229, 72, 95, 255), width=4 * k)
+        # explanation wipes in under the options
+        ex = e.get("explain")
+        if ex and t >= ex["t"]:
+            q = ease_out_cubic(clamp((t - ex["t"]) / 0.5))
+            ye = self.opt_top + len(e["options"]) * (self.opt_h + self.gap) + 18
+            fe = font("almarai-bold", ex.get("size", 29))
+            lines = ex["lines"]
+            lay = Image.new("RGBA", card.size, (0, 0, 0, 0))
+            ld = ImageDraw.Draw(lay)
+            ld.rounded_rectangle([X(40), X(ye), X(self.w - 40), X(ye + 26 + 46 * len(lines))], radius=22 * k,
+                                 fill=rgb(C["plum"]))
+            for j, ln in enumerate(lines):
+                ld.text((X(self.w - 70), X(ye + 36 + 46 * j)), ln, font=fe,
+                        fill=rgb(C["gold"]) if j == 0 else (255, 255, 255, 255), anchor="rm", **_kw(ln))
+            # wipe from the right (RTL)
+            mask = Image.new("L", card.size, 0)
+            ImageDraw.Draw(mask).rectangle([X(self.w - (self.w) * q), 0, card.width, card.height], fill=255)
+            lay.putalpha(Image.fromarray((np.asarray(lay.getchannel("A"), dtype=np.uint16) *
+                                          np.asarray(mask, dtype=np.uint16) // 255).astype("uint8")))
+            card.alpha_composite(lay)
+        # finger cursor: travels in from below-left and taps each pick
+        for pt, idx in self.picks:
+            u = t - (pt - 0.45)
+            if u < 0 or t > pt + 0.6:
+                continue
+            x0, y0, x1, y1 = self.opt_box(idx)
+            tx, ty = (x0 + x1) / 2 + 120 - ox, (y0 + y1) / 2 - oy + 10
+            sx, sy = self.w * 0.25, self.h + 60
+            q = ease_out_cubic(clamp(u / 0.4))
+            fx, fy = sx + (tx - sx) * q, sy + (ty - sy) * q
+            al = int(255 * clamp((pt + 0.6 - t) / 0.2))
+            rr = 26 - (6 * math.sin(math.pi * clamp((t - pt) / 0.25)) if t >= pt else 0)
+            d.ellipse([X(fx - rr - 8), X(fy - rr - 8), X(fx + rr + 8), X(fy + rr + 8)], fill=(30, 26, 34, int(al * 0.25)))
+            d.ellipse([X(fx - rr), X(fy - rr), X(fx + rr), X(fy + rr)], fill=(255, 255, 255, al),
+                      outline=rgb(C["ink"])[:3] + (al,), width=4 * k)
+            if t >= pt:
+                rp = clamp((t - pt) / 0.45)
+                R2 = 26 + 70 * rp
+                d.ellipse([X(fx - R2), X(fy - R2), X(fx + R2), X(fy + R2)],
+                          outline=rgb(C["purple"])[:3] + (int(200 * (1 - rp)),), width=4 * k)
+        # card entrance: a quick pop
+        ap = clamp((t - t0) / e.get("dur", 0.3))
+        sc = 0.9 + 0.1 * ease_out_back(ap) if ap < 1 else 1.0
+        out = _finish(card)
+        if ap < 1:
+            out = _mul_alpha(out, clamp(ap * 2.5))
+        place(frame, out, self.x, self.y, 1.0, sc)
+
+
+DYNAMIC.update({"galton": DynGalton, "quiz": DynQuiz})
+MOODS.update({
+    # batch-08 — A dorian, playful and curious: Am - D - Am - G (beads falling into a pattern)
+    "chance": [[220.0, 261.63, 329.63], [146.83, 185.0, 220.0], [220.0, 261.63, 329.63], [196.0, 246.94, 293.66]],
+    # batch-08 — G major, quiz-show bright: G - Em - C - D (a question fired, answered)
+    "quiz": [[196.0, 246.94, 293.66], [164.81, 196.0, 246.94], [130.81, 164.81, 196.0], [146.83, 185.0, 220.0]],
+})
 
 
 # ------------------------------------------------------------------ main

@@ -1552,3 +1552,223 @@ TEMPLATES = {
     "route_timeline": route_timeline,
     "laptop_class": laptop_class,
 }
+
+
+# ------------------------------------------------------------------ batch-08
+def citation_anatomy(p):
+    """Light: one reference entry blown up to poster size and dissected — each part of the
+    APA line (author, year, title, journal + volume, pages) sits on its own coloured marker
+    band and is wired by a leader line to an Arabic label tag; three rule chips underneath."""
+    c = Canvas(C["paper"])
+    c.gradient_bg(["#FFFFFF", C["paper"], C["mist"]], angle=90)
+    c.glow(820, 640, 380, C["pink"], 40)
+    c.glow(240, 980, 360, C["purple"], 38)
+    c.dots(70, 1100, 6, 3, gap=22, color=C["purple"], alpha=90)
+    c.plus(1010, 300, color=C["ink"])
+    c.tri(70, 330, 18, color=C["orange"], rot=20)
+    c.logo(150, 112, 150)
+    c.text((W - 66, 40), p["title1"], font("kufi", 80, 900), fill=C["plum"], anchor="ra")
+    c.text((W - 66, 156), p["title2"], font("kufi", 62, 900), gradient=[C["magenta"], C["purple"], C["violet"]],
+           angle=0, anchor="ra")
+
+    # the index card that carries the reference
+    x0, y0, x1, y1 = 70, 350, 1010, 905
+    c.shape("round", [x0, y0, x1, y1], fill="#FFFFFF", radius=30,
+            shadow=dict(offset=(0, 18), blur=30, alpha=60, color="#2A0F3A"))
+    c.shape("round", [x0, y0, x1, y0 + 64], gradient=[C["plum"], C["purple"]], angle=0, radius=30)
+    c.shape("rect", [x0, y0 + 34, x1, y0 + 64], gradient=[C["plum"], C["purple"]], angle=0)
+    c.text((x0 + 34, y0 + 33), p["card_head"], font("latin", 24), fill="#FFFFFF", anchor="lm")
+    c.text((x1 - 34, y0 + 33), p["card_tag"], font("almarai-xb", 24), fill=C["gold"], anchor="rm")
+    # the reference: three lines with a hanging indent, each part on a marker band
+    fr = font("latin", p.get("ref_size", 40))
+    tint = ["#FFE58A", "#F9C0D4", "#FBD2A8", "#BFEBD2", "#C9DCFF"]
+    deep = [C["yellow"], C["pink"], C["orange"], "#3FBF7F", "#5B8DEF"]
+    ys = [y0 + 190, y0 + 330, y0 + 440]
+    tags = []
+    for li, parts in enumerate(p["ref"]):
+        x = x0 + 50 + (56 if li else 0)
+        y = ys[li]
+        for txt, ci in parts:
+            w, _ = measure(txt, fr)
+            if ci is not None:
+                c.shape("round", [x - 6, y - 30, x + w + 6, y + 30], fill=tint[ci], radius=10)
+                c.shape("rect", [x - 6, y + 24, x + w + 6, y + 30], fill=deep[ci])
+                tags.append((ci, x, x + w, y))
+            c.text((x, y), txt, fr, fill=C["ink"], anchor="lm")
+            x += w + measure(" ", fr)[0]
+    fl = font("kufi", 25, 900)
+    for ci, xa, xb, ty in tags:
+        lab, mode = p["labels"][ci]
+        lw, _ = measure(lab, fl)
+        tx = (xa + xb) / 2
+        if mode == "side":                     # to the right of the band, horizontal leader
+            lx = x1 - 40 - lw / 2 - 20
+            ly = ty - 62
+            c.line([(xb + 6, ty), (xb + 30, ty), (xb + 30, ly), (lx - lw / 2 - 20, ly)], deep[ci], 3)
+        else:
+            ly = ty - 78 if mode == "above" else ty + 80
+            c.line([(tx, ty + (-30 if mode == "above" else 30)), (tx, ly + (22 if mode == "above" else -22))], deep[ci], 3)
+            lx = min(max(tx, x0 + 30 + lw / 2 + 20), x1 - 30 - lw / 2 - 20)
+        c.shape("round", [lx - lw / 2 - 20, ly - 23, lx + lw / 2 + 20, ly + 23], fill=deep[ci], radius=23)
+        c.text((lx, ly + 1), lab, fl, fill="#FFFFFF" if ci in (1, 3, 4) else C["plum"], anchor="mm")
+    c.text((x0 + 34, y1 - 32), p["note"], font("almarai", 22), fill=C["muted"], anchor="lm")
+
+    # three rule chips
+    y = 968
+    for i, chip in enumerate(p["chips"]):
+        f = font("almarai-xb", 31)
+        cy = y + i * 72
+        c.shape("round", [140, cy - 30, 940, cy + 30], fill="#FFFFFF", radius=30, outline=RING[i + 1], width=3)
+        c.shape("ellipse", [880, cy - 22, 924, cy + 22], gradient=WARM, angle=45)
+        c.text((902, cy + 1), str(i + 1), font("latin", 24), fill="#FFFFFF", anchor="mm")
+        c.text((860, cy), chip, f, fill=C["ink"], anchor="rm")
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+def match_report(p):
+    """Vivid purple: a similarity report read under a magnifier — a white page whose passages
+    are highlighted in source colours with numbered flags, a source panel listing what each
+    colour means (internet / publication / student paper), and a big ring-gradient loupe over
+    one quoted line that shows it is properly quoted and cited."""
+    from PIL import Image as _I, ImageDraw as _D
+    from kit import S as _S, rgb as _rgb
+    c = Canvas(C["purple"])
+    c.gradient_bg([C["purple"], C["violet"], C["plum"]], angle=125)
+    c.glow(300, 700, 420, C["pink"], 70)
+    c.dots(950, 300, 4, 4, gap=22, alpha=120)
+    c.dots(60, 1120, 5, 3, gap=22, alpha=120)
+    c.plus(70, 300, color="#FFFFFF")
+    c.tri(1010, 1150, 18, color=C["yellow"], rot=-10)
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 80, 900), fill="#FFFFFF", anchor="ra")
+    c.text((W - 66, 150), p["title2"], font("kufi", 62, 900), gradient=WARM, angle=0, anchor="ra")
+
+    cols = [C["pink"], C["orange"], "#3FB8E8"]
+    tints = ["#F9C0D4", "#FBD7B0", "#BFE6F6"]
+    # page
+    px0, py0, px1, py1 = 400, 320, 1010, 1080
+    c.shape("round", [px0, py0, px1, py1], fill="#FFFFFF", radius=22,
+            shadow=dict(offset=(0, 20), blur=30, alpha=90, color="#1A0624"))
+    c.text((px1 - 36, py0 + 46), p["page_head"], font("kufi", 28, 900), fill=C["plum"], anchor="rm")
+    c.shape("round", [px0 + 30, py0 + 30, px0 + 150, py0 + 62], fill=C["mist"], radius=16)
+    c.text((px0 + 90, py0 + 47), p["page_tag"], font("latin", 18), fill=C["purple"], anchor="mm")
+    hl = {2: 0, 3: 0, 6: 1, 9: 2, 10: 2, 13: 1}
+    for i in range(15):
+        y = py0 + 105 + i * 43
+        ww = 520 if i % 5 else 430
+        xr = px1 - 36
+        if i in hl:
+            col = cols[hl[i]]
+            c.shape("round", [xr - ww - 8, y - 10, xr + 8, y + 22], fill=tints[hl[i]], radius=8)
+            if i in (2, 6, 9):
+                n = hl[i] + 1
+                c.shape("ellipse", [px0 + 8, y - 12, px0 + 40, y + 20], fill=col)
+                c.text((px0 + 24, y + 5), str(n), font("latin", 18), fill="#FFFFFF", anchor="mm")
+        c.shape("round", [xr - ww, y, xr, y + 12], fill="#CFC4D8" if i not in hl else "#5A4A66", radius=6)
+    # the loupe over a correctly quoted line
+    lx, ly, lr = 470, 830, 150
+    c.shape("ellipse", [lx - lr, ly - lr, lx + lr, ly + lr], fill="#FFFFFF",
+            shadow=dict(offset=(0, 18), blur=26, alpha=90, color="#1A0624"))
+    c.text((lx, ly - 52), "«", font("latin", 60), fill=C["purple"], anchor="mm")
+    c.text((lx, ly + 4), p["loupe"][0], font("kufi", 30, 900), fill=C["plum"], anchor="mm")
+    c.text((lx, ly + 52), p["loupe"][1], font("latin", 24), fill=C["magenta"], anchor="mm")
+    c.ring(lx, ly, lr + 6, 22, angle=45)
+    hx, hy = lx + (lr + 4) * 0.72, ly + (lr + 4) * 0.72
+    c.shape("poly", [(hx - 14, hy + 8), (hx + 8, hy - 14), (hx + 110, hy + 88), (hx + 88, hy + 110)],
+            gradient=[C["orange"], C["yellow"]], angle=45)
+    c.shape("ellipse", [lx + 74, ly - 120, lx + 124, ly - 70], fill=C["green"])
+    c.text((lx + 99, ly - 94), "✓", font("latin", 28), fill="#FFFFFF", anchor="mm")
+    # source panel (left)
+    sx0, sy0, sx1 = 60, 360, 360
+    c.text((sx1, sy0), p["panel_head"], font("kufi", 30, 900), fill="#FFFFFF", anchor="ra")
+    for i, (lab, sub) in enumerate(p["sources"]):
+        y = sy0 + 70 + i * 92
+        c.shape("round", [sx0, y, sx1, y + 74], fill="#FFFFFF", radius=20, opacity=235)
+        c.shape("rect", [sx1 - 16, y + 12, sx1 - 8, y + 62], fill=cols[i])
+        c.shape("ellipse", [sx0 + 14, y + 17, sx0 + 54, y + 57], fill=cols[i])
+        c.text((sx0 + 34, y + 38), str(i + 1), font("latin", 22), fill="#FFFFFF", anchor="mm")
+        c.text((sx1 - 30, y + 24), lab, font("almarai-xb", 24), fill=C["plum"], anchor="rm")
+        c.text((sx1 - 30, y + 54), sub, font("latin", 17), fill=C["muted"], anchor="rm")
+    # tips under the page
+    y = 1132
+    chips = p["chips"]
+    f = font("almarai-xb", 27)
+    widths = [measure(t, f)[0] + 56 for t in chips]
+    total = sum(widths) + 16 * (len(chips) - 1)
+    x = W / 2 + total / 2
+    for t, w in zip(chips, widths):
+        c.shape("round", [x - w, y - 30, x, y + 30], fill="#FFFFFF", radius=30)
+        c.text((x - w / 2, y + 1), t, f, fill=C["plum"], anchor="mm")
+        x -= w + 16
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def defense_stage(p):
+    """Dark: the defence room — a projection screen in perspective lit by a spotlight cone,
+    a clean slide on it (title bar, a bar chart that ends on a highlighted bar, three short
+    lines), a lectern below with a small timer, and three pinned rule cards around it."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], "#3A1250", C["plum"]], angle=115)
+    c.glow(540, 640, 420, C["magenta"], 60)
+    c.dots(60, 300, 5, 4, gap=22, alpha=110)
+    c.plus(1010, 330, color="#FFFFFF")
+    c.tri(1000, 1110, 18, color=C["yellow"], rot=-10)
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 80, 900), fill="#FFFFFF", anchor="ra")
+    c.text((W - 66, 150), p["title2"], font("kufi", 62, 900), gradient=RING[::-1], angle=0, anchor="ra")
+    # stage light washing the screen from above
+    c.glow(540, 330, 300, "#FFFFFF", 40)
+    # screen in slight perspective (trapezoid frame)
+    sx = [(150, 330), (930, 330), (950, 800), (130, 800)]
+    c.shape("poly", [(x, y + 16) for x, y in sx], fill="#120419", opacity=160)
+    c.shape("poly", sx, fill="#FFFFFF")
+    c.shape("poly", [(150, 330), (930, 330), (933, 400), (147, 400)], gradient=[C["plum"], C["purple"]], angle=0)
+    c.text((900, 366), p["slide_title"], font("kufi", 34, 900), fill="#FFFFFF", anchor="rm")
+    c.text((185, 366), p["slide_no"], font("latin", 22), fill=C["gold"], anchor="lm")
+    # chart on the slide (left half)
+    bx, by = 200, 740
+    hs = [110, 170, 140, 250]
+    for i, h in enumerate(hs):
+        col = C["mist"] if i < 3 else None
+        x0 = bx + i * 78
+        if col:
+            c.shape("round", [x0, by - h, x0 + 52, by], fill="#D8CCE2", radius=8)
+        else:
+            c.shape("round", [x0, by - h, x0 + 52, by], gradient=WARM, angle=90, radius=8)
+    c.line([(bx - 14, by + 4), (bx + 320, by + 4)], C["plum"], 4)
+    c.shape("ellipse", [bx + 3 * 78 + 6, by - 250 - 60, bx + 3 * 78 + 46, by - 250 - 20], fill=C["green"])
+    c.text((bx + 3 * 78 + 26, by - 250 - 39), "✓", font("latin", 22), fill="#FFFFFF", anchor="mm")
+    # three lines on the slide (right half)
+    for i, ln in enumerate(p["slide_lines"]):
+        y = 500 + i * 80
+        c.shape("ellipse", [884, y - 11, 906, y + 11], gradient=WARM, angle=45)
+        c.text((866, y), ln, font("almarai-xb", 30), fill=C["ink"], anchor="rm")
+    # lectern + timer
+    c.shape("poly", [(420, 860), (660, 860), (630, 1040), (450, 1040)], gradient=[C["purple"], C["plum"]], angle=90,
+            shadow=dict(offset=(0, 14), blur=20, alpha=90, color="#0E0414"))
+    c.shape("round", [400, 840, 680, 872], fill="#E9DDF0", radius=10)
+    c.shape("round", [480, 900, 600, 950], fill="#120419", radius=12)
+    c.text((540, 926), p["timer"], font("latin", 30), fill=C["gold"], anchor="mm")
+    # pinned rule cards
+    spots = [(70, 860, 380), (700, 860, 1010)]
+    rules = p["rules"]
+    for (x0, y0, x1), (head, sub) in zip(spots, rules[:2]):
+        c.shape("round", [x0, y0, x1, y0 + 150], fill="#FFFFFF", radius=24,
+                shadow=dict(offset=(0, 12), blur=20, alpha=90, color="#0E0414"))
+        c.shape("ellipse", [(x0 + x1) / 2 - 12, y0 - 12, (x0 + x1) / 2 + 12, y0 + 12], gradient=WARM, angle=45)
+        c.text((x1 - 26, y0 + 50), head, font("kufi", 28, 900), fill=C["plum"], anchor="rm")
+        c.text((x1 - 26, y0 + 106), sub, font("almarai", 23), fill=C["muted"], anchor="rm")
+    head, sub = rules[2]
+    c.shape("round", [190, 1075, 890, 1165], fill="#FFFFFF", radius=45,
+            shadow=dict(offset=(0, 12), blur=20, alpha=90, color="#0E0414"))
+    c.shape("ellipse", [826, 1092, 882, 1148], gradient=WARM, angle=45)
+    c.text((854, 1121), "3", font("latin", 26), fill="#FFFFFF", anchor="mm")
+    c.text((806, 1105), head, font("kufi", 28, 900), fill=C["plum"], anchor="rm")
+    c.text((806, 1145), sub, font("almarai", 22), fill=C["muted"], anchor="rm")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+TEMPLATES.update({"citation_anatomy": citation_anatomy, "match_report": match_report, "defense_stage": defense_stage})

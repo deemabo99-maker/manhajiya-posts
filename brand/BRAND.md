@@ -290,7 +290,11 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    a swooping arc), the paper-plane `flight` (Catmull-Rom route through waypoints, tangent heading + banking on turns, dashed
    contrail over a dotted planned route, waypoint pins that ripple green with a reply bubble as the plane passes, `land`),
    a `lock_x` follow camera that rides a route vertically only, moods ledger/flight and sfx ratchet/latch/key/plane/ping/fold
-   (batch-07); and for reel bank 02 (`engine/bank02.py`, Dec 2026) the sampling `crowd` with a picking lens, the
+   (batch-07); the `galton` board (beads released from a funnel bounce peg by peg into bins until the pile is a bell, then
+   the normal curve draws itself over it, both rejection tails shade, a mean line drops and a gold test-statistic bead falls
+   into a tail) and the `quiz` card (a draining timer bar, lettered options that slide in, a finger cursor that travels in and
+   taps, a wrong answer that turns red, is struck through and shakes, the right one that turns green and ticks, the rest dim,
+   an explanation that wipes in), moods chance/quiz and sfx bead/correct/buzz (batch-08); and for reel bank 02 (`engine/bank02.py`, Dec 2026) the sampling `crowd` with a picking lens, the
    reliability `gauge`, the jigsaw `puzzle` with an open gap, citation `tokens` that reorder, `sortbars` that sort and
    split into quartiles, the decision `tree`, the scanning `radar` page, the `keylock`, the `honey` comb of flipping
    cells and the data `sieve` gate; plus `engine/brands.py`, which re-skins the engine for المؤسسة النابغة.
@@ -315,7 +319,12 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    latches onto the WhatsApp number (Amman Stock Exchange financial data; CTA at the end as the reel's last number), and a
    path travelled end to end — a questionnaire filled in and folded into a paper plane, a follow camera rides it through
    five target-sample pins that ripple green, pulls back on the whole route, and the route's destination is the WhatsApp
-   pill (Google Forms questionnaires; CTA mid-reel as the end of the road). Reusing only these means the reel will move like last week's — so write the
+   pill (Google Forms questionnaires; CTA mid-reel as the end of the road); batch-08 a chart drawing itself out of its own
+   data — a Galton board pours beads into a bell, the normal curve draws on, the tails shade and the test-statistic bead lands
+   in the rejection region with 'p < 0.05', then each hypothesis type is wired to its test (t-test / ANOVA / Pearson) (statistics;
+   CTA at the end), and a question fired at the viewer and answered — a two-question quiz on Scopus quartiles, the second answered
+   wrong first, the WhatsApp pill popping under the card as the 'ask an expert' lifeline before the right answer is revealed
+   (Scopus Q1–Q4; CTA mid-reel). Reusing only these means the reel will move like last week's — so write the
    new one the format actually needs (a counter, a typewriter, a wipe, a mask reveal, a
    draw-on line, a camera push, a shake on impact) rather than forcing the idea into the
    existing set.
@@ -359,3 +368,6 @@ them by hand.
 | `calendar_card` | light, a ring-bound desk calendar: past days struck through, supervisor-note / revision tiles, the defence day circled in the ring gradient + sticky note (batch-07) |
 | `quote_card` | dark, the supervisor's comment as a bold quote: giant ring-gradient quotation mark, red-pen squiggle, answer card with H1–H3 ticked (batch-07) |
 | `donut_infographic` | vivid purple, a big ring-gradient donut in four numbered stages with leader-line labels and a mortarboard centre (batch-07) |
+| `citation_anatomy` | light, one APA reference blown up on an index card, each part on a coloured marker band wired to an Arabic label, 3 rule chips (batch-08) |
+| `match_report` | vivid purple, a similarity-report page with source-coloured highlights, a source panel and a ring-gradient loupe over a quoted, cited line (batch-08) |
+| `defense_stage` | dark, the defence room: a projected results slide, a lectern with a timer, three pinned rule cards (batch-08) |

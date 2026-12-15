@@ -1,0 +1,602 @@
+{
+ "title": "التحليل الإحصائي — لوحة غالتون",
+ "service": "التحليل الإحصائي وربط النتائج بالفرضيات",
+ "format": "a chart drawing itself to a result, built out of its own data: a Galton board (quincunx) — beads pour from a funnel, bounce peg by peg and pile into bins until the pile is a bell; the normal curve draws itself over the pile, the two rejection tails shade pink, a mean line drops, and a gold 'test statistic' bead falls into the right tail with a camera shake and 'p < 0.05'; then each hypothesis type is wired to its test (t-test / ANOVA / Pearson) by self-drawing lines; CTA at the end",
+ "music": {
+  "mood": "chance",
+  "bpm": 108
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 0,
+  "t": 8.9
+ },
+ "caption": "📊 أي اختبار إحصائي يناسب فرضيتك؟\n\nلهذا يسألك المشرف دائماً: «ما الاختبار الذي استخدمته لهذه الفرضية؟»\n\nكل اختبار إحصائي يجيب عن نوع محدد من الأسئلة، واختيار الاختبار الخطأ يجعل النتيجة لا تختبر فرضيتك أصلاً:\n✅ فروق بين مجموعتين ← اختبار t\n✅ فروق بين ثلاث مجموعات فأكثر ← تحليل التباين ANOVA\n✅ علاقة بين متغيرين ← معامل ارتباط بيرسون (أو سبيرمان إذا لم تتحقق شروطه)\n✅ وقبل أي اختبار: افحص اعتدالية التوزيع، فهي التي تحدد الاختبار المعلمي أو اللامعلمي\n\n💡 قاعدة سريعة: اكتب كل فرضية، ثم اكتب بجانبها نوع المتغيرين، ثم اختر الاختبار، ثم فسّر النتيجة بلغة الفرضية لا بلغة الجدول.\n\n✨ هل لديك جداول SPSS لا تعرف كيف تقرؤها؟ نراجع معك تحليلك ونرشدك في جلسة إرشادية.\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #التحليل_الإحصائي #SPSS #فرضيات_الدراسة #نصائح_للباحثين #منهجية_البحث #البحث_العلمي",
+ "scenes": [
+  {
+   "bg": "dark",
+   "dur": 9.2,
+   "glow": "#C2309E",
+   "camera": {
+    "from": 1.0,
+    "to": 1.05,
+    "x": 540,
+    "y": 900
+   },
+   "shake": [
+    {
+     "t": 7.78,
+     "amp": 16,
+     "dur": 0.45
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 72,
+     "x": 962,
+     "y": 345,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1
+    },
+    {
+     "type": "text",
+     "text": "أرقامك متناثرة؟",
+     "font": "kufi",
+     "wght": 900,
+     "size": 74,
+     "x": 540,
+     "y": 330,
+     "t": 0.0,
+     "anim": "slam",
+     "dur": 0.22,
+     "out": 2.9,
+     "gradient": "ring",
+     "shadow": false
+    },
+    {
+     "type": "text",
+     "text": "راقب أين تستقر..",
+     "font": "almarai-xb",
+     "wght": 900,
+     "size": 44,
+     "x": 540,
+     "y": 410,
+     "t": 0.0,
+     "anim": "fade",
+     "dur": 0.1,
+     "out": 2.9
+    },
+    {
+     "type": "text",
+     "text": "هذا شكل بياناتك:",
+     "font": "kufi",
+     "wght": 900,
+     "size": 58,
+     "x": 540,
+     "y": 330,
+     "t": 3.0,
+     "anim": "up",
+     "dur": 0.35,
+     "out": 6.1
+    },
+    {
+     "type": "text",
+     "text": "التوزيع الطبيعي",
+     "font": "kufi",
+     "wght": 900,
+     "size": 56,
+     "x": 540,
+     "y": 410,
+     "t": 3.15,
+     "anim": "slam",
+     "dur": 0.25,
+     "out": 6.1,
+     "gradient": "warm",
+     "shadow": false
+    },
+    {
+     "type": "text",
+     "text": "واختبار الفرضية",
+     "font": "kufi",
+     "wght": 900,
+     "size": 58,
+     "x": 540,
+     "y": 330,
+     "t": 6.2,
+     "anim": "up",
+     "dur": 0.35
+    },
+    {
+     "type": "text",
+     "text": "يحسم الدلالة",
+     "font": "kufi",
+     "wght": 900,
+     "size": 56,
+     "x": 540,
+     "y": 410,
+     "t": 6.35,
+     "anim": "slam",
+     "dur": 0.25,
+     "gradient": "ring",
+     "shadow": false
+    },
+    {
+     "type": "galton",
+     "x": 540,
+     "y": 850,
+     "w": 700,
+     "h": 800,
+     "top": 492,
+     "base": 1240,
+     "dx": 74,
+     "dy": 40,
+     "br": 7,
+     "t": 0.15,
+     "span": 3.6,
+     "curve": 4.3,
+     "curve_dur": 1.2,
+     "mean": 5.6,
+     "tails": 6.3,
+     "marker": {
+      "t": 7.2,
+      "z": 3.3,
+      "fall": 0.58
+     }
+    },
+    {
+     "type": "text",
+     "text": "منطقة الرفض",
+     "font": "almarai-xb",
+     "wght": 900,
+     "size": 26,
+     "x": 272,
+     "y": 1118,
+     "t": 6.45,
+     "anim": "fade",
+     "dur": 0.3,
+     "color": "#FFD45C",
+     "shadow": false
+    },
+    {
+     "type": "text",
+     "text": "منطقة الرفض",
+     "font": "almarai-xb",
+     "wght": 900,
+     "size": 26,
+     "x": 808,
+     "y": 1118,
+     "t": 6.45,
+     "anim": "fade",
+     "dur": 0.3,
+     "out": 7.6,
+     "color": "#FFD45C",
+     "shadow": false
+    },
+    {
+     "type": "pill",
+     "text": "p < 0.05",
+     "fname": "latin",
+     "size": 30,
+     "gradient": "warm",
+     "x": 784,
+     "y": 990,
+     "t": 7.85,
+     "anim": "pop",
+     "dur": 0.35
+    },
+    {
+     "type": "burst",
+     "x": 784,
+     "y": 1068,
+     "r": 70,
+     "t": 7.78,
+     "dur": 0.55,
+     "color": "#FFD45C"
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 6.2,
+   "glow": "#E8457E",
+   "elements": [
+    {
+     "type": "text",
+     "text": "اربط كل فرضية",
+     "font": "kufi",
+     "wght": 900,
+     "size": 66,
+     "x": 540,
+     "y": 330,
+     "t": 0.05,
+     "anim": "up",
+     "dur": 0.35
+    },
+    {
+     "type": "text",
+     "text": "باختبارها المناسب",
+     "font": "kufi",
+     "wght": 900,
+     "size": 62,
+     "x": 540,
+     "y": 430,
+     "t": 0.2,
+     "anim": "slam",
+     "dur": 0.25,
+     "gradient": "warm",
+     "shadow": false
+    },
+    {
+     "type": "box",
+     "w": 520,
+     "h": 124,
+     "radius": 30,
+     "fill": "#FFFFFF",
+     "x": 710,
+     "y": 610,
+     "t": 0.45,
+     "anim": "right",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "فروق بين مجموعتين",
+     "font": "almarai-xb",
+     "wght": 900,
+     "size": 34,
+     "x": 690,
+     "y": 612,
+     "t": 0.5,
+     "anim": "right",
+     "dur": 0.4,
+     "color": "#4B1A5E",
+     "shadow": false
+    },
+    {
+     "type": "pill",
+     "text": "H1",
+     "fname": "latin",
+     "size": 26,
+     "bg": "#9627C4",
+     "x": 915,
+     "y": 548,
+     "t": 0.6,
+     "anim": "pop",
+     "dur": 0.3,
+     "padx": 22
+    },
+    {
+     "type": "path",
+     "pts": [
+      [
+       442,
+       610
+      ],
+      [
+       330,
+       610
+      ]
+     ],
+     "width": 7,
+     "colors": [
+      "#FFC21A",
+      "#F28C28"
+     ],
+     "t": 1.5,
+     "dur": 0.45
+    },
+    {
+     "type": "pill",
+     "text": "t-test",
+     "fname": "latin",
+     "size": 30,
+     "gradient": "warm",
+     "x": 205,
+     "y": 610,
+     "t": 1.85,
+     "anim": "pop",
+     "dur": 0.35,
+     "padx": 30
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "latin",
+     "wght": 900,
+     "size": 44,
+     "x": 386,
+     "y": 570,
+     "t": 2.05,
+     "anim": "pop",
+     "dur": 0.3,
+     "color": "#7CF0A6",
+     "shadow": false
+    },
+    {
+     "type": "box",
+     "w": 520,
+     "h": 124,
+     "radius": 30,
+     "fill": "#FFFFFF",
+     "x": 710,
+     "y": 785,
+     "t": 0.6,
+     "anim": "right",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "فروق بين 3 مجموعات فأكثر",
+     "font": "almarai-xb",
+     "wght": 900,
+     "size": 34,
+     "x": 690,
+     "y": 787,
+     "t": 0.65,
+     "anim": "right",
+     "dur": 0.4,
+     "color": "#4B1A5E",
+     "shadow": false
+    },
+    {
+     "type": "pill",
+     "text": "H2",
+     "fname": "latin",
+     "size": 26,
+     "bg": "#9627C4",
+     "x": 915,
+     "y": 723,
+     "t": 0.75,
+     "anim": "pop",
+     "dur": 0.3,
+     "padx": 22
+    },
+    {
+     "type": "path",
+     "pts": [
+      [
+       442,
+       785
+      ],
+      [
+       330,
+       785
+      ]
+     ],
+     "width": 7,
+     "colors": [
+      "#FFC21A",
+      "#F28C28"
+     ],
+     "t": 2.25,
+     "dur": 0.45
+    },
+    {
+     "type": "pill",
+     "text": "ANOVA",
+     "fname": "latin",
+     "size": 30,
+     "gradient": "warm",
+     "x": 205,
+     "y": 785,
+     "t": 2.6,
+     "anim": "pop",
+     "dur": 0.35,
+     "padx": 30
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "latin",
+     "wght": 900,
+     "size": 44,
+     "x": 386,
+     "y": 745,
+     "t": 2.8,
+     "anim": "pop",
+     "dur": 0.3,
+     "color": "#7CF0A6",
+     "shadow": false
+    },
+    {
+     "type": "box",
+     "w": 520,
+     "h": 124,
+     "radius": 30,
+     "fill": "#FFFFFF",
+     "x": 710,
+     "y": 960,
+     "t": 0.75,
+     "anim": "right",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "علاقة بين متغيرين",
+     "font": "almarai-xb",
+     "wght": 900,
+     "size": 34,
+     "x": 690,
+     "y": 962,
+     "t": 0.8,
+     "anim": "right",
+     "dur": 0.4,
+     "color": "#4B1A5E",
+     "shadow": false
+    },
+    {
+     "type": "pill",
+     "text": "H3",
+     "fname": "latin",
+     "size": 26,
+     "bg": "#9627C4",
+     "x": 915,
+     "y": 898,
+     "t": 0.8999999999999999,
+     "anim": "pop",
+     "dur": 0.3,
+     "padx": 22
+    },
+    {
+     "type": "path",
+     "pts": [
+      [
+       442,
+       960
+      ],
+      [
+       330,
+       960
+      ]
+     ],
+     "width": 7,
+     "colors": [
+      "#FFC21A",
+      "#F28C28"
+     ],
+     "t": 3.0,
+     "dur": 0.45
+    },
+    {
+     "type": "pill",
+     "text": "Pearson",
+     "fname": "latin",
+     "size": 30,
+     "gradient": "warm",
+     "x": 205,
+     "y": 960,
+     "t": 3.35,
+     "anim": "pop",
+     "dur": 0.35,
+     "padx": 30
+    },
+    {
+     "type": "text",
+     "text": "✓",
+     "font": "latin",
+     "wght": 900,
+     "size": 44,
+     "x": 386,
+     "y": 920,
+     "t": 3.55,
+     "anim": "pop",
+     "dur": 0.3,
+     "color": "#7CF0A6",
+     "shadow": false
+    },
+    {
+     "type": "text",
+     "text": "الاختيار يتبع نوع البيانات وشروط الاختبار",
+     "font": "almarai-bold",
+     "wght": 900,
+     "size": 28,
+     "x": 540,
+     "y": 1150,
+     "t": 4.0,
+     "anim": "fade",
+     "dur": 0.4,
+     "color": "#F1E4F8",
+     "shadow": false
+    }
+   ]
+  },
+  {
+   "bg": "light",
+   "dur": 4.8,
+   "glow": "#C2309E",
+   "sfx": [
+    {
+     "t": 1.0,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 110,
+     "x": 540,
+     "y": 370,
+     "t": 0.05,
+     "anim": "pop",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "نراجع معك تحليلك",
+     "font": "kufi",
+     "wght": 900,
+     "size": 68,
+     "x": 540,
+     "y": 545,
+     "t": 0.2,
+     "anim": "up",
+     "dur": 0.4,
+     "color": "#1E1A22",
+     "shadow": false
+    },
+    {
+     "type": "text",
+     "text": "ونرشدك للاختبار المناسب",
+     "font": "kufi",
+     "wght": 900,
+     "size": 52,
+     "x": 540,
+     "y": 645,
+     "t": 0.35,
+     "anim": "slam",
+     "dur": 0.25,
+     "gradient": "ring",
+     "shadow": false
+    },
+    {
+     "type": "whatsapp",
+     "scale": 0.95,
+     "x": 540,
+     "y": 820,
+     "t": 0.9,
+     "anim": "pop",
+     "dur": 0.45
+    },
+    {
+     "type": "burst",
+     "x": 540,
+     "y": 820,
+     "r": 240,
+     "t": 1.0,
+     "dur": 0.6,
+     "color": "#1FAF5A"
+    },
+    {
+     "type": "text",
+     "text": "احجز جلسة إرشادية لبياناتك",
+     "font": "almarai-xb",
+     "wght": 900,
+     "size": 38,
+     "x": 540,
+     "y": 960,
+     "t": 1.3,
+     "anim": "up",
+     "dur": 0.4,
+     "color": "#9627C4",
+     "shadow": false
+    },
+    {
+     "type": "text",
+     "text": "SPSS",
+     "font": "latin",
+     "wght": 900,
+     "size": 30,
+     "x": 540,
+     "y": 1050,
+     "t": 1.5,
+     "anim": "fade",
+     "dur": 0.4,
+     "color": "#6B6272",
+     "shadow": false
+    }
+   ]
+  }
+ ]
+}
