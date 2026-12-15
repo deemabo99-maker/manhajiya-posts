@@ -40,6 +40,8 @@ BOX_TYPES = {"phone", "proof", "snap",
              "flap",
              # batch-07: the year / phone odometer, the live spreadsheet, the questionnaire card
              "odometer", "ledger", "formcard",
+             # batch-08: the hypothesis-test card and the quartile target -- each is read whole
+             "bell", "target",
              # asa batch-07: the selection instruments -- each is read whole, so each is
              # checked whole (the junction, the locked criterion row, the verdict plate,
              # the shelf of bound theses, the cut map and the journal slot)

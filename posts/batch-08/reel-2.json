@@ -1,0 +1,518 @@
+{
+ "title": "Q1 أم Q4؟ — أين تستهدف بحثك",
+ "service": "النشر العلمي في Scopus Q1 / Q2 / Q3 / Q4 و Arcif",
+ "format": "a question fired and answered on a quartile target: 'Q1 أم Q4؟' slams in, a dartboard of journal quartiles wipes in ring by ring from Q4 to the bullseye Q1, an aiming reticle glides from band to band and locks on while each quartile is explained, then the twist 'السر ليس في الأعلى.. بل في الأنسب لبحثك' — a dart is thrown from below the frame in perspective and sticks in the band that fits the paper (shake, flash, ripple, wobble); the WhatsApp CTA lands mid-reel right under the dart (~10.8 s), then a closing card types the three support steps with pen ticks under Scopus Q1 / Q2 / Q3 / Q4 and Arcif",
+ "music": {
+  "mood": "target",
+  "bpm": 92
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 0,
+  "t": 11.2
+ },
+ "scenes": [
+  {
+   "bg": "dark",
+   "dur": 14.0,
+   "glow": "#9627C4",
+   "shake": [
+    {
+     "t": 0.2,
+     "amp": 14,
+     "dur": 0.35
+    },
+    {
+     "t": 10.25,
+     "amp": 22,
+     "dur": 0.5
+    }
+   ],
+   "elements": [
+    {
+     "type": "ring",
+     "r": 140,
+     "width": 12,
+     "alpha": 150,
+     "x": 540,
+     "y": 1700,
+     "t": 0.5,
+     "anim": "zoom",
+     "dur": 0.9
+    },
+    {
+     "type": "ring",
+     "r": 230,
+     "width": 12,
+     "alpha": 122,
+     "x": 540,
+     "y": 1700,
+     "t": 0.7,
+     "anim": "zoom",
+     "dur": 0.9
+    },
+    {
+     "type": "ring",
+     "r": 320,
+     "width": 12,
+     "alpha": 94,
+     "x": 540,
+     "y": 1700,
+     "t": 0.9,
+     "anim": "zoom",
+     "dur": 0.9
+    },
+    {
+     "type": "ring",
+     "r": 410,
+     "width": 12,
+     "alpha": 66,
+     "x": 540,
+     "y": 1700,
+     "t": 1.1,
+     "anim": "zoom",
+     "dur": 0.9
+    },
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1
+    },
+    {
+     "type": "text",
+     "text": "Q1 أم Q4؟",
+     "font": "kufi",
+     "size": 110,
+     "x": 540,
+     "y": 470,
+     "t": 0,
+     "anim": "slam",
+     "dur": 0.22,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "ring",
+     "out": 2.5
+    },
+    {
+     "type": "text",
+     "text": "أين تستهدف بحثك؟",
+     "font": "kufi",
+     "size": 54,
+     "x": 540,
+     "y": 580,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 2.5
+    },
+    {
+     "type": "text",
+     "text": "لكل ربع مستوى",
+     "font": "kufi",
+     "size": 60,
+     "x": 540,
+     "y": 455,
+     "t": 2.6,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 8.6
+    },
+    {
+     "type": "text",
+     "text": "ولكل بحث مجلته",
+     "font": "kufi",
+     "size": 76,
+     "x": 540,
+     "y": 555,
+     "t": 2.7,
+     "anim": "slam",
+     "dur": 0.3,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "ring",
+     "out": 8.6
+    },
+    {
+     "type": "target",
+     "x": 540,
+     "y": 878,
+     "r": 250,
+     "w": 500,
+     "h": 500,
+     "t": 0.35,
+     "stagger": 0.3,
+     "ring_dur": 0.5,
+     "rings": [
+      [
+       "Q4",
+       "#7B1FA2"
+      ],
+      [
+       "Q3",
+       "#C2309E"
+      ],
+      [
+       "Q2",
+       "#E8457E"
+      ],
+      [
+       "Q1",
+       "#F28C28"
+      ]
+     ],
+     "label_size": 38,
+     "aims": [
+      [
+       3.4,
+       0
+      ],
+      [
+       4.8,
+       1
+      ],
+      [
+       6.2,
+       2
+      ],
+      [
+       7.6,
+       3
+      ]
+     ],
+     "throw": 9.6,
+     "hit": 10.25,
+     "land": 2,
+     "land_ang": -40,
+     "dart_from": [
+      1250,
+      1980
+     ],
+     "dart_angle": -135
+    },
+    {
+     "type": "pill",
+     "text": "الربع الأخير في ترتيب مجلات التخصص",
+     "size": 30,
+     "bg": "#FFFFFF",
+     "fg": "#4B1A5E",
+     "x": 540,
+     "y": 1172,
+     "t": 3.4,
+     "anim": "pop",
+     "dur": 0.3,
+     "out": 4.75,
+     "out_dur": 0.15
+    },
+    {
+     "type": "pill",
+     "text": "الربع الثالث في ترتيب مجلات التخصص",
+     "size": 30,
+     "bg": "#FFFFFF",
+     "fg": "#4B1A5E",
+     "x": 540,
+     "y": 1172,
+     "t": 4.8,
+     "anim": "pop",
+     "dur": 0.3,
+     "out": 6.15,
+     "out_dur": 0.15
+    },
+    {
+     "type": "pill",
+     "text": "الربع الثاني في ترتيب مجلات التخصص",
+     "size": 30,
+     "bg": "#FFFFFF",
+     "fg": "#4B1A5E",
+     "x": 540,
+     "y": 1172,
+     "t": 6.2,
+     "anim": "pop",
+     "dur": 0.3,
+     "out": 7.55,
+     "out_dur": 0.15
+    },
+    {
+     "type": "pill",
+     "text": "أعلى 25% من مجلات التخصص",
+     "size": 30,
+     "bg": "#FFFFFF",
+     "fg": "#4B1A5E",
+     "x": 540,
+     "y": 1172,
+     "t": 7.6,
+     "anim": "pop",
+     "dur": 0.3,
+     "out": 9.4,
+     "out_dur": 0.15
+    },
+    {
+     "type": "text",
+     "text": "السر ليس في الأعلى..",
+     "font": "kufi",
+     "size": 58,
+     "x": 540,
+     "y": 455,
+     "t": 8.7,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 11.5
+    },
+    {
+     "type": "text",
+     "text": "بل في الأنسب لبحثك",
+     "font": "kufi",
+     "size": 74,
+     "x": 540,
+     "y": 555,
+     "t": 8.85,
+     "anim": "slam",
+     "dur": 0.3,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm",
+     "out": 11.5
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.0,
+     "x": 540,
+     "y": 1172,
+     "t": 10.8,
+     "anim": "pulse",
+     "dur": 0.5
+    },
+    {
+     "type": "text",
+     "text": "نرشدك لاختيار",
+     "font": "kufi",
+     "size": 60,
+     "x": 540,
+     "y": 455,
+     "t": 11.6,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900
+    },
+    {
+     "type": "text",
+     "text": "المجلة المناسبة",
+     "font": "kufi",
+     "size": 78,
+     "x": 540,
+     "y": 555,
+     "t": 11.7,
+     "anim": "slam",
+     "dur": 0.3,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "ring"
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 6.4,
+   "glow": "#E8457E",
+   "elements": [
+    {
+     "type": "ring",
+     "r": 250,
+     "width": 10,
+     "alpha": 70,
+     "x": 540,
+     "y": 1560,
+     "t": 0.1,
+     "anim": "zoom",
+     "dur": 0.8
+    },
+    {
+     "type": "ring",
+     "r": 165,
+     "width": 10,
+     "alpha": 90,
+     "x": 540,
+     "y": 1560,
+     "t": 0.25,
+     "anim": "zoom",
+     "dur": 0.8
+    },
+    {
+     "type": "ring",
+     "r": 80,
+     "width": 10,
+     "alpha": 120,
+     "x": 540,
+     "y": 1560,
+     "t": 0.4,
+     "anim": "zoom",
+     "dur": 0.8
+    },
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.2
+    },
+    {
+     "type": "text",
+     "text": "نرافقك حتى",
+     "font": "kufi",
+     "size": 64,
+     "x": 540,
+     "y": 420,
+     "t": 0.1,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900
+    },
+    {
+     "type": "text",
+     "text": "مرحلة قبول النشر",
+     "font": "kufi",
+     "size": 80,
+     "x": 540,
+     "y": 520,
+     "t": 0.25,
+     "anim": "slam",
+     "dur": 0.3,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm"
+    },
+    {
+     "type": "pill",
+     "text": "Scopus  Q1 / Q2 / Q3 / Q4",
+     "size": 36,
+     "fname": "latin",
+     "gradient": "ring",
+     "x": 540,
+     "y": 650,
+     "t": 0.6,
+     "anim": "pop",
+     "dur": 0.35
+    },
+    {
+     "type": "pill",
+     "text": "والمجلات العربية المصنفة في Arcif",
+     "size": 30,
+     "bg": "#FFFFFF",
+     "fg": "#4B1A5E",
+     "x": 540,
+     "y": 745,
+     "t": 0.8,
+     "anim": "pop",
+     "dur": 0.35
+    },
+    {
+     "type": "typewriter",
+     "text": "اختيار المجلة المناسبة لبحثك",
+     "x": 930,
+     "y": 860,
+     "size": 38,
+     "font": "almarai-xb",
+     "color": "#FFFFFF",
+     "shadow": true,
+     "align": "right",
+     "t": 1.1,
+     "every": 0.12,
+     "caret_until": 1.9
+    },
+    {
+     "type": "mark",
+     "kind": "tick",
+     "x": 978,
+     "y": 860,
+     "s": 34,
+     "t": 1.7,
+     "dur": 0.3,
+     "color": "#FFC21A",
+     "width": 8
+    },
+    {
+     "type": "typewriter",
+     "text": "مراجعة البحث قبل الإرسال",
+     "x": 930,
+     "y": 940,
+     "size": 38,
+     "font": "almarai-xb",
+     "color": "#FFFFFF",
+     "shadow": true,
+     "align": "right",
+     "t": 1.9,
+     "every": 0.12,
+     "caret_until": 2.65
+    },
+    {
+     "type": "mark",
+     "kind": "tick",
+     "x": 978,
+     "y": 940,
+     "s": 34,
+     "t": 2.45,
+     "dur": 0.3,
+     "color": "#FFC21A",
+     "width": 8
+    },
+    {
+     "type": "typewriter",
+     "text": "متابعة ملاحظات المحكّمين معك",
+     "x": 930,
+     "y": 1020,
+     "size": 38,
+     "font": "almarai-xb",
+     "color": "#FFFFFF",
+     "shadow": true,
+     "align": "right",
+     "t": 2.65,
+     "every": 0.12
+    },
+    {
+     "type": "mark",
+     "kind": "tick",
+     "x": 978,
+     "y": 1020,
+     "s": 34,
+     "t": 3.25,
+     "dur": 0.3,
+     "color": "#FFC21A",
+     "width": 8
+    },
+    {
+     "type": "whatsapp",
+     "scale": 0.85,
+     "x": 540,
+     "y": 1150,
+     "t": 3.6,
+     "anim": "pulse",
+     "dur": 0.5
+    }
+   ]
+  }
+ ],
+ "caption": "🎯 Q1 أم Q4؟ أين تستهدف بحثك؟\n\nتصنيف الأرباع (Quartiles) في Scopus يرتّب مجلات كل تخصص حسب تأثيرها:\n✅ Q1: أعلى 25% من مجلات التخصص.\n✅ Q2 ثم Q3، وصولاً إلى Q4 الربع الأخير في الترتيب.\n✅ تصنيف المجلة قد يختلف من تخصص لآخر ومن سنة لأخرى، فتحقّق منه قبل الإرسال.\n\n💡 السر ليس في استهداف الأعلى دائماً، بل في المجلة الأنسب لموضوع بحثك ومنهجه ونطاقها، وقراءة شروط النشر فيها جيداً.\n\nفي المنهجية نرشدك في اختيار المجلة المناسبة في Scopus Q1 / Q2 / Q3 / Q4 والمجلات العربية المصنفة في Arcif، ونراجع معك البحث قبل الإرسال، ونتابع معك ملاحظات المحكّمين حتى مرحلة قبول النشر 🤝\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #النشر_العلمي #سكوبس #Scopus #أرسيف #البحث_العلمي #نصائح_للباحثين"
+}

@@ -621,6 +621,8 @@ class DynTypewriter:
             cx = e["x"]
         place(frame, spr, cx, e["y"])
         # caret on the left end of the text (RTL writing direction)
+        if t >= e.get("caret_until", 1e9):   # batch-08: a finished line hands the caret on
+            return
         if (int((t - t0) * 3) % 2 == 0) or k < self.n - 1:
             lx = cx - spr.width / 2 + self.pad - 14
             hgt = e.get("size", 56) * 0.95
@@ -3125,6 +3127,380 @@ class DynFormCard:
         place(frame, pl, px, py, 1.0 - clamp((g - 0.85) / 0.15), 1.0 - 0.5 * g)
 
 
+# ------------------------------------------------------------------ batch-08
+def _zs(z, crit, stat, u):
+    """Needle journey 0 -> stat with suspense: glide up to just short of the critical value,
+    hesitate there, then punch through and land."""
+    near = crit - 0.14
+    if u <= 0.58:
+        return near * ease_out_cubic(u / 0.58)
+    if u <= 0.8:
+        q = (u - 0.58) / 0.22
+        return near + 0.07 * math.sin(q * math.pi) - 0.03 * math.sin(q * math.pi * 3)
+    q = (u - 0.8) / 0.2
+    return near + (stat - near) * q * q
+
+
+class DynBell:
+    """batch-08 `bell`: a hypothesis test drawn live on a white card. The normal curve traces
+    itself on left to right (painting its own fill behind the pen), the two rejection tails are
+    swept in from the outside edges with dashed critical lines dropping onto them, then a
+    test-statistic needle slides out from zero with its value counting live in a head bubble,
+    hesitates just short of the critical value, punches through into the tail and lands — the
+    tail flashes, a ripple rings out from the axis and the verdict pill pops."""
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = e.get("w", 900), e.get("h", 640)
+        self.card = sprite_box(self.w, self.h, 40, "#FFFFFF")
+        self.title = sprite_text(e["title"], "kufi", 32, 900, C["plum"], shadow=False) if e.get("title") else None
+        self.sub = sprite_text(e["sub"], "almarai-xb", 22, color=C["muted"], shadow=False) if e.get("sub") else None
+        self.mid = sprite_pill(e.get("mid", "لا نرفض H0"), 22, fg=C["plum"], bg="#EFE6F6", padx=26)
+        self.tail = sprite_pill(e.get("tail", "نرفض H0"), 21, fg="#FFFFFF", bg=C["pink"], padx=22)
+        self.alpha = sprite_text(e.get("alpha", "α = 0.05"), "latin", 22, color=C["magenta"], shadow=False)
+        self.verdict = sprite_pill(e.get("verdict", "p < 0.05"), 30, fname="latin", bg=C["green"], padx=34)
+        self.note = sprite_text(e.get("note", "مثال توضيحي"), "almarai-xb", 19, color="#A89BB2", shadow=False)
+        self.crit = e.get("crit", 1.96)
+        self.ticks = [sprite_text(s, "latin", 20, color=C["muted"], shadow=False)
+                      for s in ("-" + f"{self.crit:.2f}", "0", f"{self.crit:.2f}")]
+        self._cache = {}
+        self.zmax = 3.6
+        self.zs = np.linspace(-self.zmax, self.zmax, 181)
+
+    def geom(self):
+        e = self.e
+        x0, y0 = e["x"] - self.w / 2, e["y"] - self.h / 2
+        by = y0 + self.h - 132
+        ph = self.h - 330
+        px0, px1 = x0 + 60, x0 + self.w - 60
+        return x0, y0, by, ph, px0, px1
+
+    def zx(self, z):
+        x0, y0, by, ph, px0, px1 = self.geom()
+        return px0 + (z + self.zmax) / (2 * self.zmax) * (px1 - px0)
+
+    def zy(self, z):
+        x0, y0, by, ph, px0, px1 = self.geom()
+        return by - ph * math.exp(-z * z / 2)
+
+    def z_at(self, t):
+        e = self.e
+        go, hit = e["go"], e["hit"]
+        if t < go:
+            return 0.0
+        if t < hit:
+            return _zs(0, self.crit, e["stat"], (t - go) / (hit - go))
+        dt = t - hit
+        return e["stat"] + 0.09 * math.exp(-dt * 6) * math.sin(dt * 22)
+
+    def head(self, txt):
+        if txt not in self._cache:
+            self._cache[txt] = sprite_pill(txt, 26, fg=C["gold"], fname="latin", bg=C["plum"], padx=24)
+        return self._cache[txt]
+
+    def times(self):
+        e, t0 = self.e, self.e.get("t", 0)
+        return [(t0 + 0.4, "rise"), (e["shade"], "whoosh"), (e["go"], "sweep"), (e["hit"], "thud"),
+                (e["hit"] + 0.35, "ding")]
+
+    def draw(self, frame, t):
+        e = self.e
+        t0 = e.get("t", 0)
+        if t < t0:
+            return
+        x0, y0, by, ph, px0, px1 = self.geom()
+        pc = clamp((t - t0) / 0.45)
+        place(frame, self.card, e["x"], e["y"] + (1 - ease_out_cubic(pc)) * 110, pc)
+        if pc < 1:
+            return
+        if self.title:
+            place(frame, self.title, x0 + self.w - 44 - self.title.width / 2 + 40, y0 + 52)
+        if self.sub:
+            place(frame, self.sub, x0 + 44 + self.sub.width / 2 - 40, y0 + 54)
+        pa = ease_out_cubic(clamp((t - t0 - 0.2) / 0.5))
+        pd = clamp((t - t0 - 0.4) / e.get("draw_dur", 1.5))
+        ps = ease_out_cubic(clamp((t - e["shade"]) / 0.7))
+        hit = e["hit"]
+        flash = math.exp(-(t - hit) * 3.5) if t >= hit else 0.0
+        crit = self.crit
+        zs = self.zs
+        pts = [(self.zx(z), self.zy(z)) for z in zs]
+        part, hd = _partial(pts, pd)
+        cxm = self.zx(0)
+
+        def fn(d, ox, oy, k):
+            P = lambda x, y: ((x - ox) * k, (y - oy) * k)
+            # painted fill behind the pen
+            if len(part) > 1:
+                poly = [P(*q) for q in part] + [P(part[-1][0], by), P(part[0][0], by)]
+                d.polygon(poly, fill=rgb(C["purple"])[:3] + (34,))
+            # rejection tails swept in from the outside
+            if ps > 0:
+                zcut = self.zmax - (self.zmax - crit) * ps
+                col = rgb(C["pink"])[:3]
+                if flash:
+                    col = tuple(int(c + (255 - c) * 0.0 + (rgb(C["gold"])[j] - c) * flash * 0.8) for j, c in enumerate(col))
+                for sgn in (1, -1):
+                    zz = [z for z in zs if z >= zcut] if sgn > 0 else [z for z in zs if z <= -zcut]
+                    if len(zz) < 2:
+                        continue
+                    poly = [P(self.zx(z), self.zy(z)) for z in zz]
+                    poly += [P(self.zx(zz[-1]), by), P(self.zx(zz[0]), by)]
+                    d.polygon(poly, fill=col + (215,))
+                # dashed critical lines dropping in from the top
+                for sgn in (1, -1):
+                    lx = self.zx(sgn * crit)
+                    ytop = by - ph * 0.72
+                    yl = ytop + (by - ytop) * (1 - ps)
+                    yy = by
+                    while yy > yl:
+                        d.line([P(lx, yy), P(lx, max(yy - 14, yl))], fill=rgb(C["magenta"]), width=4 * k)
+                        yy -= 24
+            # axis, drawn out from the centre
+            if pa > 0:
+                hw = (px1 - px0) / 2 * pa
+                d.line([P(cxm - hw, by), P(cxm + hw, by)], fill=rgb("#CFC3D9"), width=5 * k)
+                for z in (-crit, 0, crit):
+                    if abs(self.zx(z) - cxm) <= hw:
+                        d.line([P(self.zx(z), by), P(self.zx(z), by + 12)], fill=rgb("#CFC3D9"), width=4 * k)
+            # the curve itself, with a glowing pen head
+            if len(part) > 1:
+                d.line([P(*q) for q in part], fill=rgb(C["plum"]), width=7 * k, joint="curve")
+                if pd < 1 and hd:
+                    hx, hy = P(*hd)
+                    for r, a in ((26, 70), (14, 255)):
+                        d.ellipse([hx - r * k, hy - r * k, hx + r * k, hy + r * k], fill=rgb(C["gold"])[:3] + (a,))
+            # ripple from the landing point
+            if t >= hit:
+                q = clamp((t - hit) / 0.8)
+                rx = self.zx(e["stat"])
+                r = 20 + 120 * ease_out_cubic(q)
+                d.ellipse([(rx - r - ox) * k, (by - r - oy) * k, (rx + r - ox) * k, (by + r - oy) * k],
+                          outline=rgb(C["gold"])[:3] + (int(230 * (1 - q)),), width=6 * k)
+
+        _overlay_draw(frame, (x0, y0, x0 + self.w, y0 + self.h), fn)
+        # tick labels + tail labels + alpha
+        if pa >= 1:
+            for z, spr in zip((-crit, 0, crit), self.ticks):
+                place(frame, spr, self.zx(z), by + 32)
+        if ps > 0:
+            for sgn in (1, -1):
+                place(frame, self.tail, self.zx(sgn * (crit + self.zmax) / 2 + sgn * 0.05), by + 82, ps)
+            place(frame, self.alpha, self.zx(-2.85), by - ph * 0.36, ps)
+        if pd >= 1:
+            place(frame, self.mid, cxm, by - ph * 0.3, clamp((t - t0 - 0.4 - e.get("draw_dur", 1.5)) / 0.4))
+        # the needle
+        if t >= e["go"]:
+            z = self.z_at(t)
+            nx = self.zx(z)
+            ytop = by - ph - 52
+            pn = clamp((t - e["go"]) / 0.25)
+
+            def fnn(d, ox, oy, k):
+                d.line([((nx - ox) * k, (by - oy) * k), ((nx - ox) * k, (ytop + 20 - oy) * k)],
+                       fill=rgb(C["gold"])[:3] + (int(255 * pn),), width=6 * k)
+                r = 11
+                d.ellipse([(nx - r - ox) * k, (by - r - oy) * k, (nx + r - ox) * k, (by + r - oy) * k],
+                          fill=rgb(C["plum"]), outline=rgb(C["gold"]), width=4 * k)
+
+            _overlay_draw(frame, (nx - 30, ytop - 10, nx + 30, by + 30), fnn)
+            label = f'{e.get("stat_name", "t")} = {abs(z):.2f}'
+            hs = self.head(label)
+            hx = clamp(nx, x0 + hs.width / 2 + 8, x0 + self.w - hs.width / 2 - 8)
+            place(frame, hs, hx, ytop, pn, 1 + 0.18 * (math.exp(-(t - hit) * 6) if t >= hit else 0))
+        if t >= hit + 0.3:
+            q = clamp((t - hit - 0.3) / 0.45)
+            place(frame, self.verdict, self.zx(-2.15), by - ph * 0.62, clamp(q * 2), 0.55 + 0.45 * ease_out_back(q))
+        place(frame, self.note, x0 + 44 + self.note.width / 2 - 40, y0 + 88, pa)
+
+
+class DynTarget:
+    """batch-08 `target`: a dartboard of journal quartiles. The rings wipe in clockwise from
+    the outside (Q4) to the bullseye (Q1) like a radar sweep, each band labelled as it closes;
+    an aiming reticle then glides from band to band with a spring overshoot and locks on
+    (the band it holds brightens, the crosshair contracts); finally a dart is thrown from below
+    the frame in perspective — big and near, shrinking as it flies — sticks in the chosen band
+    with a decaying wobble, a ripple and a flash of that band."""
+
+    def __init__(self, e):
+        self.e = e
+        self.rings = e["rings"]           # outer -> inner: [label, colour]
+        self.n = len(self.rings)
+        self.labs = [sprite_text(r[0], "latin", e.get("label_size", 40), color="#FFFFFF",
+                                 shadow=True) for r in self.rings]
+        self._d = {}
+
+    def radii(self):
+        r = self.e["r"]
+        return [r * (self.n - i) / self.n for i in range(self.n)]
+
+    def band_point(self, i, ang=-90):
+        R = self.radii()
+        mid = (R[i] + (R[i + 1] if i + 1 < self.n else 0)) / 2 if i + 1 < self.n else 0
+        a = math.radians(ang)
+        return self.e["x"] + mid * math.cos(a), self.e["y"] + mid * math.sin(a)
+
+    def ret_at(self, t):
+        aims = self.e.get("aims", [])
+        if not aims or t < aims[0][0] - 0.6:
+            return None
+        start = (self.e["x"] + self.e["r"] + 160, self.e["y"] - self.e["r"] * 0.2)
+        prev = start
+        for i, (ta, bi) in enumerate(aims):
+            tgt = self.band_point(bi, aims[i][2] if len(aims[i]) > 2 else -90)
+            t_from = ta - 0.6
+            if t < ta:
+                u = clamp((t - t_from) / 0.6)
+                q = ease_out_back(u, 1.4)
+                return prev[0] + (tgt[0] - prev[0]) * q, prev[1] + (tgt[1] - prev[1]) * q, 0.0, i - 1
+            if i + 1 == len(aims) or t < aims[i + 1][0] - 0.6:
+                return tgt[0], tgt[1], t - ta, i
+            prev = tgt
+        return None
+
+    def times(self):
+        e = self.e
+        t0, st = e.get("t", 0), e.get("stagger", 0.32)
+        out = [(t0 + i * st, "tick") for i in range(self.n)]
+        out += [(a[0], "aim") for a in e.get("aims", [])]
+        if "throw" in e:
+            out += [(e["throw"], "throw"), (e["hit"], "thud")]
+        return out
+
+    def dart_state(self, t):
+        """(tip_x, tip_y, scale, angle_deg) or None."""
+        e = self.e
+        if "throw" not in e or t < e["throw"]:
+            return None
+        lx, ly = self.band_point(e["land"], e.get("land_ang", -60))
+        fx, fy = e.get("dart_from", [1200, 2050])
+        ang_end = e.get("dart_angle", -128)    # pointing up-left into the board
+        if t < e["hit"]:
+            u = (t - e["throw"]) / (e["hit"] - e["throw"])
+            q = 1 - (1 - u) ** 2.2
+            cx, cy = (fx + lx) / 2 + 120, min(fy, ly) - 260
+            x = (1 - q) ** 2 * fx + 2 * (1 - q) * q * cx + q * q * lx
+            y = (1 - q) ** 2 * fy + 2 * (1 - q) * q * cy + q * q * ly
+            s = 3.0 - 2.0 * q
+            ang = ang_end + 26 * (1 - q)
+            return x, y, s, ang
+        dt = t - e["hit"]
+        wob = 9 * math.exp(-dt * 4.2) * math.sin(dt * 34)
+        return lx, ly, 1.0, ang_end + wob
+
+    def draw(self, frame, t):
+        e = self.e
+        t0 = e.get("t", 0)
+        if t < t0:
+            return
+        cx, cy, R = e["x"], e["y"], self.radii()
+        st = e.get("stagger", 0.32)
+        rd = e.get("ring_dur", 0.55)
+        ret = self.ret_at(t)
+        hold = ret[3] if ret and ret[2] > 0 else -1
+        held_band = e["aims"][hold][1] if hold >= 0 and t < e.get("throw", 1e9) - 0.25 else None
+        flash = math.exp(-(t - e["hit"]) * 3) if "hit" in e and t >= e["hit"] else 0.0
+        pad = 60
+        box = (cx - R[0] - pad, cy - R[0] - pad, cx + R[0] + pad, cy + R[0] + pad)
+
+        def fn(d, ox, oy, k):
+            # faint halo rings (imagery)
+            for j in range(1, 3):
+                rr = R[0] + 26 * j
+                d.ellipse([(cx - rr - ox) * k, (cy - rr - oy) * k, (cx + rr - ox) * k, (cy + rr - oy) * k],
+                          outline=(255, 255, 255, 40 // j), width=3 * k)
+            for i, (lab, col) in enumerate(self.rings):
+                p = clamp((t - t0 - i * st) / rd)
+                if p <= 0:
+                    continue
+                q = ease_out_cubic(p)
+                r = R[i]
+                bb = [(cx - r - ox) * k, (cy - r - oy) * k, (cx + r - ox) * k, (cy + r - oy) * k]
+                c = rgb(col)[:3]
+                if held_band == i:
+                    c = tuple(min(255, int(v * 0.75 + 255 * 0.25)) for v in c)
+                if flash and i == e.get("land"):
+                    c = tuple(int(v + (rgb(C["gold"])[j] - v) * flash * 0.85) for j, v in enumerate(c))
+                if q >= 0.999:
+                    d.ellipse(bb, fill=c + (255,))
+                else:
+                    d.pieslice(bb, -90, -90 + 360 * q, fill=c + (255,))
+                d.arc(bb, -90, -90 + 360 * q, fill=(255, 255, 255, 230), width=5 * k)
+            # bullseye spark
+            pb = clamp((t - t0 - self.n * st) / 0.4)
+            if pb > 0:
+                rr = 6 + 4 * math.sin(t * 6)
+                d.ellipse([(cx - rr - ox) * k, (cy - rr - oy) * k, (cx + rr - ox) * k, (cy + rr - oy) * k],
+                          fill=(255, 255, 255, int(200 * pb)))
+            # ripple on the hit
+            if flash:
+                lx, ly = self.band_point(e["land"], e.get("land_ang", -60))
+                qq = clamp((t - e["hit"]) / 0.9)
+                rr = 16 + 170 * ease_out_cubic(qq)
+                d.ellipse([(lx - rr - ox) * k, (ly - rr - oy) * k, (lx + rr - ox) * k, (ly + rr - oy) * k],
+                          outline=(255, 255, 255, int(220 * (1 - qq))), width=6 * k)
+
+        _overlay_draw(frame, box, fn)
+        # band labels (top of each band; Q1 in the centre), pop in as the band closes
+        for i, spr in enumerate(self.labs):
+            p = clamp((t - t0 - i * st - rd * 0.8) / 0.3)
+            if p <= 0:
+                continue
+            bx, by_ = self.band_point(i, -90)
+            sc = (0.55 + 0.45 * ease_out_back(p)) * (1.22 if held_band == i else 1.0)
+            place(frame, spr, bx, by_, clamp(p * 2), sc)
+        # reticle
+        if ret and t < e.get("throw", 1e9) - 0.05:
+            rx, ry, held, _ = ret
+            fade = clamp((e.get("throw", 1e9) - 0.05 - t) / 0.25)
+            lock = 1 - 0.22 * (1 - math.exp(-held * 7)) if held > 0 else 1.0
+            rr = 62 * lock
+            spin = t * 40
+
+            def fr(d, ox, oy, k):
+                col = rgb(C["gold"])[:3] + (int(255 * fade),)
+                bb = [(rx - rr - ox) * k, (ry - rr - oy) * k, (rx + rr - ox) * k, (ry + rr - oy) * k]
+                for a0 in (0, 90, 180, 270):
+                    d.arc(bb, a0 + spin + 12, a0 + spin + 78, fill=col, width=6 * k)
+                for a in (0, 90, 180, 270):
+                    ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+                    d.line([((rx + ca * (rr + 4) - ox) * k, (ry + sa * (rr + 4) - oy) * k),
+                            ((rx + ca * (rr + 24) - ox) * k, (ry + sa * (rr + 24) - oy) * k)], fill=col, width=5 * k)
+
+            _overlay_draw(frame, (rx - 100, ry - 100, rx + 100, ry + 100), fr)
+        # the dart
+        ds = self.dart_state(t)
+        if ds:
+            self._draw_dart(frame, *ds)
+
+    @staticmethod
+    def _draw_dart(frame, tx, ty, s, ang):
+        a = math.radians(ang)
+        ux, uy = math.cos(a), math.sin(a)          # direction tail -> tip
+        nx, ny = -uy, ux
+        L = 190 * s
+        box = (tx - L - 120 * s, ty - L - 120 * s, tx + L + 120 * s, ty + L + 120 * s)
+
+        def fn(d, ox, oy, k):
+            def P(dist, off=0.0):
+                return ((tx - ux * dist + nx * off - ox) * k, (ty - uy * dist + ny * off - oy) * k)
+            # shadow on the board
+            d.line([P(0, 10 * s), P(L, 22 * s)], fill=(20, 4, 30, 90), width=int(12 * s * k))
+            # tip
+            d.polygon([P(0), P(34 * s, 7 * s), P(34 * s, -7 * s)], fill=(222, 222, 230, 255))
+            # barrel
+            d.line([P(30 * s), P(86 * s)], fill=rgb(C["plum"]), width=int(18 * s * k))
+            for g in range(4):
+                d.line([P((38 + g * 12) * s, 9 * s), P((38 + g * 12) * s, -9 * s)], fill=rgb(C["gold"]), width=int(3 * s * k))
+            # shaft
+            d.line([P(84 * s), P(L - 10 * s)], fill=rgb(C["gold"]), width=int(8 * s * k))
+            # flights
+            d.polygon([P(L - 70 * s), P(L + 4 * s, 34 * s), P(L + 8 * s, 4 * s)], fill=rgb(C["pink"]))
+            d.polygon([P(L - 70 * s), P(L + 4 * s, -34 * s), P(L + 8 * s, -4 * s)], fill=rgb(C["magenta"]))
+
+        _overlay_draw(frame, box, fn)
+
+
 def _mul_rgb(img, f):
     arr = np.asarray(img, dtype=np.float32).copy()
     arr[..., :3] *= f
@@ -3137,7 +3513,8 @@ DYNAMIC = {"path": DynPath, "chart": DynChart, "typewriter": DynTypewriter, "sca
            "phone": DynPhone, "proof": DynProof, "snap": DynSnap, "orbit": DynOrbit,
            "hourglass": DynHourglass, "checklist": DynChecklist, "morph": DynMorph, "deck": DynDeck,
            "book": DynBook, "flap": DynFlap,
-           "odometer": DynOdometer, "ledger": DynLedger, "flight": DynFlight, "formcard": DynFormCard}
+           "odometer": DynOdometer, "ledger": DynLedger, "flight": DynFlight, "formcard": DynFormCard,
+           "bell": DynBell, "target": DynTarget}
 
 
 # ------------------------------------------------------------------ animation
@@ -3346,7 +3723,7 @@ class Reel:
                 elif e.get("anim") == "iris":
                     self.sfx.append((t0, "whoosh"))
                 elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck", "book", "flap",
-                                   "odometer", "ledger", "flight", "formcard"):   # batch-04/05: scene-local (time, sfx) pairs
+                                   "odometer", "ledger", "flight", "formcard", "bell", "target"):   # batch-04/05: scene-local (time, sfx) pairs
                     self.sfx += [(sc["start"] + tt, kd) for tt, kd in DYNAMIC[e["type"]](e).times()]
                 if "press" in e:
                     self.sfx.append((sc["start"] + e["press"], "tap"))
@@ -3497,6 +3874,10 @@ MOODS = {
     "ledger": [[185.0, 220.0, 277.18], [146.83, 185.0, 220.0], [220.0, 277.18, 329.63], [164.81, 207.65, 246.94]],
     # batch-07 — D lydian, airborne: D - E - Bm - G (a link flying out to the sample)
     "flight": [[146.83, 185.0, 220.0], [164.81, 207.65, 246.94], [123.47, 146.83, 185.0], [196.0, 246.94, 293.66]],
+    # batch-08 — D minor -> F, suspense that resolves: Dm - Bb - Gm - A (a test statistic crossing the line)
+    "verdict": [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [110.0, 138.59, 164.81]],
+    # batch-08 — E minor, poised and precise: Em - C - Am - B (taking aim at the right quartile)
+    "target": [[164.81, 196.0, 246.94], [130.81, 164.81, 196.0], [110.0, 130.81, 164.81], [123.47, 155.56, 185.0]],
     "lift": [[196.0, 246.94, 293.66], [146.83, 185.0, 220.0], [164.81, 196.0, 246.94], [130.81, 164.81, 196.0]],
 }
 
@@ -3658,6 +4039,28 @@ def _sfx(out, sr, kind, t0):
         pt = np.arange(ln) / sr
         rng = np.random.default_rng(5)
         sig = 0.16 * np.exp(-pt * 14) * rng.standard_normal(ln) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * pt))
+    elif kind == "sweep":    # batch-08: needle sliding along the axis — slow rising sine glide with a tremolo
+        ln = min(int(2.6 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        f = 220 + 520 * (pt / 2.6) ** 1.6
+        sig = 0.05 * np.minimum(1, pt / 0.3) * np.exp(-np.maximum(0, pt - 2.3) * 12) * \
+            np.sin(2 * np.pi * np.cumsum(f) / sr) * (0.7 + 0.3 * np.sin(2 * np.pi * 9 * pt))
+    elif kind == "thud":     # batch-08: needle / dart lands — wooden thunk plus a decaying spring wobble
+        ln = min(int(0.8 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = 0.6 * np.exp(-pt * 26) * np.sin(2 * np.pi * (95 + 60 * np.exp(-pt * 40)) * pt)
+        sig += 0.12 * np.exp(-pt * 5) * np.sin(2 * np.pi * (310 + 18 * np.sin(2 * np.pi * 17 * pt)) * pt)
+        sig += 0.2 * np.exp(-pt * 70) * rng.standard_normal(ln)
+    elif kind == "aim":      # batch-08: reticle locks on — two quick electronic blips
+        ln = min(int(0.22 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = 0.09 * np.exp(-((pt - 0.0) * 40)) * np.sin(2 * np.pi * 1320 * pt)
+        sig += 0.09 * np.exp(-np.maximum(0, pt - 0.08) * 40) * (pt > 0.08) * np.sin(2 * np.pi * 1760 * pt)
+    elif kind == "throw":    # batch-08: dart thrown — short sharp air rip
+        ln = min(int(0.4 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        nz = np.convolve(rng.standard_normal(ln), np.ones(5) / 5, mode="same")
+        sig = 0.28 * (pt / 0.4) ** 1.5 * np.exp(-np.maximum(0, pt - 0.33) * 60) * nz
     else:
         return
     ln = min(len(sig), n - p0)

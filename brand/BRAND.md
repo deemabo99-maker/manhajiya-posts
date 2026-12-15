@@ -240,7 +240,8 @@ Work down this list and start again at the top, so no service waits more than a 
 **Owner, 13 Dec 2026: Amman Stock Exchange (بورصة عمان) financial-data collection is dropped
 from all weekly content** — no reel, image post, caption, bullet, hashtag or on-screen text
 mentions بورصة عمان, البيانات المالية or #بورصة_عمان. (The rotation was 12 entries until batch-07,
-which used the stock-exchange and Google Forms entries; carry on from «التحليل الإحصائي».)
+which used the stock-exchange and Google Forms entries; carry on from «التحليل الإحصائي». Batch-08 used entries 4 and 5,
+so batch-09 carries on from «أدوات الدراسة وتحكيمها».)
 
 Record each week's two services in `reel-1.json` / `reel-2.json` under a `"service"` key, so
 the next run can read the last 3 batches and carry the rotation forward.
@@ -293,7 +294,12 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    (batch-07); and for reel bank 02 (`engine/bank02.py`, Dec 2026) the sampling `crowd` with a picking lens, the
    reliability `gauge`, the jigsaw `puzzle` with an open gap, citation `tokens` that reorder, `sortbars` that sort and
    split into quartiles, the decision `tree`, the scanning `radar` page, the `keylock`, the `honey` comb of flipping
-   cells and the data `sieve` gate; plus `engine/brands.py`, which re-skins the engine for المؤسسة النابغة.
+   cells and the data `sieve` gate; plus `engine/brands.py`, which re-skins the engine for المؤسسة النابغة; the
+   hypothesis-test `bell` card (normal curve traced on with its own fill painting behind the pen, rejection tails swept in
+   from the outside with dashed critical lines, a test-statistic needle that counts its value live, hesitates short of the
+   critical value and punches through — flash, ripple, verdict pill) and the quartile `target` (rings wiped in clockwise Q4 →
+   Q1, a spring-lagged aiming reticle that locks on band by band, a dart thrown in perspective from below the frame that
+   sticks with a decaying wobble), a typewriter `caret_until` hand-off, moods verdict/target and sfx sweep/thud/aim/throw (batch-08).
    Formats used:
    batch-01 text cards + table; batch-02 chart drawing itself (statistics), journal cover
    assembling → stamp climax (Scopus); batch-03 document filling itself in → red-pen review →
@@ -315,7 +321,11 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    latches onto the WhatsApp number (Amman Stock Exchange financial data; CTA at the end as the reel's last number), and a
    path travelled end to end — a questionnaire filled in and folded into a paper plane, a follow camera rides it through
    five target-sample pins that ripple green, pulls back on the whole route, and the route's destination is the WhatsApp
-   pill (Google Forms questionnaires; CTA mid-reel as the end of the road). Reusing only these means the reel will move like last week's — so write the
+   pill (Google Forms questionnaires; CTA mid-reel as the end of the road); batch-08 a chart drawing itself to a result — a
+   hypothesis test drawn live, the t needle crossing 1.96 into the rejection tail ('النتيجة تدعم H1'), then the interpretation typed
+   onto a results page with a pen underline and tick, CTA at the end (statistical analysis and hypotheses), and a question fired
+   and answered — 'Q1 أم Q4؟' on a quartile target, a reticle explaining each quartile, the twist 'السر ليس في الأعلى.. بل في الأنسب
+   لبحثك' as a dart sticks in Q2, CTA mid-reel right under the dart (Scopus Q1–Q4 and Arcif). Reusing only these means the reel will move like last week's — so write the
    new one the format actually needs (a counter, a typewriter, a wipe, a mask reveal, a
    draw-on line, a camera push, a shake on impact) rather than forcing the idea into the
    existing set.
@@ -359,3 +369,6 @@ them by hand.
 | `calendar_card` | light, a ring-bound desk calendar: past days struck through, supervisor-note / revision tiles, the defence day circled in the ring gradient + sticky note (batch-07) |
 | `quote_card` | dark, the supervisor's comment as a bold quote: giant ring-gradient quotation mark, red-pen squiggle, answer card with H1–H3 ticked (batch-07) |
 | `donut_infographic` | vivid purple, a big ring-gradient donut in four numbered stages with leader-line labels and a mortarboard centre (batch-07) |
+| `search_results` | light, a giant search bar with the typed query and a ring-gradient magnifier, filter tabs and three fanned result cards (batch-08) |
+| `sticky_wall` | vivid purple, four sticky notes each with a spelling slip struck in red and the correct form in green, around a red-pen disc (batch-08) |
+| `judges_panel` | dark, a questionnaire card with each item marked keep / reword / drop under an arc of five reviewer badges (batch-08) |

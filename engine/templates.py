@@ -3,6 +3,8 @@ Post layouts for المنهجية. Each template takes a content dict (from a ba
 content.json) and returns a finished Canvas. Templates are reused week to week
 with new copy, so the brand stays consistent while each post looks different.
 """
+import math
+
 from kit import (C, RING, WARM, W, H, Canvas, font, measure)
 
 
@@ -1528,7 +1530,217 @@ def donut_infographic(p):
     return c
 
 
+# ------------------------------------------------------------------ batch-08
+def _chips_row(c, chips, y, f, fill, ink, outline=None, x_right=None):
+    xr = x_right or W - 70
+    for t in chips:
+        wv, _ = measure(t, f)
+        c.shape("round", [xr - wv - 44, y - 30, xr, y + 30], fill=fill, outline=outline, width=2 if outline else 0, radius=30)
+        c.text((xr - 22, y), t, f, fill=ink, anchor="rm")
+        xr -= wv + 60
+
+
+def search_results(p):
+    """Light: a giant search bar is the focal point — the researcher's query typed in with a
+    caret, a ring-gradient magnifier button bursting out of its left end, filter tabs under it
+    and a stack of three result cards (Arabic / English / recent study) fanning down the post
+    (references and previous studies)."""
+    c = Canvas(C["paper"])
+    c.gradient_bg(["#FFFFFF", C["paper"], C["mist"]], angle=90)
+    c.glow(220, 620, 380, C["purple"], 45)
+    c.glow(900, 1060, 360, C["orange"], 40)
+    c.dots(60, 1040, 6, 4, gap=22, color=C["purple"], alpha=90)
+    c.plus(1015, 560, color=C["ink"])
+    c.tri(70, 470, 16, color=C["pink"], rot=10)
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 76, 900), fill=C["plum"], anchor="ra")
+    c.text((W - 66, 146), p["title2"], font("kufi", 76, 900), gradient=[C["orange"], C["pink"], C["magenta"]], angle=0, anchor="ra")
+    # the search bar
+    bx0, by0, bx1, by1 = 70, 320, 1010, 450
+    c.shape("round", [bx0, by0, bx1, by1], fill="#FFFFFF", radius=65, outline=list(RING), width=5, angle=0,
+            shadow=dict(offset=(0, 18), blur=30, alpha=75, color="#2A0F3A"))
+    c.text((bx1 - 50, (by0 + by1) / 2), p["query"], font("almarai-xb", 40), fill=C["ink"], anchor="rm")
+    qw, _ = measure(p["query"], font("almarai-xb", 40))
+    cx_ = bx1 - 50 - qw - 16
+    c.shape("rect", [cx_ - 3, by0 + 38, cx_ + 3, by1 - 38], fill=C["purple"])
+    # magnifier button bursting out on the left
+    mx, my, mr = 150, 385, 96
+    c.shape("ellipse", [mx - mr, my - mr, mx + mr, my + mr], gradient=RING, angle=45,
+            shadow=dict(offset=(0, 16), blur=24, alpha=90, color="#2A0F3A"))
+    c.shape("ellipse", [mx - 40, my - 46, mx + 28, my + 22], outline="#FFFFFF", width=12)
+    c.line([(mx + 18, my + 14), (mx + 52, my + 50)], "#FFFFFF", 16)
+    # filter tabs
+    tf = font("almarai-xb", 26)
+    xr = bx1 - 30
+    for i, t in enumerate(p["tabs"]):
+        wv, _ = measure(t, tf)
+        if i == 0:
+            c.shape("round", [xr - wv - 44, 480, xr, 532], fill=C["plum"], radius=26)
+            c.text((xr - 22, 506), t, tf, fill="#FFFFFF", anchor="rm")
+        else:
+            c.shape("round", [xr - wv - 44, 480, xr, 532], fill="#FFFFFF", outline=C["purple"], width=2, radius=26)
+            c.text((xr - 22, 506), t, tf, fill=C["plum"], anchor="rm")
+        xr -= wv + 60
+    # result cards, fanned
+    y = 570
+    for i, r in enumerate(p["results"]):
+        off = i * 34
+        x0, x1 = 110 + off, 990 - (2 - i) * 0
+        x0 = 90 + i * 40
+        x1 = 990 - i * 10
+        h = 150
+        c.shape("round", [x0, y, x1, y + h], fill="#FFFFFF", radius=26,
+                shadow=dict(offset=(0, 12), blur=22, alpha=55, color="#2A0F3A"))
+        c.shape("round", [x1 - 14, y + 24, x1 - 4, y + h - 24], fill=RING[i * 2], radius=5)
+        c.text((x1 - 40, y + 44), r[0], font("kufi", 32, 800), fill=C["plum"], anchor="rm")
+        c.text((x1 - 40, y + 86), r[1], font("almarai-xb", 24), fill=C["muted"], anchor="rm")
+        for j in range(2):
+            ww = 520 - j * 140 - i * 30
+            c.shape("round", [x1 - 40 - ww, y + 112 + j * 20, x1 - 40, y + 123 + j * 20], fill="#E9E1EF", radius=6)
+        # tag
+        tg = font("latin" if r[2].isascii() else "almarai-xb", 24)
+        tw, _ = measure(r[2], tg)
+        c.shape("round", [x0 + 28, y + 26, x0 + 28 + tw + 40, y + 72], fill=C["mist"], radius=23)
+        c.text((x0 + 48 + tw / 2, y + 49), r[2], tg, fill=C["violet"], anchor="mm")
+        # save ribbon icon
+        c.shape("poly", [(x0 + 40, y + 88), (x0 + 74, y + 88), (x0 + 74, y + 132), (x0 + 57, y + 119), (x0 + 40, y + 132)],
+                fill=C["orange"] if i == 0 else "#D9CFE0")
+        y += h + 18
+    _chips_row(c, p["chips"], 1120, font("almarai-xb", 26), "#FFFFFF", C["plum"], outline=C["purple"])
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+def _sticky(w, h, rot, color, wrong, right, f_big, f_small):
+    """A sticky note carrying a struck-out wrong spelling and the correct one in green."""
+    from PIL import Image as _I, ImageDraw as _D, ImageFilter as _F
+    from kit import S as _S, rgb as _rgb
+    W2, H2, pad = int(w * _S), int(h * _S), 60 * _S
+    img = _I.new("RGBA", (W2 + 2 * pad, H2 + 2 * pad), (0, 0, 0, 0))
+    sh = _I.new("L", img.size, 0)
+    _D.Draw(sh).polygon([(pad + 10 * _S, pad + 22 * _S), (pad + W2, pad + 28 * _S),
+                         (pad + W2 - 6 * _S, pad + H2 + 24 * _S), (pad + 16 * _S, pad + H2 + 14 * _S)], fill=120)
+    img.paste((20, 6, 28, 255), (0, 0), sh.filter(_F.GaussianBlur(16 * _S)))
+    d = _D.Draw(img)
+    d.rectangle([pad, pad, pad + W2, pad + H2], fill=_rgb(color))
+    d.polygon([(pad + W2 - 60 * _S, pad + H2), (pad + W2, pad + H2 - 60 * _S), (pad + W2, pad + H2)], fill=(0, 0, 0, 40))
+    d.rectangle([pad + W2 * 0.32, pad - 14 * _S, pad + W2 * 0.68, pad + 22 * _S], fill=(255, 255, 255, 150))
+    ar = dict(direction="rtl", language="ar")
+    cx = pad + W2 / 2
+    y1 = pad + H2 * 0.36
+    d.text((cx, y1), wrong, font=f_small, fill=(120, 40, 60, 255), anchor="mm", **ar)
+    l, t, r, b = d.textbbox((cx, y1), wrong, font=f_small, anchor="mm", **ar)
+    d.line([(l - 8 * _S, y1 + 4 * _S), (r + 8 * _S, y1 - 6 * _S)], fill=(214, 38, 70, 255), width=7 * _S)
+    y2 = pad + H2 * 0.72
+    d.text((cx, y2), right, font=f_big, fill=(18, 120, 64, 255), anchor="mm", **ar)
+    l, t, r, b = d.textbbox((cx, y2), right, font=f_big, anchor="mm", **ar)
+    d.ellipse([r + 8 * _S, y2 - 24 * _S, r + 56 * _S, y2 + 24 * _S], fill=_rgb(C["green"]))
+    d.line([(r + 20 * _S, y2), (r + 30 * _S, y2 + 10 * _S), (r + 46 * _S, y2 - 10 * _S)], fill="#FFFFFF", width=6 * _S)
+    return img.rotate(rot, resample=_I.BICUBIC, expand=True)
+
+
+def sticky_wall(p):
+    """Vivid purple: a wall of four sticky notes is the focal point — each one a common
+    spelling slip struck out in red with the correct form under it in green — pinned around a
+    big ring-gradient red-pen disc (proofreading and language editing)."""
+    from kit import S as _S
+    c = Canvas(C["purple"])
+    c.gradient_bg([C["purple"], C["violet"], C["plum"]], angle=125)
+    c.glow(540, 705, 430, C["pink"], 90)
+    c.dots(60, 300, 6, 5, gap=24, color="#FFFFFF", alpha=80)
+    c.plus(1010, 330, color="#FFFFFF")
+    c.plus(80, 1130, size=18, thick=6, color=C["gold"])
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 78, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=80, color="#000000"))
+    c.text((W - 66, 148), p["title2"], font("kufi", 78, 900), gradient=list(reversed(WARM)), angle=0, anchor="ra")
+    fb, fs = font("kufi", 52, 900), font("almarai-xb", 40)
+    cols = [C["gold"], "#FFFFFF", "#FFB8D0", "#FFE7A8"]
+    spots = [(560, 250, -5), (90, 262, 6), (575, 640, 4), (80, 652, -6)]
+    for (x, y, rot), (wr, rt), col in zip(spots, p["slips"], cols):
+        note = _sticky(410, 300, rot, col, wr, rt, fb, fs)
+        c.im.alpha_composite(note, (int(x * _S), int(y * _S)))
+    # red-pen disc in the middle
+    cx, cy, r = 540, 705, 104
+    c.shape("ellipse", [cx - r, cy - r, cx + r, cy + r], gradient=RING, angle=45,
+            shadow=dict(offset=(0, 18), blur=26, alpha=110, color="#1A0623"))
+    c.shape("ellipse", [cx - r + 14, cy - r + 14, cx + r - 14, cy + r - 14], fill=C["night"])
+    c.text((cx, cy - 18), p["disc"][0], font("kufi", 44, 900), fill="#FFFFFF", anchor="mm")
+    c.text((cx, cy + 36), p["disc"][1], font("almarai-xb", 24), fill=C["gold"], anchor="mm")
+    _chips_row(c, p["chips"], 1120, font("almarai-xb", 26), (255, 255, 255, 255), C["plum"])
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def judges_panel(p):
+    """Dark: the study tool on trial — a questionnaire card in the middle with each item
+    marked (kept / reword / drop), and an arc of five reviewer badges above it, each
+    connected to the card by a thin line and carrying its own verdict dot (validation of
+    study instruments by a panel of university faculty)."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], "#3A1250", C["plum"]], angle=115)
+    c.glow(540, 520, 420, C["purple"], 140)
+    c.glow(150, 1120, 300, C["pink"], 70)
+    c.dots(870, 1050, 6, 4, gap=24, color="#FFFFFF", alpha=70)
+    c.plus(70, 520, color="#FFFFFF")
+    c.tri(1010, 640, 18, color=C["gold"], rot=30)
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 76, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=90, color="#000000"))
+    c.text((W - 66, 146), p["title2"], font("kufi", 76, 900), gradient=list(reversed(WARM)), angle=0, anchor="ra")
+    # card
+    x0, y0, x1, y1 = 150, 640, 930, 1062
+    # reviewers on an arc above the card
+    n = len(p["judges"])
+    acx, acy, ar_ = 540, 700, 400
+    for i, j in enumerate(p["judges"]):
+        a = math.radians(205 + i * 130 / (n - 1))
+        jx, jy = acx + ar_ * math.cos(a), acy + ar_ * math.sin(a) * 0.95
+        c.line([(jx, jy + 50), (540 + (jx - 540) * 0.35, y0)], "#7A4A92", 3)
+    for i, j in enumerate(p["judges"]):
+        a = math.radians(205 + i * 130 / (n - 1))
+        jx, jy = acx + ar_ * math.cos(a), acy + ar_ * math.sin(a) * 0.95
+        r = 52
+        c.shape("ellipse", [jx - r, jy - r, jx + r, jy + r], fill="#FFFFFF",
+                shadow=dict(offset=(0, 10), blur=18, alpha=110, color="#000000"))
+        c.ring(jx, jy, r, 6)
+        # graphic reviewer icon: head + shoulders + mortarboard
+        c.shape("ellipse", [jx - 15, jy - 22, jx + 15, jy + 8], fill=C["plum"])
+        c.shape("round", [jx - 28, jy + 10, jx + 28, jy + 36], fill=C["plum"], radius=14)
+        c.shape("poly", [(jx - 26, jy - 26), (jx, jy - 38), (jx + 26, jy - 26), (jx, jy - 16)], fill=C["ink"])
+        col = {"ok": C["green"], "edit": C["orange"], "drop": C["pink"]}[j]
+        c.shape("ellipse", [jx + 24, jy - 52, jx + 56, jy - 20], fill=col)
+        c.text((jx, jy + r + 26), p["judge_label"] + " " + str(i + 1), font("almarai-xb", 22), fill="#D9C6E6", anchor="mm")
+    c.shape("round", [x0, y0, x1, y1], fill="#FFFFFF", radius=30,
+            shadow=dict(offset=(0, 20), blur=34, alpha=120, color="#000000"))
+    c.shape("round", [x0, y0, x1, y0 + 96], gradient=[C["violet"], C["purple"], C["magenta"]], angle=0, radius=30)
+    c.shape("rect", [x0, y0 + 60, x1, y0 + 96], gradient=[C["violet"], C["purple"], C["magenta"]], angle=0)
+    c.text((x1 - 36, y0 + 48), p["card_head"], font("kufi", 34, 900), fill="#FFFFFF", anchor="rm")
+    c.text((x0 + 36, y0 + 48), p["card_sub"], font("almarai-xb", 24), fill=C["gold"], anchor="lm")
+    y = y0 + 150
+    tagf = font("almarai-xb", 22)
+    for item, verdict in p["items"]:
+        col, lab = {"ok": (C["green"], p["verdicts"][0]), "edit": (C["orange"], p["verdicts"][1]),
+                    "drop": (C["pink"], p["verdicts"][2])}[verdict]
+        c.text((x1 - 40, y), item, font("almarai-xb", 29), fill=C["ink"] if verdict != "drop" else "#A99BB3", anchor="rm")
+        iw, _ = measure(item, font("almarai-xb", 29))
+        if verdict == "drop":
+            c.line([(x1 - 40 - iw - 6, y + 2), (x1 - 34, y - 2)], C["pink"], 4)
+        if verdict == "edit":
+            _squiggle(c, x1 - 40 - iw, x1 - 40, y + 26, C["orange"], amp=4, step=12, width=3)
+        tw, _ = measure(lab, tagf)
+        c.shape("round", [x0 + 30, y - 24, x0 + 30 + tw + 40, y + 24], fill=col, radius=24)
+        c.text((x0 + 50 + tw / 2, y), lab, tagf, fill="#FFFFFF", anchor="mm")
+        y += 80
+    _chips_row(c, p["chips"], 1120, font("almarai-xb", 26), (255, 255, 255, 30), "#FFFFFF", outline=C["gold"])
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
 TEMPLATES = {
+    "search_results": search_results,
+    "sticky_wall": sticky_wall,
+    "judges_panel": judges_panel,
     "calendar_card": calendar_card,
     "quote_card": quote_card,
     "donut_infographic": donut_infographic,
