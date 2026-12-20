@@ -3534,3 +3534,427 @@ TEMPLATES.update({
     "abstract_press": abstract_press,
     "project_easel": project_easel,
 })
+
+
+# ====================================================================== week 9 (20 Dec 2026)
+# Seven compositions built around objects this library has never drawn: a load-bearing
+# column of theory, a vernier caliper clamped on a questionnaire, four ribbons braided into
+# one cord, a baited hook under a publishing invitation, a column of verdict lamps, a chain
+# of result-to-recommendation links, and a page seen with its rulers and margin guides.
+# New helpers: a bevelled stone block, a measuring scale and a lamp.
+
+def block(c, box, radius=10, light=False, lit=False):
+    """A bevelled masonry block: body, a lit top edge and a shaded foot."""
+    x0, y0, x1, y1 = box
+    if lit:
+        c.shape("round", box, gradient=GOLD, angle=30, radius=radius,
+                shadow=dict(offset=(0, 10), blur=20, alpha=110, color="#04140C"))
+        return C["deep"], C["deep"]
+    body = [C["cream"], C["sand"]] if light else [C["forest"], C["deep"]]
+    c.shape("round", box, gradient=body, angle=100, radius=radius,
+            shadow=dict(offset=(0, 9), blur=18, alpha=90 if light else 110,
+                        color="#6B5C3A" if light else "#04140C"))
+    c.shape("round", [x0 + 5, y0 + 4, x1 - 5, y0 + 9], fill="#FFFFFF" if light else C["gold_lt"],
+            radius=3, opacity=70)
+    c.shape("round", [x0 + 5, y1 - 9, x1 - 5, y1 - 4], fill="#000000", radius=3, opacity=55)
+    return (C["forest"], C["muted"]) if light else (C["ivory"], C["mint"])
+
+
+def scale_ticks(c, x0, x1, y, n=22, color=None, up=True, long_every=5):
+    """A measuring scale: evenly spaced ticks, every fifth one long."""
+    col = color or C["gold_dk"]
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        ln = 20 if i % long_every == 0 else 10
+        c.line([(x, y), (x, y - ln if up else y + ln)], col, 2.4 if i % long_every == 0 else 1.6)
+
+
+def lamp(c, cx, cy, r, lit, face, ring=None):
+    """One lamp in a verdict column: housing, glass and, when lit, its own glow."""
+    if lit:
+        c.glow(cx, cy, r * 1.55, face, 150)
+    c.shape("ellipse", [cx - r - 9, cy - r - 9, cx + r + 9, cy + r + 9],
+            gradient=GOLD if lit else GOLD_SOFT, angle=40,
+            shadow=dict(offset=(0, 8), blur=16, alpha=90, color="#04140C"))
+    if lit:
+        c.shape("ellipse", [cx - r, cy - r, cx + r, cy + r], fill=face)
+    else:                                   # unlit, but still showing which colour it is
+        c.shape("ellipse", [cx - r, cy - r, cx + r, cy + r], fill="#17241E")
+        c.shape("ellipse", [cx - r, cy - r, cx + r, cy + r], fill=face, opacity=62)
+    if lit:
+        c.shape("ellipse", [cx - r * 0.62, cy - r * 0.70, cx + r * 0.12, cy - r * 0.14],
+                fill="#FFFFFF", opacity=90)
+    if ring:
+        c.shape("ellipse", [cx - r + 7, cy - r + 7, cx + r - 7, cy + r - 7], outline=ring, width=2)
+
+
+# ------------------------------------------------------------------ F1 the load-bearing column
+def pillar_build(p):
+    """The theoretical framework as the column the later chapters stand on: a lintel carried
+    by a capital, four stacked drums (what the framework is actually made of) and a base of
+    references. Pull one drum out and everything above it leans."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=100)
+    c.girih(alpha=22, cell=168, color=C["gold"])
+    c.glow(300, 740, 400, C["jade"], 70)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=146, size=64, dark=True, subw=880)
+
+    cx0, cx1 = 104, 470
+    # the lintel the column carries, resting on the capital
+    c.shape("round", [72, 436, 540, 506], gradient=GOLD, angle=25, radius=10,
+            shadow=dict(offset=(0, 12), blur=24, alpha=120, color="#04140C"))
+    c.text((306, 472), p["carries"], fit(p["carries"], 420, 28, 900), fill=C["deep"], anchor="mm")
+    c.shape("poly", [(cx0 - 22, 514), (cx1 + 22, 514), (cx1, 568), (cx0, 568)],
+            gradient=GOLD_SOFT, angle=90)
+    # the shaft's own fluting, behind the drums, so the stack reads as one column
+    for fx in (cx0 + 16, cx1 - 16):
+        c.shape("rect", [fx - 2, 568, fx + 2, 1040], fill=C["gold_dk"], opacity=150)
+
+    ys = 584
+    for i, d in enumerate(p["drums"]):
+        y0 = ys + i * 112
+        fg, sub = block(c, [cx0, y0, cx1, y0 + 100], radius=9)
+        c.text((cx1 - 26, y0 + 38), d["t"], fit(d["t"], 300, 28, 900), fill=fg, anchor="rm")
+        c.text((cx1 - 26, y0 + 72), d["d"], fit(d["d"], 310, 21, 700), fill=sub, anchor="rm")
+        c.diamond(cx0 + 22, y0 + 50, 9, gradient=GOLD_SOFT)
+
+    base_y = ys + len(p["drums"]) * 112 + 4
+    c.shape("poly", [(cx0, base_y), (cx1, base_y), (cx1 + 26, base_y + 54), (cx0 - 26, base_y + 54)],
+            gradient=GOLD_SOFT, angle=90)
+    c.text(((cx0 + cx1) / 2, base_y + 27), p["base"], fit(p["base"], 360, 24, 900),
+           fill=C["deep"], anchor="mm")
+
+    c.photo(p["photo"], cx=812, bottom=1150, height=624)
+    chip(c, 306, 1118, p["pill"], fit(p["pill"], 400, 25, 900), fill=C["red"], fg="#FFFFFF",
+         padx=22, h=52, shadow=dict(offset=(0, 8), blur=16, alpha=100, color="#04140C"))
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F2 the caliper
+def caliper_check(p):
+    """Validity and reliability as the two jaws of one instrument: the questionnaire is held
+    between them, and neither reading means anything without the other."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=100)
+    c.girih(alpha=26, cell=160, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=146, size=64, subw=900)
+
+    beam_y = 962
+    jx0, jx1 = 150, 838
+    c.shape("round", [jx0 + 46, 524, jx1 - 46, 942], fill="#FFFFFF", radius=14,
+            shadow=dict(offset=(0, 14), blur=26, alpha=80, color="#6B5C3A"))
+    c.shape("round", [jx0 + 46, 524, jx1 - 46, 600], gradient=[C["forest"], C["emerald"]],
+            angle=0, radius=14)
+    c.text(((jx0 + jx1) / 2, 562), p["card"], fit(p["card"], 540, 29, 900), fill=C["gold_lt"],
+           anchor="mm")
+    for i, it in enumerate(p["items"]):
+        yy = 636 + i * 96
+        c.shape("round", [jx0 + 72, yy, jx1 - 72, yy + 74], fill=C["cream"], radius=10,
+                outline=C["sand"], width=1.4)
+        c.text((jx1 - 96, yy + 37), it, fit(it, 420, 25, 700), fill=C["ink"], anchor="rm")
+        for k in range(5):                      # the five-point scale each item is answered on
+            dx = jx0 + 104 + k * 28
+            c.shape("ellipse", [dx - 8, yy + 29, dx + 8, yy + 45],
+                    fill=C["gold"] if k < 3 else None, outline=C["gold_dk"], width=1.4)
+
+    c.shape("round", [96, beam_y, 992, beam_y + 40], gradient=[C["sand"], C["cream"], C["sand"]],
+            angle=100, radius=8, outline=C["gold_dk"], width=1.8,
+            shadow=dict(offset=(0, 10), blur=20, alpha=85, color="#6B5C3A"))
+    scale_ticks(c, 128, 960, beam_y + 36, n=28, up=True)
+
+    for x, lab in ((jx0, p["jaw_a"]["t"]), (jx1, p["jaw_b"]["t"])):
+        c.shape("round", [x - 21, 490, x + 21, beam_y + 14], gradient=GOLD, angle=0, radius=10,
+                shadow=dict(offset=(0, 9), blur=18, alpha=90, color="#6B5C3A"))
+        c.shape("round", [x - 15, 496, x + 15, 522], fill=C["deep"], radius=6)
+        chip(c, x, 452, lab, fit(lab, 300, 27, 900), gradient=GOLD, fg=C["deep"], padx=22, h=54,
+             shadow=dict(offset=(0, 7), blur=14, alpha=80, color="#6B5C3A"))
+
+    # what each jaw actually reads, kept clear of the left edge and of the figure
+    for i, jw in enumerate((p["jaw_a"], p["jaw_b"])):
+        yy = 1026 + i * 42
+        line = jw["t"] + ": " + jw["d"]
+        c.diamond(792, yy, 8, gradient=GOLD_SOFT)
+        c.text((770, yy), line, fit(line, 520, 23, 800), fill=C["forest"], anchor="rm")
+
+    c.photo(p["photo"], cx=946, bottom=1150, height=470)
+    chip(c, 330, 1122, p["pill"], fit(p["pill"], 440, 25, 900), gradient=GOLD, fg=C["deep"],
+         padx=24, h=50, shadow=dict(offset=(0, 8), blur=16, alpha=80, color="#6B5C3A"))
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F3 four ribbons, one cord
+def braid_align(p):
+    """Methodological consistency drawn as four ribbons braided into a single cord: objective,
+    question, hypothesis and tool are one strand each, and a loose strand unravels the rope."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=120)
+    c.girih(alpha=20, cell=172, color=C["gold"])
+    c.glow(540, 760, 400, C["jade"], 70)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_center(c, p, y0=156, size=60, maxw=930)
+
+    top, bot = 466, 836
+    n = len(p["strands"])
+    gapw = 940 / n
+    for i, st in enumerate(p["strands"]):
+        rx = 1010 - i * gapw                      # right to left, the way the row is read
+        x0, x1 = rx - gapw + 16, rx
+        c.shape("round", [x0, top, x1, bot], gradient=[C["gold_lt"], C["gold"], C["gold_dk"]],
+                angle=100, radius=18,
+                shadow=dict(offset=(0, 12), blur=24, alpha=110, color="#04140C"))
+        cxs = (x0 + x1) / 2
+        c.shape("round", [x0 + 12, top + 12, x1 - 12, top + 78], fill=C["deep"], radius=12)
+        c.text((cxs, top + 45), st["t"], fit(st["t"], gapw - 52, 27, 900), fill=C["gold_lt"],
+               anchor="mm")
+        yy = top + 106
+        for ln in st["lines"]:
+            c.text((cxs, yy), ln, fit(ln, gapw - 44, 24, 800), fill=C["deep"], anchor="ma")
+            yy += 42
+        # the break this strand causes when it is the one that comes loose
+        c.shape("round", [x0 + 16, bot - 136, x1 - 16, bot - 72], fill=C["deep"], radius=11)
+        c.text((cxs, bot - 104), st["warn"], fit(st["warn"], gapw - 64, 21, 800),
+               fill=C["red_lt"], anchor="mm")
+        c.text((cxs, bot - 54), st["key"], fit(st["key"], gapw - 50, 22, 900), fill="#5A4310",
+               anchor="ma")
+        # the taper that pulls this strand into the cord below
+        c.shape("poly", [(x0 + 6, bot), (x1 - 6, bot), (500 + (cxs - 500) * 0.16, bot + 68)],
+                gradient=GOLD_SOFT, angle=90, opacity=205)
+
+    c.shape("round", [212, bot + 64, 788, bot + 148], gradient=GOLD, angle=20, radius=42,
+            shadow=dict(offset=(0, 12), blur=24, alpha=120, color="#04140C"))
+    c.text((500, bot + 106), p["cord"], fit(p["cord"], 470, 32, 900), fill=C["deep"], anchor="mm")
+    for dx in (-256, 256):
+        c.diamond(500 + dx, bot + 106, 13, fill=C["deep"])
+    c.photo(p["photo"], cx=900, bottom=1150, height=304)
+    c.text((470, 1052), p["pill"], fit(p["pill"], 740, 26, 800), fill=C["gold_lt"], anchor="ma")
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F4 the baited hook
+def bait_hook(p):
+    """The publishing invitation nobody asked for: a gold hook with the message hung on it as
+    bait, the marks that give the journal away, and the researcher who stopped to look."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=100)
+    c.girih(alpha=20, cell=168, color=C["gold"])
+    c.glow(330, 760, 340, C["red"], 58)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=146, size=64, dark=True, subw=880)
+
+    # the line, the J of the hook, and its barb -- drawn before the card, which hangs on it
+    hx, hy, hr = 318, 498, 58
+    c.line([(hx - hr, 420), (hx - hr, hy)], C["gold_dk"], 6)
+    arc = [(hx + hr * math.cos(math.radians(a)), hy + hr * math.sin(math.radians(a)))
+           for a in range(0, 181, 5)]
+    c.line(arc, C["gold"], 11)                       # the bend of the J, opening upward
+    tipx = hx + hr
+    c.line([(tipx, hy), (tipx, hy - 44)], C["gold"], 11)
+    c.shape("poly", [(tipx, hy - 58), (tipx + 15, hy - 22), (tipx - 15, hy - 22)],
+            gradient=GOLD, angle=0)
+    c.line([(hx, hy + hr), (hx, 564)], C["gold_dk"], 4)   # the bait hangs off the bend
+
+    # the message dangling from it
+    mx0, my0, mx1, my1 = 64, 564, 556, 884
+    c.shape("round", [mx0, my0, mx1, my1], fill=C["cream"], radius=14,
+            shadow=dict(offset=(0, 16), blur=30, alpha=130, color="#04140C"))
+    c.shape("round", [mx0, my0, mx1, my0 + 50], gradient=[C["red"], "#8E2B2B"], angle=0, radius=14)
+    c.text((mx1 - 20, my0 + 26), p["mail_from"], fit(p["mail_from"], 430, 22, 800), fill="#FFEFEF",
+           anchor="rm")
+    c.text((mx1 - 20, my0 + 88), p["mail_subject"], fit(p["mail_subject"], 440, 29, 900),
+           fill=C["ink"], anchor="rm")
+    hrule(c, mx0 + 20, mx1 - 20, my0 + 116, color=C["sand"], width=1.6)
+    yy = my0 + 142
+    for ln in p["mail_lines"]:
+        c.text((mx1 - 20, yy), ln, fit(ln, 440, 22, 700), fill=C["muted"], anchor="ra")
+        yy += 40
+    chip(c, (mx0 + mx1) / 2, my1 - 38, p["mail_cta"], fit(p["mail_cta"], 360, 23, 900),
+         fill=C["red"], fg="#FFFFFF", padx=22, h=48)
+
+    # what gives it away, under the bait
+    c.text((556, 918), p["flags_head"], fit(p["flags_head"], 330, 27, 900), fill=C["gold_lt"],
+           anchor="ra")
+    for i, fl in enumerate(p["flags"]):
+        yy = 968 + i * 44
+        c.shape("poly", [(548, yy - 14), (548, yy + 14), (518, yy)], fill=C["red"])
+        c.text((506, yy), fl, fit(fl, 440, 23, 800), fill=C["ivory"], anchor="rm")
+
+    c.photo(p["photo"], cx=812, bottom=1150, height=612)
+    chip(c, 790, 1092, p["rule"], fit(p["rule"], 420, 25, 900), gradient=GOLD, fg=C["deep"],
+         padx=24, h=56, shadow=dict(offset=(0, 10), blur=20, alpha=120, color="#04140C"))
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F5 the verdict lamps
+def verdict_lamps(p):
+    """The four decisions a journal or a committee can return, as a column of lamps: only one
+    is lit at a time, and each one asks for a different reply."""
+    c = Canvas(C["ivory"])
+    c.gradient_bg([C["ivory"], C["cream"], C["sand"]], angle=100)
+    c.girih(alpha=24, cell=158, color=C["gold"])
+    c.lockup(W - 66, 96, size=94)
+    head_block(c, p, y0=146, size=64, subw=880)
+
+    hx0, hx1 = 104, 288
+    c.shape("round", [hx0, 452, hx1, 1108], gradient=[C["deep"], C["forest"], C["night"]],
+            angle=110, radius=34, shadow=dict(offset=(0, 16), blur=30, alpha=100, color="#6B5C3A"))
+    c.shape("round", [hx0 + 9, 461, hx1 - 9, 1099], outline=C["gold_dk"], width=1.6, radius=27)
+
+    for i, v in enumerate(p["verdicts"]):
+        cy = 532 + i * 160
+        lamp(c, (hx0 + hx1) / 2, cy, 52, v.get("lit", False), v.get("face", C["jade"]),
+             ring=C["gold_dk"])
+        x1 = 1012
+        lit = v.get("lit", False)
+        c.shape("round", [328, cy - 66, x1, cy + 66], fill="#FFFFFF" if lit else C["cream"],
+                radius=16, outline=C["gold"] if lit else C["sand"], width=2.6 if lit else 1.4,
+                shadow=dict(offset=(0, 8), blur=16, alpha=70, color="#6B5C3A") if lit else None)
+        c.text((x1 - 26, cy - 34), v["t"], fit(v["t"], 620, 30, 900), fill=C["forest"], anchor="rm")
+        c.text((x1 - 26, cy + 2), v["d"], fit(v["d"], 620, 22, 700), fill=C["muted"], anchor="rm")
+        fdo = fit(v["do"], 420, 21, 900)
+        chip(c, x1 - 26 - measure(v["do"], fdo)[0] / 2 - 18, cy + 42, v["do"], fdo,
+             fill=C["forest"], fg=C["gold_lt"], padx=18, h=38)
+
+    gold_rule(c)
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F6 result -> recommendation
+def link_rows(p):
+    """Every recommendation hangs off a result by a gold ring; a recommendation with nothing
+    on the other side of the ring is a wish, and the committee cuts it."""
+    c = Canvas(C["emerald"])
+    c.gradient_bg([C["forest"], C["emerald"], C["deep"]], angle=120)
+    c.girih(alpha=20, cell=172, color=C["gold"])
+    c.glow(540, 800, 380, C["jade"], 65)
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_center(c, p, y0=156, size=60, maxw=930)
+
+    c.text((944, 462), p["col_a"], font("cairo", 26, 900), fill=C["gold_lt"], anchor="ma")
+    c.text((280, 462), p["col_b"], font("cairo", 26, 900), fill=C["gold_lt"], anchor="ma")
+
+    for i, r in enumerate(p["links"]):
+        cy = 552 + i * 134
+        broken = r.get("broken", False)
+        for side, (x0, x1) in (("a", (588, 1012)), ("b", (68, 492))):
+            txt = r["a"] if side == "a" else r["b"]
+            f = fit(txt, x1 - x0 - 48, 25, 800)
+            if broken:                     # an orphan recommendation: both halves struck out
+                c.shape("round", [x0, cy - 52, x1, cy + 52], fill=(255, 255, 255, 12), radius=14,
+                        outline=C["red"], width=2)
+                c.text(((x0 + x1) / 2, cy), txt, f, fill=C["red_lt"], anchor="mm")
+            elif side == "b":
+                c.shape("round", [x0, cy - 52, x1, cy + 52], gradient=[C["gold_lt"], C["gold"]],
+                        angle=100, radius=14,
+                        shadow=dict(offset=(0, 8), blur=16, alpha=90, color="#04140C"))
+                c.text(((x0 + x1) / 2, cy), txt, f, fill=C["deep"], anchor="mm")
+            else:
+                c.shape("round", [x0, cy - 52, x1, cy + 52], fill=(255, 255, 255, 22), radius=14,
+                        outline=C["gold_dk"], width=1.8)
+                c.text(((x0 + x1) / 2, cy), txt, f, fill=C["ivory"], anchor="mm")
+        if broken:
+            c.line([(504, cy - 22), (576, cy + 22)], C["red"], 5)
+            c.line([(504, cy + 22), (576, cy - 22)], C["red"], 5)
+        else:
+            c.ring(540, cy, 42, 11, stops=GOLD, angle=40, shadow=True)
+            c.ring(506, cy, 28, 9, stops=GOLD_SOFT, angle=40)
+            c.ring(574, cy, 28, 9, stops=GOLD_SOFT, angle=40)
+
+    chip(c, 540, 1096, p["pill"], fit(p["pill"], 700, 27, 900), gradient=GOLD, fg=C["deep"],
+         padx=28, h=58, shadow=dict(offset=(0, 9), blur=18, alpha=110, color="#04140C"))
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+# ------------------------------------------------------------------ F7 the page with its rulers
+def page_rulers(p):
+    """Formatting seen the way the page itself sees it: rulers on two edges, gold margin
+    guides, a styles panel on the right and a table of contents that builds itself."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], C["deep"], C["emerald"]], angle=100)
+    c.girih(alpha=20, cell=168, color=C["gold"])
+    c.lockup(W - 66, 96, size=94, dark=True)
+    head_block(c, p, y0=146, size=64, dark=True, subw=880)
+
+    px0, py0, px1, py1 = 112, 504, 640, 1110
+    c.shape("round", [px0, py0 - 44, px1, py0 - 8], fill=C["sand"], radius=6)
+    scale_ticks(c, px0 + 14, px1 - 14, py0 - 12, n=20, color=C["gold_dk"], up=True, long_every=4)
+    c.shape("round", [px0 - 44, py0, px0 - 8, py1], fill=C["sand"], radius=6)
+    for i in range(17):
+        yy = py0 + 16 + i * ((py1 - py0 - 32) / 16)
+        c.line([(px0 - 38 if i % 4 else px0 - 42, yy), (px0 - 14, yy)], C["gold_dk"],
+               2.4 if i % 4 == 0 else 1.6)
+
+    c.shape("round", [px0, py0, px1, py1], fill="#FFFFFF", radius=6,
+            shadow=dict(offset=(0, 16), blur=30, alpha=130, color="#04140C"))
+    mg = p["margin"]
+    for (xa, ya, xb, yb) in ((px0 + mg["r"], py0, px0 + mg["r"], py1),
+                             (px1 - mg["l"], py0, px1 - mg["l"], py1),
+                             (px0, py0 + mg["t"], px1, py0 + mg["t"]),
+                             (px0, py1 - mg["b"], px1, py1 - mg["b"])):
+        dashed(c, [(xa, ya), (xb, yb)], color=C["gold"], width=2, dash=12, gap=9)
+
+    yy = py0 + mg["t"] + 18
+    for ln in p["page_lines"]:
+        if ln["k"] == "h":
+            f = fit(ln["t"], 320, 26, 900)
+            c.text((px1 - mg["l"] - 14, yy), ln["t"], f, fill=C["forest"], anchor="ra")
+            c.shape("rect", [px1 - mg["l"] - 14 - measure(ln["t"], f)[0], yy + 38,
+                             px1 - mg["l"] - 14, yy + 41], fill=C["gold"])
+            yy += 62
+        else:
+            n = ln.get("n", 3)
+            for k in range(n):
+                c.shape("round", [px0 + mg["r"] + 14, yy + k * 22,
+                                  px1 - mg["l"] - 14 - (0 if k < n - 1 else 130),
+                                  yy + k * 22 + 11], fill=C["sand"], radius=5)
+            yy += n * 22 + 20
+
+    # the styles panel: what the headings are actually made of
+    sx0, sx1 = 688, 1012
+    c.shape("round", [sx0, py0, sx1, 866], fill=(255, 255, 255, 20), radius=16,
+            outline=C["gold_dk"], width=1.8)
+    c.text((sx1 - 22, py0 + 22), p["styles_head"], fit(p["styles_head"], 270, 25, 900),
+           fill=C["gold_lt"], anchor="ra")
+    hrule(c, sx0 + 20, sx1 - 20, py0 + 68, color=C["gold_dk"], width=1.4, opacity=150)
+    for i, st in enumerate(p["styles"]):
+        yy = py0 + 92 + i * 62
+        c.shape("round", [sx0 + 18, yy, sx1 - 18, yy + 50],
+                fill=C["forest"] if i == 0 else (255, 255, 255, 14), radius=10)
+        c.text((sx1 - 36, yy + 25), st["t"], fit(st["t"], 170, 24, 900), fill=C["ivory"], anchor="rm")
+        c.text((sx0 + 36, yy + 25), st["v"], font("latin", 17), fill=C["gold_lt"], anchor="lm")
+
+    # the contents that writes itself from those styles
+    c.shape("round", [sx0, 892, sx1, 1110], gradient=GOLD, angle=25, radius=16,
+            shadow=dict(offset=(0, 10), blur=20, alpha=110, color="#04140C"))
+    c.text((sx1 - 22, 916), p["toc_head"], fit(p["toc_head"], 258, 25, 900), fill=C["deep"],
+           anchor="ra")
+    for i, t in enumerate(p["toc"]):
+        yy = 982 + i * 42
+        c.text((sx1 - 22, yy), t, fit(t, 240, 22, 800), fill=C["deep"], anchor="rm")
+        c.diamond(sx0 + 28, yy, 6, fill="#5A4310")
+    gold_rule(c)
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+TEMPLATES.update({
+    "pillar_build": pillar_build,
+    "caliper_check": caliper_check,
+    "braid_align": braid_align,
+    "bait_hook": bait_hook,
+    "verdict_lamps": verdict_lamps,
+    "link_rows": link_rows,
+    "page_rulers": page_rulers,
+})

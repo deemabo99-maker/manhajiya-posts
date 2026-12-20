@@ -50,7 +50,10 @@ BOX_TYPES = {"phone", "proof", "snap",
              # literature, and the card that asks why -- each is read whole
              "qplate", "casecard", "whycard",
              # batch-09: the investigation board -- its declared box holds every card that carries text
-             "board"}
+             "board",
+             # asa batch-09: the invitation, each mark against it, one strand of the
+             # method and the cord they braid into -- each is read whole
+             "baitmail", "redflag", "strandcol", "cordpill"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 

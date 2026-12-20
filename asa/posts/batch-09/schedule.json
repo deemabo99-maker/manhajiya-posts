@@ -1,0 +1,95 @@
+{
+  "batch": "batch-09",
+  "timezone": "Asia/Amman",
+  "note": "منشور واحد كل يوم الساعة 10:00، وريلز الساعة 19:00 يومَي الثلاثاء والسبت",
+  "items": [
+    {
+      "file": "01.png",
+      "story": "story-01.png",
+      "kind": "design",
+      "service": "بناء الإطار النظري للدراسة",
+      "date": "2026-12-22",
+      "day": "الثلاثاء",
+      "time": "10:00",
+      "template": "pillar_build"
+    },
+    {
+      "file": "02.png",
+      "story": "story-02.png",
+      "kind": "design",
+      "service": "صدق أداة الدراسة وثباتها",
+      "date": "2026-12-23",
+      "day": "الأربعاء",
+      "time": "10:00",
+      "template": "caliper_check"
+    },
+    {
+      "file": "03.png",
+      "story": "story-03.png",
+      "kind": "design",
+      "service": "الاتساق المنهجي بين الأهداف والأسئلة والفرضيات والأداة",
+      "date": "2026-12-24",
+      "day": "الخميس",
+      "time": "10:00",
+      "template": "braid_align"
+    },
+    {
+      "file": "04.png",
+      "story": "story-04.png",
+      "kind": "design",
+      "service": "التحقّق من رصانة المجلة قبل النشر",
+      "date": "2026-12-25",
+      "day": "الجمعة",
+      "time": "10:00",
+      "template": "bait_hook"
+    },
+    {
+      "file": "05.png",
+      "story": "story-05.png",
+      "kind": "design",
+      "service": "الردّ على قرار المحكّمين وتعديلات المجلة",
+      "date": "2026-12-26",
+      "day": "السبت",
+      "time": "10:00",
+      "template": "verdict_lamps"
+    },
+    {
+      "file": "06.png",
+      "story": "story-06.png",
+      "kind": "design",
+      "service": "اشتقاق التوصيات والمقترحات من النتائج",
+      "date": "2026-12-27",
+      "day": "الأحد",
+      "time": "10:00",
+      "template": "link_rows"
+    },
+    {
+      "file": "07.png",
+      "story": "story-07.png",
+      "kind": "design",
+      "service": "التنسيق والإخراج الأكاديمي للرسالة",
+      "date": "2026-12-28",
+      "day": "الاثنين",
+      "time": "10:00",
+      "template": "page_rulers"
+    },
+    {
+      "file": "reel-1.mp4",
+      "cover": "reel-1-cover.png",
+      "kind": "reel",
+      "service": "وصلتك دعوة نشر ما طلبتها؟ توقّف قبل ترسل",
+      "date": "2026-12-22",
+      "day": "الثلاثاء",
+      "time": "19:00"
+    },
+    {
+      "file": "reel-2.mp4",
+      "cover": "reel-2-cover.png",
+      "kind": "reel",
+      "service": "ملاحظة اللجنة مش على فصل.. هي على اللي بينهم",
+      "date": "2026-12-26",
+      "day": "السبت",
+      "time": "19:00"
+    }
+  ]
+}

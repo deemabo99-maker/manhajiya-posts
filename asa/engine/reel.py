@@ -1873,6 +1873,114 @@ def sprite_whycard(e):
     return _finish(img)
 
 
+# ------------------------------------------------------------------ batch-09 sprites (week 9)
+# The invitation that arrives by itself, the marks that give it away, one strand of the
+# method, and the cord the four strands are braided into.
+
+def sprite_baitmail(e):
+    """The predatory invitation as it lands: a red sender bar, a subject that promises a
+    date, two lines of flattery and a button in a hurry. Pair it with `dangle`."""
+    w, h = e.get("w", 860), e.get("h", 420)
+    img, m = rrect(w, h, 24, fill=C["cream"], outline=C["gold_dk"], ow=2)
+    d = ImageDraw.Draw(img)
+    bar = Image.new("L", img.size, 0)
+    db = ImageDraw.Draw(bar)
+    db.rounded_rectangle([m, m, m + w * SS, m + 84 * SS], radius=24 * SS, fill=255)
+    db.rectangle([m, m + 54 * SS, m + w * SS, m + 84 * SS], fill=255)
+    fill_mask(img, bar, None, [C["red"], "#8E2B2B"], 0)
+    frm = e.get("from", "")
+    d.text((m + (w - 28) * SS, m + 43 * SS), frm, font=rfit(frm, w - 140, 28, 800),
+           fill="#FFEFEF", anchor="rm", **_kw(frm))
+    d.ellipse([m + 24 * SS, m + 16 * SS, m + 72 * SS, m + 64 * SS], fill="#FFEFEF")
+    d.text((m + 48 * SS, m + 40 * SS), "@", font=font("latin", 26), fill=rgb(C["red"]), anchor="mm")
+    sub = e.get("subject", "")
+    d.text((m + (w - 32) * SS, m + 136 * SS), sub, font=rfit(sub, w - 80, e.get("size", 40), 900),
+           fill=rgb(C["ink"]), anchor="rm", **_kw(sub))
+    d.line([(m + 32 * SS, m + 176 * SS), (m + (w - 32) * SS, m + 176 * SS)],
+           fill=rgb(C["sand"]), width=int(2 * SS))
+    yy = m + 214 * SS
+    for line in e.get("lines", []):
+        d.text((m + (w - 32) * SS, yy), line, font=rfit(line, w - 80, 30, 700),
+               fill=rgb(C["muted"]), anchor="rm", **_kw(line))
+        yy += 52 * SS
+    btn = e.get("button")
+    if btn:
+        fb = rfit(btn, 300, 30, 900)
+        l, t, r, b = fb.getbbox(btn, **_kw(btn))
+        bw = (r - l) + 56 * SS
+        bx, by = m + w / 2 * SS, m + (h - 54) * SS
+        d.rounded_rectangle([bx - bw / 2, by - 30 * SS, bx + bw / 2, by + 30 * SS],
+                            radius=30 * SS, fill=rgb(C["red"]))
+        d.text((bx, by), btn, font=fb, fill="#FFFFFF", anchor="mm", **_kw(btn))
+    return _finish(img)
+
+
+def sprite_redflag(e):
+    """One mark that gives the journal away: a red arrow-head pointing at the line it
+    accuses. Pair it with `glide` so the marks arrive one after another."""
+    w, h = e.get("w", 840), e.get("h", 110)
+    light = bool(e.get("light"))
+    if light:
+        img, m = rrect(w, h, 20, fill="#FFFFFF", outline=C["red"], ow=2.2)
+        fg = C["ink"]
+    else:
+        img, m = rrect(w, h, 20, fill=(255, 255, 255, 26), outline=C["red"], ow=2.2, shadow=False)
+        fg = C["ivory"]
+    d = ImageDraw.Draw(img)
+    ax, ay = m + (w - 30) * SS, m + h / 2 * SS
+    d.polygon([(ax, ay - 24 * SS), (ax, ay + 24 * SS), (ax - 44 * SS, ay)], fill=rgb(C["red"]))
+    t = e["text"]
+    d.text((ax - 62 * SS, ay), t, font=rfit(t, w - 130, e.get("size", 36), 800), fill=rgb(fg),
+           anchor="rm", **_kw(t))
+    return _finish(img)
+
+
+def sprite_strandcol(e):
+    """One strand of the method as a gold ribbon: its name, what it is, and the rule that
+    ties it to the next strand. Pair it with `converge`."""
+    w, h = e.get("w", 210), e.get("h", 420)
+    img, m = rrect(w, h, 18, gradient=[C["gold_lt"], C["gold"], C["gold_dk"]], angle=100,
+                   outline=C["gold_dk"], ow=1.6)
+    d = ImageDraw.Draw(img)
+    cap = Image.new("L", img.size, 0)
+    ImageDraw.Draw(cap).rounded_rectangle(
+        [m + 12 * SS, m + 12 * SS, m + (w - 12) * SS, m + 80 * SS], radius=12 * SS, fill=255)
+    fill_mask(img, cap, C["deep"])
+    hd = e.get("head", "")          # "t" is the element's start time, so the cap says "head"
+    d.text((m + w / 2 * SS, m + 46 * SS), hd, font=rfit(hd, w - 44, 28, 900),
+           fill=rgb(C["gold_lt"]), anchor="mm", **_kw(hd))
+    yy = m + 118 * SS
+    for ln in e.get("lines", []):
+        d.text((m + w / 2 * SS, yy), ln, font=rfit(ln, w - 36, 24, 800), fill=rgb(C["deep"]),
+               anchor="mm", **_kw(ln))
+        yy += 44 * SS
+    key = e.get("key", "")
+    if key:
+        kb = Image.new("L", img.size, 0)
+        ImageDraw.Draw(kb).rounded_rectangle(
+            [m + 14 * SS, m + (h - 86) * SS, m + (w - 14) * SS, m + (h - 24) * SS],
+            radius=11 * SS, fill=255)
+        fill_mask(img, kb, C["deep"])
+        d.text((m + w / 2 * SS, m + (h - 55) * SS), key, font=rfit(key, w - 44, 23, 800),
+               fill=rgb(C["gold_lt"]), anchor="mm", **_kw(key))
+    return _finish(img)
+
+
+def sprite_cordpill(e):
+    """The cord the four strands are braided into: one gold bar, two set diamonds, one word."""
+    w, h = e.get("w", 700), e.get("h", 120)
+    img, m = rrect(w, h, h / 2, gradient=GOLD, angle=20, outline=C["gold_dk"], ow=2)
+    d = ImageDraw.Draw(img)
+    t = e.get("text", "")
+    d.text((m + w / 2 * SS, m + h / 2 * SS), t, font=rfit(t, w - 180, e.get("size", 40), 900),
+           fill=rgb(C["deep"]), anchor="mm", **_kw(t))
+    for dx in (-(w / 2 - 44), (w / 2 - 44)):
+        cx, cy = m + (w / 2 + dx) * SS, m + h / 2 * SS
+        q = 14 * SS
+        d.polygon([(cx, cy - q), (cx + q, cy), (cx, cy + q), (cx - q, cy)], fill=rgb(C["deep"]))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -1897,6 +2005,8 @@ SPRITES = {
     "cutmap": sprite_cutmap, "journalslot": sprite_journalslot,
     "knotball": sprite_knotball, "sieve": sprite_sieve, "qplate": sprite_qplate,
     "casecard": sprite_casecard, "whycard": sprite_whycard,
+    "baitmail": sprite_baitmail, "redflag": sprite_redflag,
+    "strandcol": sprite_strandcol, "cordpill": sprite_cordpill,
 }
 
 
@@ -2044,6 +2154,13 @@ def animate(e, t):
     if anim == "hinge":  # opens on its own vertical axis, the way a switch board swings out
         q = ease_out_cubic(p)
         return 0, 0, clamp(p * 3), 1.0, 1.0, 1.0, max(0.05, q)
+    if anim == "converge":  # slides in from its own side and settles into the braid
+        q = ease_out_cubic(p)
+        return (1 - q) * e.get("dx0", 260), (1 - q) * 40, clamp(p * 2.2), 1.0
+    if anim == "dangle":   # drops on a line and swings twice before it hangs still
+        q = ease_out_cubic(p)
+        sway = 0.0 if p >= 1 else 26 * (1 - p) ** 1.3 * math.sin(p * math.pi * 3.4)
+        return sway, -(1 - q) * 520, clamp(p * 3), 1.0
     if anim == "plunge":  # drops hard from above and squashes once on landing
         q = ease_out_cubic(p)
         k = 0.0 if p < 0.82 else 0.22 * math.sin((p - 0.82) / 0.18 * math.pi)

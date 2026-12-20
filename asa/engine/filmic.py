@@ -48,6 +48,12 @@ def drift(frame, t, dur, kind="push", amount=0.06, angle=0.0):
         z = 1 + amount * (1 - e * 0.65)
         ox = math.sin(e * math.pi) * amount * RW * 0.30
         oy = (0.5 - e) * amount * RH * 0.55
+    elif kind == "crane":
+        # week 9: the camera starts low and lifts as it eases out of a small zoom -- a crane
+        # move rather than a dolly, so a column of elements is revealed from the bottom up.
+        z = 1 + amount * (1 - e * 0.45)
+        ox = 0.0
+        oy = (0.62 - e) * amount * RH * 0.85
     elif kind == "float":
         z = 1 + amount * 0.7
         ox = math.sin(t * 0.55 + angle) * amount * RW * 0.25
