@@ -1,0 +1,809 @@
+{
+ "title": "استبانة واحدة.. ومصيران — التحكيم يصنع الفرق",
+ "service": "أدوات الدراسة وتحكيمها",
+ "format": "split screen comparing two paths, torn open live: a jagged tear rips down the frame and splits one questionnaire into two worlds — on the left it is sent out untested and everything on that side glitches (RGB split, sliced text: 'إجابات متناقضة؟', 'فقرة بفكرتين؟', verdict 'بيانات مربكة'); on the right two reviewers' pens underline, strike and reword its items, ticks land and it slams to 'أداة صادقة'; then the right world physically pushes the seam across and shoves the left side out of frame, 'الفرق؟ التحكيم' lands in the freed space; closing card types the three review steps (reviewers from the field, revise and document, pilot sample) with pen ticks, CTA at the end",
+ "music": {
+  "mood": "split",
+  "bpm": 96
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 0,
+  "t": 7.3
+ },
+ "scenes": [
+  {
+   "bg": "dark",
+   "dur": 11.2,
+   "glow": "#C2309E",
+   "shake": [
+    {
+     "t": 1.0,
+     "amp": 12,
+     "dur": 0.35
+    },
+    {
+     "t": 9.85,
+     "amp": 24,
+     "dur": 0.5
+    },
+    {
+     "t": 6.65,
+     "amp": 10,
+     "dur": 0.3
+    }
+   ],
+   "elements": [
+    {
+     "type": "seam",
+     "t": 1.0,
+     "draw": 0.6,
+     "keys": [
+      [
+       0,
+       540
+      ],
+      [
+       8.9,
+       540
+      ],
+      [
+       9.9,
+       -40
+      ]
+     ],
+     "left_tint": "#2A0612",
+     "left_alpha": 120,
+     "right_tint": "#9627C4",
+     "right_alpha": 60,
+     "knob_y": 1060,
+     "glow": "#FFD45C",
+     "seed": 9
+    },
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1
+    },
+    {
+     "type": "text",
+     "text": "استبانة واحدة..",
+     "font": "kufi",
+     "size": 66,
+     "x": 540,
+     "y": 455,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 2.45
+    },
+    {
+     "type": "text",
+     "text": "ومصيران مختلفان!",
+     "font": "kufi",
+     "size": 84,
+     "x": 540,
+     "y": 560,
+     "t": 0,
+     "anim": "slam",
+     "dur": 0.22,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "ring",
+     "out": 2.45
+    },
+    {
+     "type": "ring",
+     "r": 120,
+     "width": 10,
+     "alpha": 120,
+     "x": 290,
+     "y": 1620,
+     "t": 2.7,
+     "anim": "glitch",
+     "dur": 0.8,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.0,
+      8.0,
+      8.6
+     ],
+     "amp": 40
+    },
+    {
+     "type": "ring",
+     "r": 210,
+     "width": 10,
+     "alpha": 90,
+     "x": 290,
+     "y": 1620,
+     "t": 2.85,
+     "anim": "glitch",
+     "dur": 0.8,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.0,
+      8.0,
+      8.6
+     ],
+     "amp": 40
+    },
+    {
+     "type": "ring",
+     "r": 300,
+     "width": 10,
+     "alpha": 60,
+     "x": 290,
+     "y": 1620,
+     "t": 3.0,
+     "anim": "glitch",
+     "dur": 0.8,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.0,
+      8.0,
+      8.6
+     ],
+     "amp": 40
+    },
+    {
+     "type": "ring",
+     "r": 390,
+     "width": 10,
+     "alpha": 40,
+     "x": 290,
+     "y": 1620,
+     "t": 3.1500000000000004,
+     "anim": "glitch",
+     "dur": 0.8,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.0,
+      8.0,
+      8.6
+     ],
+     "amp": 40
+    },
+    {
+     "type": "ring",
+     "r": 120,
+     "width": 10,
+     "alpha": 120,
+     "x": 790,
+     "y": 1620,
+     "t": 2.8,
+     "anim": "zoom",
+     "dur": 0.8,
+     "side": "R"
+    },
+    {
+     "type": "ring",
+     "r": 210,
+     "width": 10,
+     "alpha": 90,
+     "x": 790,
+     "y": 1620,
+     "t": 2.9499999999999997,
+     "anim": "zoom",
+     "dur": 0.8,
+     "side": "R"
+    },
+    {
+     "type": "ring",
+     "r": 300,
+     "width": 10,
+     "alpha": 60,
+     "x": 790,
+     "y": 1620,
+     "t": 3.0999999999999996,
+     "anim": "zoom",
+     "dur": 0.8,
+     "side": "R"
+    },
+    {
+     "type": "ring",
+     "r": 390,
+     "width": 10,
+     "alpha": 40,
+     "x": 790,
+     "y": 1620,
+     "t": 3.25,
+     "anim": "zoom",
+     "dur": 0.8,
+     "side": "R"
+    },
+    {
+     "type": "pill",
+     "text": "وُزّعت مباشرة",
+     "size": 32,
+     "bg": "#E8457E",
+     "x": 290,
+     "y": 470,
+     "t": 2.5,
+     "anim": "glitch",
+     "side": "L",
+     "bursts": []
+    },
+    {
+     "type": "pill",
+     "text": "مرّت على المحكّمين",
+     "size": 32,
+     "bg": "#1FAF5A",
+     "x": 790,
+     "y": 470,
+     "t": 2.6,
+     "anim": "pop",
+     "dur": 0.4,
+     "side": "R"
+    },
+    {
+     "type": "box",
+     "w": 440,
+     "h": 400,
+     "radius": 26,
+     "fill": "#FFFFFF",
+     "x": 290,
+     "y": 780,
+     "t": 2.75,
+     "anim": "glitch",
+     "dur": 0.4,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.5
+     ]
+    },
+    {
+     "type": "text",
+     "text": "الاستبيان",
+     "font": "kufi",
+     "size": 30,
+     "x": 290,
+     "y": 628,
+     "t": 2.9,
+     "anim": "glitch",
+     "dur": 0.3,
+     "color": "#9627C4",
+     "shadow": false,
+     "wght": 900,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.5
+     ]
+    },
+    {
+     "type": "text",
+     "text": "أحب عملي وأثق بمديري",
+     "font": "almarai-xb",
+     "size": 29,
+     "x": 290,
+     "y": 710,
+     "t": 3.05,
+     "anim": "glitch",
+     "dur": 0.3,
+     "color": "#1E1A22",
+     "shadow": false,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.5
+     ]
+    },
+    {
+     "type": "text",
+     "text": "أشارك في اتخاذ القرار",
+     "font": "almarai-xb",
+     "size": 29,
+     "x": 290,
+     "y": 805,
+     "t": 3.17,
+     "anim": "glitch",
+     "dur": 0.3,
+     "color": "#1E1A22",
+     "shadow": false,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.5
+     ]
+    },
+    {
+     "type": "text",
+     "text": "أستخدم الحاسوب يومياً",
+     "font": "almarai-xb",
+     "size": 29,
+     "x": 290,
+     "y": 900,
+     "t": 3.29,
+     "anim": "glitch",
+     "dur": 0.3,
+     "color": "#1E1A22",
+     "shadow": false,
+     "side": "L",
+     "bursts": [
+      5.9,
+      7.5
+     ]
+    },
+    {
+     "type": "box",
+     "w": 440,
+     "h": 400,
+     "radius": 26,
+     "fill": "#FFFFFF",
+     "x": 790,
+     "y": 780,
+     "t": 2.85,
+     "anim": "up",
+     "dur": 0.4,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "الاستبيان",
+     "font": "kufi",
+     "size": 30,
+     "x": 790,
+     "y": 628,
+     "t": 3.0,
+     "anim": "fade",
+     "dur": 0.3,
+     "color": "#9627C4",
+     "shadow": false,
+     "wght": 900,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "أحب عملي وأثق بمديري",
+     "font": "almarai-xb",
+     "size": 29,
+     "x": 790,
+     "y": 710,
+     "t": 3.15,
+     "anim": "fade",
+     "dur": 0.3,
+     "color": "#1E1A22",
+     "shadow": false,
+     "side": "R",
+     "out": 4.85,
+     "out_dur": 0.15
+    },
+    {
+     "type": "text",
+     "text": "أحب عملي",
+     "font": "almarai-xb",
+     "size": 29,
+     "x": 790,
+     "y": 710,
+     "t": 5.0,
+     "anim": "pop",
+     "dur": 0.35,
+     "color": "#127A40",
+     "shadow": false,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "أشارك في اتخاذ القرار",
+     "font": "almarai-xb",
+     "size": 29,
+     "x": 790,
+     "y": 805,
+     "t": 3.27,
+     "anim": "fade",
+     "dur": 0.3,
+     "color": "#1E1A22",
+     "shadow": false,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "أستخدم الحاسوب يومياً",
+     "font": "almarai-xb",
+     "size": 29,
+     "x": 790,
+     "y": 900,
+     "t": 3.3899999999999997,
+     "anim": "fade",
+     "dur": 0.3,
+     "color": "#1E1A22",
+     "shadow": false,
+     "side": "R"
+    },
+    {
+     "type": "mark",
+     "kind": "underline",
+     "x0": 650,
+     "x1": 930,
+     "y": 735,
+     "t": 3.7,
+     "dur": 0.45,
+     "color": "#F28C28",
+     "width": 6,
+     "side": "R"
+    },
+    {
+     "type": "mark",
+     "kind": "strike",
+     "x0": 660,
+     "x1": 920,
+     "y": 902,
+     "t": 4.2,
+     "dur": 0.4,
+     "color": "#E0245E",
+     "width": 7,
+     "slope": -4,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "محكّم ١",
+     "font": "almarai-xb",
+     "size": 22,
+     "x": 650,
+     "y": 640,
+     "t": 3.6,
+     "anim": "pop",
+     "dur": 0.3,
+     "color": "#F28C28",
+     "shadow": false,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "محكّم ٢",
+     "font": "almarai-xb",
+     "size": 22,
+     "x": 650,
+     "y": 948,
+     "t": 4.15,
+     "anim": "pop",
+     "dur": 0.3,
+     "color": "#E0245E",
+     "shadow": false,
+     "side": "R"
+    },
+    {
+     "type": "mark",
+     "kind": "tick",
+     "x": 610,
+     "y": 710,
+     "s": 34,
+     "t": 5.5,
+     "dur": 0.3,
+     "color": "#1FAF5A",
+     "width": 7,
+     "side": "R"
+    },
+    {
+     "type": "mark",
+     "kind": "tick",
+     "x": 610,
+     "y": 805,
+     "s": 34,
+     "t": 5.75,
+     "dur": 0.3,
+     "color": "#1FAF5A",
+     "width": 7,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "إجابات متناقضة؟",
+     "font": "almarai-xb",
+     "size": 26,
+     "x": 290,
+     "y": 1010,
+     "t": 3.9,
+     "anim": "glitch",
+     "dur": 0.35,
+     "color": "#FFD45C",
+     "shadow": true,
+     "bursts": [
+      6.6,
+      8.2
+     ],
+     "side": "L"
+    },
+    {
+     "type": "text",
+     "text": "فقرة بفكرتين؟",
+     "font": "almarai-xb",
+     "size": 24,
+     "x": 215,
+     "y": 1058,
+     "t": 4.5,
+     "anim": "glitch",
+     "dur": 0.35,
+     "color": "#FF9DB8",
+     "shadow": true,
+     "bursts": [
+      7.1
+     ],
+     "side": "L"
+    },
+    {
+     "type": "text",
+     "text": "خارج المحور؟",
+     "font": "almarai-xb",
+     "size": 24,
+     "x": 380,
+     "y": 1100,
+     "t": 5.1,
+     "anim": "glitch",
+     "dur": 0.35,
+     "color": "#FF9DB8",
+     "shadow": true,
+     "bursts": [
+      7.9
+     ],
+     "side": "L"
+    },
+    {
+     "type": "pill",
+     "text": "بيانات مربكة",
+     "size": 34,
+     "bg": "#D7266B",
+     "x": 290,
+     "y": 1170,
+     "t": 6.3,
+     "anim": "glitch",
+     "bursts": [
+      7.0,
+      8.0,
+      8.6
+     ],
+     "side": "L"
+    },
+    {
+     "type": "pill",
+     "text": "أداة صادقة",
+     "size": 34,
+     "bg": "#1FAF5A",
+     "x": 790,
+     "y": 1100,
+     "t": 6.4,
+     "anim": "slam",
+     "dur": 0.3,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "جاهزة للتوزيع",
+     "font": "almarai-xb",
+     "size": 30,
+     "x": 790,
+     "y": 1190,
+     "t": 6.8,
+     "anim": "up",
+     "dur": 0.3,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "side": "R"
+    },
+    {
+     "type": "text",
+     "text": "الفرق؟",
+     "font": "kufi",
+     "size": 70,
+     "x": 290,
+     "y": 560,
+     "t": 9.95,
+     "anim": "slam",
+     "dur": 0.28,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm"
+    },
+    {
+     "type": "text",
+     "text": "التحكيم",
+     "font": "kufi",
+     "size": 70,
+     "x": 290,
+     "y": 660,
+     "t": 10.1,
+     "anim": "slam",
+     "dur": 0.28,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900
+    }
+   ]
+  },
+  {
+   "bg": "purple",
+   "dur": 9.0,
+   "glow": "#E8457E",
+   "camera": {
+    "from": 1.0,
+    "to": 1.04,
+    "x": 540,
+    "y": 800
+   },
+   "sfx": [
+    {
+     "t": 4.09,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.2
+    },
+    {
+     "type": "text",
+     "text": "حكّم أداتك",
+     "font": "kufi",
+     "size": 82,
+     "x": 540,
+     "y": 440,
+     "t": 0.1,
+     "anim": "slam",
+     "dur": 0.3,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900
+    },
+    {
+     "type": "text",
+     "text": "قبل أن توزّعها",
+     "font": "kufi",
+     "size": 72,
+     "x": 540,
+     "y": 545,
+     "t": 0.3,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm"
+    },
+    {
+     "type": "box",
+     "w": 900,
+     "h": 330,
+     "radius": 30,
+     "fill": "#FFFFFF",
+     "x": 540,
+     "y": 775,
+     "t": 0.5,
+     "anim": "up",
+     "dur": 0.4
+    },
+    {
+     "type": "text",
+     "text": "خطوات التحكيم قبل التوزيع",
+     "font": "almarai-xb",
+     "size": 28,
+     "x": 540,
+     "y": 650,
+     "t": 0.7,
+     "anim": "fade",
+     "dur": 0.3,
+     "color": "#9627C4",
+     "shadow": false
+    },
+    {
+     "type": "typewriter",
+     "text": "اعرضها على محكّمين من تخصصك",
+     "x": 930,
+     "y": 725,
+     "size": 34,
+     "font": "almarai-xb",
+     "color": "#1E1A22",
+     "shadow": false,
+     "align": "right",
+     "t": 1.0,
+     "every": 0.13,
+     "caret_until": 1.75
+    },
+    {
+     "type": "typewriter",
+     "text": "عدّل الفقرات ووثّق التعديل",
+     "x": 930,
+     "y": 797,
+     "size": 34,
+     "font": "almarai-xb",
+     "color": "#1E1A22",
+     "shadow": false,
+     "align": "right",
+     "t": 1.8,
+     "every": 0.13,
+     "caret_until": 2.4200000000000004
+    },
+    {
+     "type": "typewriter",
+     "text": "جرّبها على عيّنة استطلاعية",
+     "x": 930,
+     "y": 869,
+     "size": 34,
+     "font": "almarai-xb",
+     "color": "#1E1A22",
+     "shadow": false,
+     "align": "right",
+     "t": 2.47,
+     "every": 0.13
+    },
+    {
+     "type": "mark",
+     "kind": "tick",
+     "x": 170,
+     "y": 722,
+     "s": 36,
+     "t": 3.29,
+     "dur": 0.28,
+     "color": "#1FAF5A",
+     "width": 8
+    },
+    {
+     "type": "mark",
+     "kind": "tick",
+     "x": 170,
+     "y": 794,
+     "s": 36,
+     "t": 3.5100000000000002,
+     "dur": 0.28,
+     "color": "#1FAF5A",
+     "width": 8
+    },
+    {
+     "type": "mark",
+     "kind": "tick",
+     "x": 170,
+     "y": 866,
+     "s": 36,
+     "t": 3.73,
+     "dur": 0.28,
+     "color": "#1FAF5A",
+     "width": 8
+    },
+    {
+     "type": "whatsapp",
+     "scale": 1.0,
+     "x": 540,
+     "y": 1030,
+     "t": 4.09,
+     "anim": "pulse",
+     "dur": 0.5
+    },
+    {
+     "type": "text",
+     "text": "نرشدك في بناء أداتك وتحكيمها",
+     "font": "almarai-xb",
+     "size": 38,
+     "x": 540,
+     "y": 1140,
+     "t": 4.39,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true
+    }
+   ]
+  }
+ ],
+ "caption": "🧪 استبانة واحدة.. ومصيران مختلفان!\n\nالأداة نفسها قد تعطيك بيانات مربكة أو نتائج تثق بها، والفرق خطوة تسبق التوزيع: التحكيم.\n✅ اعرض أداتك على محكّمين من أعضاء هيئة التدريس في تخصصك، مع أهداف الدراسة ومحاورها.\n✅ عدّل الفقرات حسب ملاحظاتهم: فقرة بفكرتين مثل «أحب عملي وأثق بمديري» تُقسم، وفقرة خارج المحور تُحذف.\n✅ وثّق التعديلات في جدول، فهو دليلك على صدق المحتوى في فصل المنهجية.\n✅ جرّب الأداة على عيّنة استطلاعية قبل التوزيع النهائي، ثم احسب ثباتها.\n\n💡 الفقرة التي تبدو واضحة لك قد يقرؤها المستجيب بطريقتين.\n\nفي المنهجية نرشدك في بناء أداة دراستك ونرتّب تحكيمها بنخبة من أعضاء هيئة التدريس في الجامعات العربية 🤝\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n\n#المنهجية #تحكيم_الاستبانة #أدوات_الدراسة #الصدق_والثبات #منهجية_البحث #البحث_العلمي #الدراسات_العليا"
+}

@@ -241,7 +241,7 @@ Work down this list and start again at the top, so no service waits more than a 
 from all weekly content** — no reel, image post, caption, bullet, hashtag or on-screen text
 mentions بورصة عمان, البيانات المالية or #بورصة_عمان. (The rotation was 12 entries until batch-07,
 which used the stock-exchange and Google Forms entries; carry on from «التحليل الإحصائي». Batch-08 used entries 4 and 5,
-so batch-09 carries on from «أدوات الدراسة وتحكيمها».)
+so batch-09 carries on from «أدوات الدراسة وتحكيمها».) Batch-09 used entries 6 and 7, so batch-10 carries on from «التدقيق اللغوي وفحص Turnitin والتنسيق».
 
 Record each week's two services in `reel-1.json` / `reel-2.json` under a `"service"` key, so
 the next run can read the last 3 batches and carry the rotation forward.
@@ -299,7 +299,7 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    from the outside with dashed critical lines, a test-statistic needle that counts its value live, hesitates short of the
    critical value and punches through — flash, ripple, verdict pill) and the quartile `target` (rings wiped in clockwise Q4 →
    Q1, a spring-lagged aiming reticle that locks on band by band, a dart thrown in perspective from below the frame that
-   sticks with a decaying wobble), a typewriter `caret_until` hand-off, moods verdict/target and sfx sweep/thud/aim/throw (batch-08).
+   sticks with a decaying wobble), a typewriter `caret_until` hand-off, moods verdict/target and sfx sweep/thud/aim/throw (batch-08). Batch-09 added the torn split-screen `seam` (a jagged tear drawn down the frame, two tinted worlds, a knob, keyframed x so one world *pushes* the other out; elements tagged `"side": "L"/"R"` are rendered on per-side layers and clipped live at the tear), the `glitch` animation (RGB channel split + sliced, displaced copies in bursts at `bursts` times), the investigation `board` (full-bleed felt, index cards that drop in and swing on their pins and slide between keyframes, red yarn drawn pin to pin with a hanging sag that twangs when tied, a dashed '؟' slot the gap card slams into, `from_anchor: bottom` ties), moods split/board and sfx rip/glitch/pin/twang (Karplus-Strong pluck).
    Formats used:
    batch-01 text cards + table; batch-02 chart drawing itself (statistics), journal cover
    assembling → stamp climax (Scopus); batch-03 document filling itself in → red-pen review →
@@ -325,7 +325,7 @@ owner will: in the first second on a phone, does this stop the scroll? Three har
    hypothesis test drawn live, the t needle crossing 1.96 into the rejection tail ('النتيجة تدعم H1'), then the interpretation typed
    onto a results page with a pen underline and tick, CTA at the end (statistical analysis and hypotheses), and a question fired
    and answered — 'Q1 أم Q4؟' on a quartile target, a reticle explaining each quartile, the twist 'السر ليس في الأعلى.. بل في الأنسب
-   لبحثك' as a dart sticks in Q2, CTA mid-reel right under the dart (Scopus Q1–Q4 and Arcif). Reusing only these means the reel will move like last week's — so write the
+   لبحثك' as a dart sticks in Q2, CTA mid-reel right under the dart (Scopus Q1–Q4 and Arcif). batch-09 split screen comparing two paths — one questionnaire torn into two worlds: left sent out untested and glitching into 'بيانات مربكة', right reviewed by pens into 'أداة صادقة', then the right world pushes the tear across and shoves the left out, closing card of three review steps, CTA at the end (study tools and their validation); and an investigation board — study cards pinned in a messy pile, regrouped by theme, strung together with red yarn down to an empty '؟' slot that the gold card 'فجوتك البحثية' slams into, CTA mid-reel under the headline (references and previous studies). Reusing only these means the reel will move like last week's — so write the
    new one the format actually needs (a counter, a typewriter, a wipe, a mask reveal, a
    draw-on line, a camera push, a shake on impact) rather than forcing the idea into the
    existing set.
@@ -372,3 +372,6 @@ them by hand.
 | `search_results` | light, a giant search bar with the typed query and a ring-gradient magnifier, filter tabs and three fanned result cards (batch-08) |
 | `sticky_wall` | vivid purple, four sticky notes each with a spelling slip struck in red and the correct form in green, around a red-pen disc (batch-08) |
 | `judges_panel` | dark, a questionnaire card with each item marked keep / reword / drop under an arc of five reviewer badges (batch-08) |
+| `boarding_pass` | vivid purple, a tilted boarding pass to the defence day: route الرسالة → المناقشة, three tip fields, perforated stub with barcode, ring sticker (batch-09) |
+| `anatomy_sentence` | dark, one problem statement set huge on a white slab in three tinted segments, bracketed and leader-lined to numbered label cards (batch-09) |
+| `dictionary_entry` | light, a dictionary page: huge Latin + Arabic headword, pronunciation, part-of-speech tag, numbered senses as rules, thumb tab and ribbon (batch-09) |

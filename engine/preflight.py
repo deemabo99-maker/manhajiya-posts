@@ -48,7 +48,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              "critrow", "forkboard", "testplate", "shelfrow", "cutmap", "journalslot",
              # asa batch-08: the single question, the three ways a finding meets the
              # literature, and the card that asks why -- each is read whole
-             "qplate", "casecard", "whycard"}
+             "qplate", "casecard", "whycard",
+             # batch-09: the investigation board -- its declared box holds every card that carries text
+             "board"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 

@@ -1737,7 +1737,217 @@ def judges_panel(p):
     return c
 
 
+# ------------------------------------------------------------------ batch-09
+def boarding_pass(p):
+    """Vivid purple: a giant boarding pass to the defence day is the focal point — a white
+    ticket tilted across the post with a perforated tear-off stub, a big route line
+    (من: الرسالة → إلى: المناقشة) with a plane-dot, three ticket fields that each carry a
+    preparation tip, and a barcode on the stub (presentations and rehearsal for the defence)."""
+    c = Canvas(C["purple"])
+    c.gradient_bg([C["purple"], C["violet"], C["plum"]], angle=125)
+    c.glow(540, 760, 460, C["pink"], 80)
+    c.glow(160, 300, 260, C["orange"], 60)
+    c.dots(60, 1060, 6, 4, gap=24, color="#FFFFFF", alpha=80)
+    c.plus(1010, 360, color="#FFFFFF")
+    c.tri(80, 420, 18, color=C["gold"], rot=20)
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 78, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=80, color="#000000"))
+    c.text((W - 66, 148), p["title2"], font("kufi", 78, 900), gradient=list(reversed(WARM)), angle=0, anchor="ra")
+    # the ticket, drawn flat on its own layer and then tilted
+    from PIL import Image as _I, ImageDraw as _D, ImageFilter as _F
+    from kit import S as _S, rgb as _rgb
+    tw, th, stub = 940, 560, 250
+    k = _S
+    pad = 70 * k
+    lay = _I.new("RGBA", (tw * k + 2 * pad, th * k + 2 * pad), (0, 0, 0, 0))
+    sh = _I.new("L", lay.size, 0)
+    _D.Draw(sh).rounded_rectangle([pad + 10 * k, pad + 26 * k, pad + tw * k, pad + th * k + 20 * k], 40 * k, fill=150)
+    lay.paste((26, 4, 36, 255), (0, 0), sh.filter(_F.GaussianBlur(22 * k)))
+    d = _D.Draw(lay)
+    X0, Y0, X1, Y1 = pad, pad, pad + tw * k, pad + th * k
+    d.rounded_rectangle([X0, Y0, X1, Y1], 36 * k, fill=(255, 255, 255, 255))
+    # perforation between body and stub (stub on the left in RTL reading)
+    px = X0 + stub * k
+    for cy_ in (Y0, Y1):
+        d.ellipse([px - 26 * k, cy_ - 26 * k, px + 26 * k, cy_ + 26 * k], fill=(0, 0, 0, 0))
+    for yy in range(int(Y0 + 40 * k), int(Y1 - 40 * k), int(26 * k)):
+        d.ellipse([px - 5 * k, yy, px + 5 * k, yy + 10 * k], fill=_rgb("#D8CCE2"))
+    # header band on the body
+    band = _I.new("RGBA", (int(X1 - px - 2 * k), int(110 * k)), (0, 0, 0, 0))
+    from kit import linear_gradient as _lg
+    g = _lg(band.size, [C["violet"], C["purple"], C["magenta"]], 0)
+    m = _I.new("L", band.size, 0)
+    _D.Draw(m).rounded_rectangle([0, 0, band.size[0] + 60 * k, band.size[1] + 60 * k], 36 * k, fill=255)
+    lay.paste(g, (int(px + 2 * k), int(Y0)), m)
+    ar = dict(direction="rtl", language="ar")
+    fh = font("kufi", 36, 900)
+    d.text((X1 - 40 * k, Y0 + 55 * k), p["pass_title"], font=fh, fill="#FFFFFF", anchor="rm", **ar)
+    d.text((px + 40 * k, Y0 + 55 * k), p["pass_sub"], font=font("almarai-xb", 26), fill=_rgb(C["gold"]), anchor="lm", **ar)
+    # route
+    ry = Y0 + 215 * k
+    fr = font("kufi", 50, 900)
+    fl = font("almarai-xb", 24)
+    rx1, rx0 = X1 - 60 * k, px + 60 * k
+    d.text((rx1, ry - 50 * k), p["from_label"], font=fl, fill=_rgb(C["muted"]), anchor="rm", **ar)
+    d.text((rx1, ry + 6 * k), p["from"], font=fr, fill=_rgb(C["plum"]), anchor="rm", **ar)
+    d.text((rx0, ry - 50 * k), p["to_label"], font=fl, fill=_rgb(C["muted"]), anchor="lm", **ar)
+    d.text((rx0, ry + 6 * k), p["to"], font=fr, fill=_rgb(C["magenta"]), anchor="lm", **ar)
+    lx1 = rx1 - d.textlength(p["from"], font=fr, **ar) - 30 * k
+    lx0 = rx0 + d.textlength(p["to"], font=fr, **ar) + 30 * k
+    for xx in range(int(lx0), int(lx1), int(22 * k)):
+        d.line([(xx, ry + 10 * k), (xx + 12 * k, ry + 10 * k)], fill=_rgb("#C9B6D8"), width=int(5 * k))
+    mx = (lx0 + lx1) / 2
+    d.ellipse([mx - 30 * k, ry - 20 * k, mx + 30 * k, ry + 40 * k], fill=_rgb(C["orange"]))
+    d.polygon([(mx - 18 * k, ry + 10 * k), (mx + 16 * k, ry - 4 * k), (mx + 16 * k, ry + 24 * k)], fill="#FFFFFF")
+    # three fields
+    ff_l, ff_v = font("almarai-xb", 23), font("kufi", 29, 800)
+    fw = (X1 - px - 80 * k) / 3
+    for i, (lab, val) in enumerate(p["fields"]):
+        xr = X1 - 40 * k - i * fw
+        d.rounded_rectangle([xr - fw + 14 * k, ry + 90 * k, xr, ry + 270 * k], 18 * k, fill=_rgb("#F4EEF8"))
+        d.text((xr - 20 * k, ry + 125 * k), lab, font=ff_l, fill=_rgb(C["purple"]), anchor="rm", **ar)
+        for j, ln in enumerate(val.split("\n")):
+            d.text((xr - 20 * k, ry + 175 * k + j * 44 * k), ln, font=ff_v, fill=_rgb(C["ink"]), anchor="rm", **ar)
+    # stub: big seat-like word + barcode
+    scx = X0 + stub * k / 2
+    d.text((scx, Y0 + 70 * k), p["stub_label"], font=font("almarai-xb", 24), fill=_rgb(C["muted"]), anchor="mm", **ar)
+    d.text((scx, Y0 + 140 * k), p["stub_big"], font=font("kufi", 56, 900), fill=_rgb(C["plum"]), anchor="mm", **ar)
+    bx0, bx1 = X0 + 40 * k, X0 + (stub - 40) * k
+    rnd = __import__("random").Random(9)
+    xx = bx0
+    while xx < bx1:
+        wv = rnd.choice([3, 3, 5, 7]) * k
+        d.rectangle([xx, Y1 - 210 * k, xx + wv, Y1 - 60 * k], fill=_rgb(C["ink"]))
+        xx += wv + rnd.choice([3, 4, 6]) * k
+    lay = lay.rotate(p.get("tilt", 4), resample=_I.BICUBIC, expand=True)
+    c.im.alpha_composite(lay, (int((W * k - lay.width) / 2), int(620 * k - lay.height / 2)))
+    # stamp-like sticker
+    cx, cy, r = 905, 935, 92
+    c.shape("ellipse", [cx - r, cy - r, cx + r, cy + r], gradient=RING, angle=45,
+            shadow=dict(offset=(0, 14), blur=22, alpha=110, color="#1A0623"))
+    c.text((cx, cy - 22), p["sticker"][0], font("kufi", 32, 900), fill="#FFFFFF", anchor="mm")
+    c.text((cx, cy + 26), p["sticker"][1], font("almarai-xb", 24), fill="#FFFFFF", anchor="mm")
+    _chips_row(c, p["chips"], 1120, font("almarai-xb", 26), (255, 255, 255, 255), C["plum"])
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def anatomy_sentence(p):
+    """Dark: one sentence dissected. A problem statement is set huge on a white slab in three
+    coloured segments; each segment is bracketed underneath and a leader line drops to a
+    numbered label card that names its job (the reality / the gap / the question). Above it,
+    a ring-gradient scalpel-like rule slices the slab (the anatomy of a research problem)."""
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], "#3A1250", C["plum"]], angle=115)
+    c.glow(540, 640, 460, C["purple"], 140)
+    c.glow(900, 1120, 300, C["orange"], 60)
+    c.dots(300, 240, 6, 3, gap=24, color="#FFFFFF", alpha=70)
+    c.plus(40, 300, color="#FFFFFF")
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 76, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=90, color="#000000"))
+    c.text((W - 66, 146), p["title2"], font("kufi", 76, 900), gradient=list(reversed(WARM)), angle=0, anchor="ra")
+    cols = [C["purple"], C["pink"], C["orange"]]
+    x0, x1, y0 = 70, 1010, 330
+    lines_y = []
+    sf = font("kufi", 46, 900)
+    # slab
+    n = sum(len(seg[0].split("\n")) for seg in p["segments"])
+    y1 = y0 + 70 + n * 86
+    c.shape("round", [x0, y0, x1, y1], fill="#FFFFFF", radius=30,
+            shadow=dict(offset=(0, 22), blur=34, alpha=130, color="#000000"))
+    c.shape("round", [x0 - 6, y0 - 22, x0 + 330, y0 + 22], gradient=RING, angle=0, radius=22)
+    c.text((x0 + 162, y0 + 1), p["slab_tag"], font("almarai-xb", 24), fill="#FFFFFF", anchor="mm")
+    y = y0 + 70
+    marks = []
+    for i, (seg, lab) in enumerate(p["segments"]):
+        top = y
+        for ln in seg.split("\n"):
+            wv, _ = measure(ln, sf)
+            c.shape("round", [x1 - 46 - wv - 14, y + 4, x1 - 32, y + 70], fill=["#EFE1F7", "#FCE3EC", "#FDEBD9"][i], radius=14)
+            c.text((x1 - 46, y + 8), ln, sf, fill=C["ink"], anchor="ra")
+            y += 86
+        # side bracket on the left of the slab for this segment
+        bx = x0 + 34
+        c.shape("round", [bx, top + 8, bx + 10, y - 14], fill=cols[i], radius=5)
+        marks.append((bx, (top + y - 6) / 2, lab, cols[i]))
+    # label cards under the slab, connected by leader lines from the brackets
+    ly = y1 + 120
+    lw = 286
+    lf = font("kufi", 34, 900)
+    df = font("almarai-xb", 24)
+    for i, (bx, my, (lab, desc), col) in enumerate(marks):
+        cx = x1 - lw / 2 - i * (lw + 41)
+        c.line([(bx + 5, my), (bx - 22, my), (bx - 22, y1 + 40), (cx, y1 + 40), (cx, ly - 40)], col, 4)
+        c.shape("round", [cx - lw / 2, ly - 40, cx + lw / 2, ly + 130], fill=(255, 255, 255, 18),
+                outline=col, width=3, radius=24)
+        c.shape("ellipse", [cx - 26, ly - 66, cx + 26, ly - 14], fill=col)
+        c.text((cx, ly - 40), str(i + 1), font("latin", 26), fill="#FFFFFF", anchor="mm")
+        c.text((cx, ly + 22), lab, lf, fill="#FFFFFF", anchor="mm")
+        c.text((cx, ly + 82), desc, df, fill="#E3D2EE", anchor="mm")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def dictionary_entry(p):
+    """Light: a dictionary page is the focal point — one huge headword (Latin + Arabic) with
+    its pronunciation, part-of-speech tag and numbered 'senses', each sense a practical rule;
+    a thumb-index tab on the page edge and a ribbon bookmark (writing the abstract)."""
+    c = Canvas(C["paper"])
+    c.gradient_bg(["#FFFFFF", C["paper"], C["mist"]], angle=90)
+    c.glow(840, 520, 380, C["purple"], 45)
+    c.glow(160, 1100, 320, C["orange"], 40)
+    c.dots(60, 1030, 6, 4, gap=22, color=C["purple"], alpha=90)
+    c.plus(70, 470, color=C["ink"])
+    c.logo(150, 112, 150)
+    c.text((W - 66, 40), p["title1"], font("kufi", 76, 900), fill=C["plum"], anchor="ra")
+    c.text((W - 66, 150), p["title2"], font("kufi", 76, 900), gradient=[C["orange"], C["pink"], C["magenta"]],
+           angle=0, anchor="ra")
+    # page
+    x0, y0, x1, y1 = 120, 320, 990, 1110
+    c.shape("poly", [(x0 + 14, y0 + 18), (x1 + 14, y0 + 10), (x1 + 20, y1 + 16), (x0 + 20, y1 + 22)], fill="#E2D7EA")
+    c.shape("rect", [x0, y0, x1, y1], fill="#FFFDF8", shadow=dict(offset=(0, 18), blur=30, alpha=60, color="#2A0F3A"))
+    # thumb index tab and ribbon
+    c.shape("round", [x1 - 6, y0 + 80, x1 + 60, y0 + 200], gradient=RING, angle=90, radius=16)
+    c.text((x1 + 27, y0 + 140), p["tab"], font("latin", 40), fill="#FFFFFF", anchor="mm")
+    c.shape("poly", [(x0 + 60, y0 - 30), (x0 + 110, y0 - 30), (x0 + 110, y0 + 150), (x0 + 85, y0 + 128), (x0 + 60, y0 + 150)],
+            fill=C["pink"])
+    # running head + rule
+    c.text((x1 - 50, y0 + 34), p["running"], font("almarai-xb", 22), fill=C["muted"], anchor="ra")
+    c.text((x0 + 140, y0 + 34), p["running_en"], font("latin", 20), fill=C["muted"], anchor="la")
+    c.shape("rect", [x0 + 40, y0 + 78, x1 - 40, y0 + 81], fill="#D9CCE3")
+    # headword
+    hw = font("latin", 70)
+    c.text((x0 + 130, y0 + 118), p["head_en"], hw, fill=C["plum"], anchor="la")
+    c.text((x1 - 50, y0 + 128), p["head_ar"], font("kufi", 50, 900), gradient=[C["violet"], C["purple"], C["magenta"]],
+           angle=0, anchor="ra")
+    c.text((x0 + 132, y0 + 238), p["phon"], font("latin", 30), fill=C["muted"], anchor="la")
+    tf = font("almarai-xb", 24)
+    tw_, _ = measure(p["pos"], tf)
+    c.shape("round", [x1 - 50 - tw_ - 40, y0 + 232, x1 - 50, y0 + 282], fill=C["mist"], radius=25)
+    c.text((x1 - 70, y0 + 257), p["pos"], tf, fill=C["violet"], anchor="rm")
+    c.shape("rect", [x0 + 40, y0 + 310, x1 - 40, y0 + 313], fill="#E8DFEE")
+    # senses
+    yy = y0 + 350
+    nf, sf, ef = font("latin", 30), font("kufi", 33, 800), font("almarai-bold", 25)
+    for i, (sense, ex) in enumerate(p["senses"]):
+        cx = x1 - 72
+        c.shape("ellipse", [cx - 24, yy - 2, cx + 24, yy + 46], gradient=RING, angle=45 + i * 25)
+        c.text((cx, yy + 22), str(i + 1), nf, fill="#FFFFFF", anchor="mm")
+        c.text((cx - 44, yy), sense, sf, fill=C["ink"], anchor="ra")
+        c.text((cx - 44, yy + 56), ex, ef, fill=C["muted"], anchor="ra")
+        yy += 112
+    c.highlight((W / 2, 1140), p["line"], font("almarai-xb", 32), color="#FFE08A", anchor="ma")
+    c.text((W / 2, 1140), p["line"], font("almarai-xb", 32), fill=C["ink"], anchor="ma")
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
 TEMPLATES = {
+    "boarding_pass": boarding_pass,
+    "anatomy_sentence": anatomy_sentence,
+    "dictionary_entry": dictionary_entry,
     "search_results": search_results,
     "sticky_wall": sticky_wall,
     "judges_panel": judges_panel,

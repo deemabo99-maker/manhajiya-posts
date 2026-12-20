@@ -35,6 +35,11 @@ CTA when the book is spun round, contact shadow, face lighting) and the split-fl
 cell (folds through scrambled values before landing, per-value styles, hinge, clack per
 fold) for departures boards and flip-clock countdowns; moods bound/depart, sfx flap/riffle.
 
+Batch-09 added the torn split-screen `seam` (per-side layers clipped live at a jagged
+tear that can push one world out of frame), the `glitch` animation, the investigation
+`board` (felt, swinging pinned cards, red yarn with a twanging sag, a gap slot), moods
+split/board and sfx rip/glitch/pin/twang.
+
 Batch-02 added self-drawing ("dynamic") elements — path, chart, typewriter,
 scatter, burst — plus box/stamp sprites, the slam/drop/wipe animations, a
 scene camera (push-in + shake on impact), hard cuts, per-reel music moods
@@ -3500,6 +3505,398 @@ class DynTarget:
 
         _overlay_draw(frame, box, fn)
 
+# ------------------------------------------------------------------ batch-09: seam, glitch, board
+def _jag(x, y0, y1, amp, step=38, seed=7):
+    """A torn-paper edge: a vertical polyline at x with deterministic jitter."""
+    rnd = np.random.default_rng(seed)
+    n = int((y1 - y0) / step) + 2
+    offs = rnd.uniform(-amp, amp, n)
+    return [(x + offs[i], y0 + i * step) for i in range(n)]
+
+
+class DynSeam:
+    """batch-09 `seam`: a split screen that is torn open live. A jagged tear runs down the
+    frame from top to bottom (draw-on), splitting it into two worlds with their own tint;
+    a knob with two arrows sits on the tear. The tear's x is keyframed (`keys` [[t, x], ...]),
+    so it can *push*: one world sweeps across and swallows the other. Elements tagged
+    `"side": "L"` / `"R"` in the same scene are clipped live to their own half (the engine
+    renders each side on its own layer and masks it at the tear), so content on the losing
+    side is physically shoved out of frame rather than faded."""
+
+    def __init__(self, e):
+        self.e = e
+        self.knob = None
+
+    def x_at(self, t):
+        keys = self.e.get("keys", [[0, RW / 2]])
+        if t <= keys[0][0]:
+            return keys[0][1]
+        for a, b in zip(keys, keys[1:]):
+            if t <= b[0]:
+                u = (t - a[0]) / max(b[0] - a[0], 1e-6)
+                u = u * u * u * (u * (u * 6 - 15) + 10)       # smootherstep: a heavy, confident push
+                return a[1] + (b[1] - a[1]) * u
+        return keys[-1][1]
+
+    def times(self):
+        e = self.e
+        out = [(e.get("t", 0), "rip")]
+        keys = e.get("keys", [])
+        for a, b in zip(keys, keys[1:]):
+            if a[1] != b[1]:
+                out.append((a[0], "whoosh"))
+                out.append((b[0] - 0.05, "hit"))
+        return out
+
+    def progress(self, t):
+        return ease_out_cubic(clamp((t - self.e.get("t", 0)) / self.e.get("draw", 0.6)))
+
+    def draw(self, frame, t):
+        """Under-layer: the two tints (texture stays visible through them)."""
+        e = self.e
+        if t < e.get("t", 0):
+            return
+        p = self.progress(t)
+        x = self.x_at(t)
+        a = clamp(p * 1.5)
+        lt, rt = rgb(e.get("left_tint", C["night"]))[:3], rgb(e.get("right_tint", C["purple"]))[:3]
+        lay = Image.new("RGBA", (RW, RH), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        xi = int(max(0, min(RW, x)))
+        if xi > 0:
+            d.rectangle([0, 0, xi, RH], fill=lt + (int(e.get("left_alpha", 120) * a),))
+        if xi < RW:
+            d.rectangle([xi, 0, RW, RH], fill=rt + (int(e.get("right_alpha", 70) * a),))
+        frame.alpha_composite(lay)
+
+    def draw_top(self, frame, t):
+        """Over-layer: the tear itself (glow + bright core) and the knob."""
+        e = self.e
+        if t < e.get("t", 0):
+            return
+        p = self.progress(t)
+        x = self.x_at(t)
+        if x < -40 or x > RW + 40:
+            return
+        pts = _jag(x, -40, RH + 40, e.get("jag", 9), seed=e.get("seed", 9))
+        pts, _ = _partial(pts, p)
+        if len(pts) < 2:
+            return
+
+        def fn(d, ox, oy, k):
+            P = [((px - ox) * k, (py - oy) * k) for px, py in pts]
+            d.line(P, fill=(255, 255, 255, 40), width=46 * k, joint="curve")
+            d.line(P, fill=rgb(e.get("glow", C["gold"]))[:3] + (110,), width=18 * k, joint="curve")
+            d.line(P, fill=(255, 255, 255, 255), width=6 * k, joint="curve")
+
+        _overlay_draw(frame, (x - 60, 0, x + 60, RH), fn)
+        # knob, after the tear has run past it
+        ky = e.get("knob_y", 760)
+        kp = clamp((t - e.get("t", 0) - e.get("draw", 0.6) * 0.8) / 0.35)
+        if kp > 0 and "knob" not in e.get("hide", []):
+            r = 46 * (0.6 + 0.4 * ease_out_back(kp))
+            spin = 6 * math.sin(t * 3)
+
+            def fk(d, ox, oy, k):
+                cx, cy = (x - ox) * k, (ky - oy) * k
+                d.ellipse([cx - (r + 8) * k, cy - (r + 8) * k, cx + (r + 8) * k, cy + (r + 8) * k], fill=(255, 255, 255, 235))
+                d.ellipse([cx - r * k, cy - r * k, cx + r * k, cy + r * k], fill=rgb(C["plum"]))
+                for sgn in (-1, 1):
+                    tx = cx + sgn * 20 * k + sgn * spin * 0.5 * k
+                    d.polygon([(tx + sgn * 14 * k, cy), (tx - sgn * 4 * k, cy - 15 * k), (tx - sgn * 4 * k, cy + 15 * k)],
+                              fill=rgb(C["gold"]))
+
+            _overlay_draw(frame, (x - 70, ky - 70, x + 70, ky + 70), fk)
+
+
+def glitch_place(frame, spr, x, y, t, e):
+    """batch-09 `glitch` animation: the element arrives in a burst of digital interference —
+    RGB channels split apart, horizontal slices tear sideways — then holds still, and
+    re-glitches at each time in `bursts`. Used for the side of a split screen that went wrong."""
+    t0 = e.get("t", 0)
+    if t < t0:
+        return
+    hits = [t0] + list(e.get("bursts", []))
+    burst = 0.0
+    for b in hits:
+        if b <= t < b + e.get("burst_dur", 0.32):
+            burst = 1 - (t - b) / e.get("burst_dur", 0.32)
+    al = clamp((t - t0) / 0.12)
+    if burst <= 0:
+        place(frame, spr, x, y, al)
+        return
+    rnd = np.random.default_rng(int(t * 30) * 7 + int(x))
+    amp = e.get("amp", 26) * burst
+    arr = np.asarray(spr)
+    a = arr[..., 3]
+    for ch, dx, col in ((0, amp, (255, 40, 90)), (2, -amp, (40, 230, 255))):
+        ghost = np.zeros_like(arr)
+        ghost[..., 0], ghost[..., 1], ghost[..., 2] = col
+        ghost[..., 3] = (a * 0.55).astype("uint8")
+        place(frame, Image.fromarray(ghost, "RGBA"), x + dx, y + rnd.uniform(-4, 4) * burst, al)
+    # sliced, displaced copy of the sprite itself
+    h = spr.height
+    out = Image.new("RGBA", (spr.width + 80, h), (0, 0, 0, 0))
+    cuts = sorted(rnd.integers(0, h, 5).tolist()) + [h]
+    y_prev = 0
+    for c_ in cuts:
+        if c_ <= y_prev:
+            continue
+        band = spr.crop((0, y_prev, spr.width, c_))
+        out.alpha_composite(band, (int(40 + rnd.uniform(-1, 1) * amp * 1.4), y_prev))
+        y_prev = c_
+    place(frame, out, x, y, al)
+
+
+def _felt(seed=3):
+    """Full-bleed pinboard felt in the brand's plum: woven noise + diagonal nap, strongest at
+    the edges like every other background (no flat band, no frame)."""
+    rnd = np.random.default_rng(seed)
+    base = np.asarray(linear_gradient((RW, RH), [C["night"], "#3A1250", C["plum"]], 115).convert("RGB"),
+                      dtype=np.float32)
+    nz = rnd.normal(0, 1, (RH // 2 + 1, RW // 2 + 1)).astype(np.float32)
+    nz = np.kron(nz, np.ones((2, 2), dtype=np.float32))[:RH, :RW]
+    yy, xx = np.mgrid[0:RH, 0:RW].astype(np.float32)
+    weave = np.sin((xx + yy) * 0.9) * np.sin((xx - yy) * 0.9)
+    tex = 9 * nz + 6 * weave
+    out = base + tex[..., None]
+    # fibres
+    img = Image.fromarray(out.clip(0, 255).astype("uint8")).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    for _ in range(900):
+        x0, y0 = rnd.uniform(0, RW), rnd.uniform(0, RH)
+        ang = rnd.uniform(0, math.pi)
+        L = rnd.uniform(8, 26)
+        d.line([(x0, y0), (x0 + L * math.cos(ang), y0 + L * math.sin(ang))],
+               fill=(255, 255, 255, int(rnd.uniform(10, 34))), width=1)
+    return img
+
+
+def sprite_pincard(title, sub, band, w=236, h=150, gold=False):
+    """An index card for the investigation board: coloured band, title, one line of detail,
+    two ruled lines."""
+    W2, H2, pad = w * SS, h * SS, 30 * SS
+    img = Image.new("RGBA", (W2 + 2 * pad, H2 + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new("L", img.size, 0)
+    ImageDraw.Draw(sh).rounded_rectangle([pad + 6 * SS, pad + 12 * SS, pad + W2, pad + H2 + 10 * SS], 10 * SS, fill=150)
+    img.paste((14, 2, 22, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(9 * SS)))
+    d = ImageDraw.Draw(img)
+    fill = rgb(C["gold"]) if gold else (253, 250, 244, 255)
+    d.rounded_rectangle([pad, pad, pad + W2, pad + H2], 10 * SS, fill=fill)
+    d.rounded_rectangle([pad, pad, pad + W2, pad + 26 * SS], 10 * SS, fill=rgb(band))
+    d.rectangle([pad, pad + 14 * SS, pad + W2, pad + 26 * SS], fill=rgb(band))
+    ink = rgb(C["plum"]) if not gold else rgb(C["night"])
+    k = h / 150.0
+    ft = font("kufi", (30 if not gold else 31) * k, 900)
+    fs = font("almarai-xb", 22 * k)
+    cx = pad + W2 / 2
+    if title:
+        d.text((cx, pad + 66 * k * SS), title, font=ft, fill=ink, anchor="mm", **_kw(title))
+    if sub:
+        d.text((cx, pad + 106 * k * SS), sub, font=fs, fill=ink if gold else rgb(C["muted"]), anchor="mm", **_kw(sub))
+    rows = (1,) if title else (0.35, 0.55, 0.75, 0.92)
+    for fr in rows:
+        yy = pad + (130 * k * SS if title else H2 * fr)
+        d.line([(pad + 24 * SS, yy), (pad + W2 - 24 * SS, yy)],
+               fill=(200, 186, 210, 255) if not gold else (150, 100, 20, 255), width=2 * SS)
+    return _finish(img)
+
+
+class DynBoard:
+    """batch-09 `board`: an investigation board. Index cards (one per previous study) are
+    pinned onto full-bleed felt: each drops in from above and swings on its pin with a
+    damped wobble before settling; cards then slide across the board between keyframes
+    (`keys` [[t, x, y, rot], ...]) to regroup by theme. Red yarn is strung pin to pin — drawn
+    on with a hanging catenary sag that *twangs* (a decaying vibration) the moment it is
+    tied off. An empty, dashed slot with a throbbing '؟' waits on the board until the last
+    card — the research gap — slams into it, and every string can be tied to it."""
+
+    def __init__(self, e):
+        self.e = e
+        self.cards = {}
+        for c in e["cards"]:
+            self.cards[c["id"]] = dict(c, spr=sprite_pincard(c["title"], c["sub"], c.get("band", C["purple"]),
+                                                            c.get("w", 236), c.get("h", 150), c.get("gold", False)))
+        g = e.get("gap")
+        if g:
+            self.cards["gap"] = dict(id="gap", keys=[[g["fill"], g["x"], g["y"], g.get("rot", -2)]], slam=True,
+                                     spr=sprite_pincard(g["title"], g["sub"], C["pink"], g.get("w", 262), g.get("h", 168), gold=True))
+        self.felt = _felt(e.get("seed", 3)) if e.get("felt", True) else None
+        self._rot = {}
+
+    # -- geometry
+    def card_state(self, cid, t):
+        """(x, y, rot, alpha, scale) of a card at t, or None before it arrives."""
+        c = self.cards[cid]
+        keys = c["keys"]
+        t0 = keys[0][0]
+        if t < t0:
+            return None
+        if c.get("slam"):
+            u = clamp((t - t0) / 0.3)
+            q = u ** 2.2
+            sc = 2.3 + (1 - 2.3) * q
+            dt = t - t0 - 0.3
+            rot = keys[0][3] + (6 * math.exp(-dt * 5) * math.sin(dt * 15) if dt > 0 else 0)
+            return keys[0][1], keys[0][2], rot, clamp(u * 3), sc
+        # drop in from above, swing on the pin
+        if t < t0 + 0.38:
+            u = (t - t0) / 0.38
+            q = ease_out_back(u, 1.6)
+            return keys[0][1], keys[0][2] - (1 - q) * 520, keys[0][3] + (1 - u) * 18, clamp(u * 3), 1.0
+        # slide between keys (0.55 s ending at each key time)
+        x, y, r = keys[0][1], keys[0][2], keys[0][3]
+        land = t0 + 0.38
+        for k in keys[1:]:
+            mv0 = k[0] - c.get("move", 0.6)
+            if t < mv0:
+                break
+            if t < k[0]:
+                u = (t - mv0) / max(k[0] - mv0, 1e-6)
+                u = u * u * (3 - 2 * u)
+                return x + (k[1] - x) * u, y + (k[2] - y) * u - 40 * math.sin(math.pi * u), r + (k[3] - r) * u + \
+                    4 * math.sin(math.pi * u), 1.0, 1.0 + 0.06 * math.sin(math.pi * u)
+            x, y, r, land = k[1], k[2], k[3], k[0]
+        dt = t - land
+        return x, y, r + 9 * math.exp(-dt * 4.5) * math.sin(dt * 13), 1.0, 1.0
+
+    def pin_xy(self, cid, t, anchor="pin"):
+        s = self.card_state(cid, t)
+        g = self.e.get("gap")
+        if not s and cid == "gap" and g and t >= g["t"]:
+            return g["x"], g["y"] - g.get("h", 168) / 2 + 16          # yarn can be tied to the empty slot
+        if not s:
+            return None
+        c = self.cards[cid]
+        h = c.get("h", 150) if cid != "gap" else self.e["gap"].get("h", 168)
+        x, y, rot, _, sc = s
+        a = math.radians(-rot)
+        dy = -h / 2 + 16 if anchor == "pin" else h / 2 - 6     # "bottom": tied under the card's lower edge
+        return x - dy * math.sin(a) * sc, y + dy * math.cos(a) * sc
+
+    def times(self):
+        out = []
+        for cid, c in self.cards.items():
+            if cid == "gap":
+                continue
+            out.append((c["keys"][0][0] + 0.3, "pin"))
+            for k in c["keys"][1:]:
+                out.append((k[0] - c.get("move", 0.6), "flick"))
+        for s in self.e.get("strings", []):
+            out.append((s["t"] + s.get("dur", 0.45), "twang"))
+        g = self.e.get("gap")
+        if g:
+            out.append((g["t"], "aim"))
+            out.append((g["fill"] + 0.28, "hit"))
+        return out
+
+    def _rot_spr(self, cid, rot, sc):
+        key = (cid, round(rot * 2) / 2, round(sc, 2))
+        if key not in self._rot:
+            if len(self._rot) > 1500:
+                self._rot.clear()
+            spr = self.cards[cid]["spr"]
+            if abs(sc - 1) > 0.005:
+                spr = spr.resize((int(spr.width * sc), int(spr.height * sc)), Image.BILINEAR)
+            self._rot[key] = spr.rotate(rot, resample=Image.BICUBIC, expand=True)
+        return self._rot[key]
+
+    def _string_pts(self, a, b, t, s):
+        dist = math.dist(a, b)
+        sag = s.get("sag", 0.10) * dist + 14
+        tie = s["t"] + s.get("dur", 0.45)
+        if t > tie:
+            dt = t - tie
+            sag *= 1 + 0.55 * math.exp(-dt * 5.5) * math.sin(dt * 34)
+        pts = []
+        for i in range(25):
+            u = i / 24
+            pts.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + sag * 4 * u * (1 - u)))
+        return pts
+
+    def draw(self, frame, t):
+        e = self.e
+        if t < e.get("t", 0):
+            return
+        if self.felt is not None:
+            frame.alpha_composite(self.felt)
+        # gap slot (dashed, throbbing question mark) until it is filled
+        g = e.get("gap")
+        if g and g["t"] <= t < g["fill"] + 0.3:
+            p = clamp((t - g["t"]) / 0.4)
+            thr = 0.5 + 0.5 * math.sin((t - g["t"]) * 7)
+            w2, h2 = g.get("w", 262) / 2, g.get("h", 168) / 2
+
+            def fg(d, ox, oy, k):
+                x0, y0, x1, y1 = (g["x"] - w2 - ox) * k, (g["y"] - h2 - oy) * k, (g["x"] + w2 - ox) * k, (g["y"] + h2 - oy) * k
+                d.rounded_rectangle([x0, y0, x1, y1], 14 * k, fill=(255, 194, 26, int((18 + 40 * thr) * p)))
+                col = (255, 194, 26, int(255 * p))
+                for side in range(4):
+                    L = (x1 - x0) if side in (0, 2) else (y1 - y0)
+                    n = int(L / (26 * k))
+                    for i in range(n):
+                        if i % 2:
+                            continue
+                        u0, u1 = i / n, (i + 1) / n
+                        if side == 0:
+                            seg = [(x0 + L * u0, y0), (x0 + L * u1, y0)]
+                        elif side == 2:
+                            seg = [(x0 + L * u0, y1), (x0 + L * u1, y1)]
+                        elif side == 1:
+                            seg = [(x1, y0 + L * u0), (x1, y0 + L * u1)]
+                        else:
+                            seg = [(x0, y0 + L * u0), (x0, y0 + L * u1)]
+                        d.line(seg, fill=col, width=5 * k)
+
+            _overlay_draw(frame, (g["x"] - w2 - 10, g["y"] - h2 - 10, g["x"] + w2 + 10, g["y"] + h2 + 10), fg)
+            qs = getattr(self, "_q", None)
+            if qs is None:
+                qs = self._q = sprite_text("؟", "kufi", 96, 900, C["gold"], shadow=True)
+            place(frame, qs, g["x"], g["y"] - 6, p, 0.9 + 0.18 * thr)
+        # cards, in order (gap last)
+        for cid in list(self.cards):
+            st = self.card_state(cid, t)
+            if not st:
+                continue
+            x, y, rot, al, sc = st
+            place(frame, self._rot_spr(cid, rot, sc), x, y, al)
+        # yarn runs over the cards, pin to pin
+        for s in e.get("strings", []):
+            if t < s["t"]:
+                continue
+            a, b = self.pin_xy(s["from"], t, s.get("from_anchor", "pin")), self.pin_xy(s["to"], t, s.get("to_anchor", "pin"))
+            if not a or not b:
+                continue
+            pts = self._string_pts(a, b, t, s)
+            p = ease_out_cubic(clamp((t - s["t"]) / s.get("dur", 0.45)))
+            part, head = _partial(pts, p)
+            if len(part) < 2:
+                continue
+            xs, ys = [q[0] for q in part], [q[1] for q in part]
+            col = rgb(s.get("color", "#E0264E"))[:3]
+
+            def fs(d, ox, oy, k, part=part, col=col):
+                P = [((px - ox) * k, (py - oy) * k) for px, py in part]
+                d.line([(x + 3 * k, y + 6 * k) for x, y in P], fill=(10, 0, 16, 90), width=8 * k, joint="curve")
+                d.line(P, fill=col + (255,), width=7 * k, joint="curve")
+                d.line(P, fill=(255, 255, 255, 70), width=2 * k, joint="curve")
+
+            _overlay_draw(frame, (min(xs) - 20, min(ys) - 20, max(xs) + 20, max(ys) + 24), fs)
+        # pins on top of strings and cards
+        for cid in self.cards:
+            pp = self.pin_xy(cid, t)
+            if not pp:
+                continue
+            col = rgb(self.cards[cid].get("pin", C["pink"] if cid != "gap" else C["green"]))[:3]
+
+            def fp(d, ox, oy, k, pp=pp, col=col):
+                cx, cy = (pp[0] - ox) * k, (pp[1] - oy) * k
+                d.ellipse([cx - 13 * k, cy - 9 * k, cx + 15 * k, cy + 17 * k], fill=(10, 0, 16, 110))
+                d.ellipse([cx - 13 * k, cy - 13 * k, cx + 13 * k, cy + 13 * k], fill=col + (255,))
+                d.ellipse([cx - 6 * k, cy - 8 * k, cx + 1 * k, cy - 1 * k], fill=(255, 255, 255, 190))
+
+            _overlay_draw(frame, (pp[0] - 22, pp[1] - 22, pp[0] + 26, pp[1] + 30), fp)
+
 
 def _mul_rgb(img, f):
     arr = np.asarray(img, dtype=np.float32).copy()
@@ -3514,7 +3911,8 @@ DYNAMIC = {"path": DynPath, "chart": DynChart, "typewriter": DynTypewriter, "sca
            "hourglass": DynHourglass, "checklist": DynChecklist, "morph": DynMorph, "deck": DynDeck,
            "book": DynBook, "flap": DynFlap,
            "odometer": DynOdometer, "ledger": DynLedger, "flight": DynFlight, "formcard": DynFormCard,
-           "bell": DynBell, "target": DynTarget}
+           "bell": DynBell, "target": DynTarget,
+           "seam": DynSeam, "board": DynBoard}
 
 
 # ------------------------------------------------------------------ animation
@@ -3723,8 +4121,10 @@ class Reel:
                 elif e.get("anim") == "iris":
                     self.sfx.append((t0, "whoosh"))
                 elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck", "book", "flap",
-                                   "odometer", "ledger", "flight", "formcard", "bell", "target"):   # batch-04/05: scene-local (time, sfx) pairs
+                                   "odometer", "ledger", "flight", "formcard", "bell", "target", "seam", "board"):   # batch-04/05: scene-local (time, sfx) pairs
                     self.sfx += [(sc["start"] + tt, kd) for tt, kd in DYNAMIC[e["type"]](e).times()]
+                if e.get("anim") == "glitch":     # batch-09
+                    self.sfx += [(sc["start"] + b, "glitch") for b in [e.get("t", 0)] + list(e.get("bursts", []))]
                 if "press" in e:
                     self.sfx.append((sc["start"] + e["press"], "tap"))
             if raw.get("dolly"):
@@ -3741,9 +4141,21 @@ class Reel:
         gy = 700 + 220 * math.cos(t * 0.5 + sc["start"])
         place(f, sc["glow"], gx, gy)
         hud = []
+        seam = next((e["dyn"] for e, _, _, _ in sc["els"] if isinstance(e.get("dyn"), DynSeam)), None)
+        sides = {}                      # batch-09: per-side layers clipped at the seam
+        base = f
         for e, spr, x, y in sc["els"]:
             if e.get("hud"):
                 hud.append((e, spr, x, y))
+                continue
+            f = base
+            if seam is not None and e.get("side") in ("L", "R"):
+                if e["side"] not in sides:
+                    sides[e["side"]] = Image.new("RGBA", (RW, RH), (0, 0, 0, 0))
+                f = sides[e["side"]]
+            if e.get("anim") == "glitch" and "dyn" not in e:
+                if "out" not in e or t < e["out"]:
+                    glitch_place(f, spr, x, y, t, e)
                 continue
             if "dyn" in e:
                 if "out" not in e or t < e["out"]:
@@ -3772,6 +4184,15 @@ class Reel:
                 place(f, part, x + spr.width / 2 - keep / 2, y)
                 continue
             place(f, spr, x + dx, y + dy, al, scale, sx)
+        f = base
+        if seam is not None:
+            sxp = int(round(max(0, min(RW, seam.x_at(t)))))
+            for sd, lay in sides.items():
+                if sd == "L" and sxp > 0:
+                    f.alpha_composite(lay.crop((0, 0, sxp, RH)), (0, 0))
+                elif sd == "R" and sxp < RW:
+                    f.alpha_composite(lay.crop((sxp, 0, RW, RH)), (sxp, 0))
+            seam.draw_top(f, t)
         f = self.camera(sc, f, t)
         # HUD elements sit on top of the camera move (titles, brand bug)
         for e, spr, x, y in hud:
@@ -3878,6 +4299,10 @@ MOODS = {
     "verdict": [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [110.0, 138.59, 164.81]],
     # batch-08 — E minor, poised and precise: Em - C - Am - B (taking aim at the right quartile)
     "target": [[164.81, 196.0, 246.94], [130.81, 164.81, 196.0], [110.0, 130.81, 164.81], [123.47, 155.56, 185.0]],
+    # batch-09 — C minor, two-sided and tense: Cm - Ab - Eb - G (one questionnaire, two fates)
+    "split": [[130.81, 155.56, 196.0], [103.83, 130.81, 155.56], [155.56, 196.0, 233.08], [98.0, 123.47, 146.83]],
+    # batch-09 — Bb minor, investigative: Bbm - Gb - Db - F (clues pinned and connected)
+    "board": [[116.54, 138.59, 174.61], [92.5, 116.54, 138.59], [138.59, 174.61, 207.65], [87.31, 110.0, 130.81]],
     "lift": [[196.0, 246.94, 293.66], [146.83, 185.0, 220.0], [164.81, 196.0, 246.94], [130.81, 164.81, 196.0]],
 }
 
@@ -4061,6 +4486,32 @@ def _sfx(out, sr, kind, t0):
         pt = np.arange(ln) / sr
         nz = np.convolve(rng.standard_normal(ln), np.ones(5) / 5, mode="same")
         sig = 0.28 * (pt / 0.4) ** 1.5 * np.exp(-np.maximum(0, pt - 0.33) * 60) * nz
+    elif kind == "rip":      # batch-09: the screen torn in two — crackling paper tear
+        ln = min(int(0.7 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        crack = (rng.random(ln) < 0.012).astype(float) * rng.uniform(0.4, 1, ln)
+        crack = np.convolve(crack, np.exp(-np.arange(60) / 8), mode="same")
+        nz = np.convolve(rng.standard_normal(ln), np.ones(3) / 3, mode="same")
+        env = np.minimum(1, pt / 0.05) * np.exp(-np.maximum(0, pt - 0.45) * 14)
+        sig = env * (0.10 * nz + 0.12 * crack)
+    elif kind == "glitch":   # batch-09: digital interference — bit-crushed buzz with stutter
+        ln = min(int(0.3 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sq = np.sign(np.sin(2 * np.pi * 180 * pt)) * (np.sin(2 * np.pi * 37 * pt) > 0)
+        sig = 0.09 * np.round((sq + 0.4 * rng.standard_normal(ln)) * 3) / 3 * np.exp(-pt * 6)
+    elif kind == "pin":      # batch-09: a push pin pressed into felt — tick plus soft thump
+        ln = min(int(0.12 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = 0.10 * np.exp(-pt * 300) * np.sin(2 * np.pi * 2600 * pt) + 0.22 * np.exp(-pt * 45) * np.sin(2 * np.pi * 120 * pt)
+    elif kind == "twang":    # batch-09: yarn tied off — a plucked string (Karplus-Strong)
+        ln = min(int(0.7 * sr), n - p0)
+        period = int(sr / 196.0)
+        buf = rng.uniform(-1, 1, period)
+        sig = np.zeros(ln)
+        for i in range(ln):
+            sig[i] = buf[i % period]
+            buf[i % period] = 0.497 * (buf[i % period] + buf[(i + 1) % period])
+        sig *= 0.16
     else:
         return
     ln = min(len(sig), n - p0)
