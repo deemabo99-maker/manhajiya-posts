@@ -21,6 +21,15 @@
    },
    "elements": [
     {
+     "type": "emblem",
+     "width": 104,
+     "x": 946,
+     "y": 346,
+     "t": 0.05,
+     "anim": "fade",
+     "dur": 0.6
+    },
+    {
      "type": "text",
      "text": "بعتت لمشرفك",
      "font": "cairo",
@@ -77,6 +86,15 @@
     "amount": 0.07
    },
    "elements": [
+    {
+     "type": "emblem",
+     "width": 104,
+     "x": 946,
+     "y": 346,
+     "t": 0.05,
+     "anim": "fade",
+     "dur": 0.6
+    },
     {
      "type": "text",
      "text": "الرسالة اللي بتتقرأ.. ثلاثة أسطر",
@@ -146,6 +164,15 @@
     "amount": 0.07
    },
    "elements": [
+    {
+     "type": "emblem",
+     "width": 104,
+     "x": 946,
+     "y": 346,
+     "t": 0.05,
+     "anim": "fade",
+     "dur": 0.6
+    },
     {
      "type": "text",
      "text": "وثلاثة تفاصيل تضاعف فرصة الردّ",
