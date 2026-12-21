@@ -26,7 +26,7 @@ kit.LOGO = NABIGHA["logo"]
 kit.CONTACT.update(NABIGHA["contact"])
 
 from PIL import Image, ImageDraw  # noqa: E402
-from kit import C, W, H, Canvas, font, measure  # noqa: E402
+from kit import C, W, H, Canvas, font, measure  # noqa: E402  (H is re-bound for stories)
 
 SKY = ["#CFE6FF", "#8FB8FF", "#4F8BFF"]
 
@@ -74,14 +74,40 @@ def lattice(c, dark=True):
 
 
 def head(c, p, dark=True):
-    c.logo(150, 118, 130)
-    c.text((W - 66, 40), p["title1"], font("kufi", 80), fill="#FFFFFF" if dark else C["plum"], anchor="ra")
-    c.text((W - 66, 152), p["title2"], font("kufi", 80), gradient=SKY if dark else [C["purple"], C["magenta"], "#5AA8FF"],
-           angle=0, anchor="ra")
+    """Al-Nabigha frame (its own, not المنهجية's): the title centred at the top, no logo up
+    there — the full original logo lives in the bottom band (see footer)."""
+    c.text((W / 2, 36), p["title1"], font("kufi", 74), fill="#FFFFFF" if dark else C["plum"], anchor="ma")
+    c.text((W / 2, 142), p["title2"], font("kufi", 80), gradient=SKY if dark else [C["purple"], C["magenta"], "#5AA8FF"],
+           angle=0, anchor="ma")
 
 
-def footer(c, p, dark=True):
-    c.footer(y=1262, dark=dark, cta=p["cta"])
+def footer(c, p, dark=True, top=1178):
+    """Bottom band: white glass with a sapphire hairline, the full original logo (hexagon +
+    name) on the right, CTA + WhatsApp number + website stacked beside it. Small hexagons
+    keep the band textured to the edge (no flat strip)."""
+    c.shape("rect", [0, top, W, H], fill="#FFFFFF", opacity=238)
+    c.shape("rect", [0, top, W, top + 5], gradient=["#2F6BFF", "#8FB8FF", "#2F6BFF"], angle=0)
+    for i in range(12):
+        x = 30 + i * 92
+        c.shape("poly", _hex(x, H - 14, 16), fill="#E3ECFA")
+    lw = 150
+    lg = Image.open(kit.LOGO).convert("RGBA")
+    lh = lw * lg.height / lg.width
+    lg = lg.resize((int(lw * kit.S), int(lh * kit.S)), Image.LANCZOS)
+    cy = (top + H) / 2 - 4
+    c.im.alpha_composite(lg, (int((W - 70 - lw) * kit.S), int((cy - lh / 2) * kit.S)))
+    xr = W - 70 - lw - 40
+    c.line([(xr + 20, top + 30), (xr + 20, H - 40)], "#C9D2DE", 2)
+    c.text((xr, top + 26), p["cta"], font("almarai-xb", 27), fill=C["plum"], anchor="ra")
+    num = kit.CONTACT["whatsapp"]
+    fnum = font("latin", 32)
+    nw, _ = measure(num, fnum)
+    y2 = top + 98
+    c.shape("poly", _hex(xr - 18, y2, 20), fill=C["green"])
+    c.text((xr - 18, y2 + 1), "☎", font("latin", 20), fill="#FFFFFF", anchor="mm")
+    c.text((xr - 50, y2), "واتساب", font("almarai-xb", 26), fill=C["green"], anchor="rm")
+    c.text((xr - 150, y2 + 1), num, fnum, fill=C["ink"], anchor="rm")
+    c.text((xr, top + 140), p.get("site", "alnabeghah-academy.com"), font("latin", 24), fill="#2F6BFF", anchor="ra")
 
 
 # ------------------------------------------------------------------ 1. decision honeycomb (navy)
@@ -114,7 +140,7 @@ def test_honeycomb(p):
         c.shape("poly", _hex(x, y, 124), fill="#FFFFFF")
         c.text((x, y - 24), q, font("almarai-xb", 23), fill=C["muted"], anchor="mm")
         c.text((x, y + 26), t, font("kufi", 30), fill=C["plum"], anchor="mm")
-    c.text((W / 2, 1152), p["line"], font("almarai-xb", 32), fill="#CFE6FF", anchor="mm")
+    c.text((W / 2, 1140), p["line"], font("almarai-xb", 32), fill="#CFE6FF", anchor="mm")
     footer(c, p, True)
     return c
 
@@ -217,8 +243,8 @@ def blueprint_page(p):
         c.shape("ellipse", [x - 7, y - 7, x + 7, y + 7], fill=col)
         c.text((70, y - 30), t, f, fill="#FFFFFF", anchor="la")
         c.text((70, y + 14), s_, fs, fill=col, anchor="la")
-    c.shape("round", [190, 1088, 890, 1152], fill="#FFFFFF", radius=32)
-    c.text((540, 1120), p["line"], font("almarai-xb", 30), fill=C["plum"], anchor="mm")
+    c.shape("round", [190, 1080, 890, 1144], fill="#FFFFFF", radius=32)
+    c.text((540, 1112), p["line"], font("almarai-xb", 30), fill=C["plum"], anchor="mm")
     footer(c, p, True)
     return c
 
@@ -227,9 +253,28 @@ TEMPLATES = {"test_honeycomb": test_honeycomb, "two_lenses": two_lenses, "bluepr
 
 
 def stories(batch):
-    import story
-    story.STORY.update(name="المؤسسة النابغة للخدمات البحثية والعلمية", mid="#12286A")
-    story.main(batch)
+    """WhatsApp status (1080 x 1920) in Al-Nabigha's own frame: ice ground with the lattice,
+    the post on a slight tilt with a sapphire hexagon behind it, and a navy contact card under it."""
+    import glob
+    global H
+    for src in sorted(glob.glob(os.path.join(batch, "[0-9][0-9].png"))):
+        kit.H = H = 1920
+        c = Canvas(C["paper"])
+        c.gradient_bg(["#FFFFFF", C["paper"], C["mist"]], angle=90)
+        lattice(c, False)
+        c.shape("poly", _hex(540, 820, 560), fill="#DCE8FB")
+        c.shape("poly", _hex(540, 820, 520), gradient=["#2F6BFF", "#1B3A8F"], angle=60)
+        post = Image.open(src).convert("RGBA").resize((int(820 * kit.S), int(1025 * kit.S)), Image.LANCZOS)
+        post = post.rotate(-2.5, resample=Image.BICUBIC, expand=True)
+        c.im.alpha_composite(post, (int((W * kit.S - post.width) / 2), int(830 * kit.S - post.height / 2)))
+        c.shape("round", [140, 1410, 940, 1600], fill=C["plum"], radius=30)
+        c.text((540, 1450), "راسلنا على واتساب", font("kufi", 40), fill="#FFFFFF", anchor="mm")
+        c.text((540, 1520), kit.CONTACT["whatsapp"], font("latin", 44), fill="#8FB8FF", anchor="mm")
+        c.text((540, 1572), "alnabeghah-academy.com", font("latin", 24), fill="#CFE6FF", anchor="mm")
+        dst = os.path.join(batch, "story-" + os.path.basename(src))
+        c.save(dst)
+        print("story", dst)
+    kit.H = H = 1350
 
 
 def main(batch):

@@ -243,6 +243,15 @@
      "shadow": true,
      "wght": 900,
      "gradient": "warm"
+    },
+    {
+     "type": "logo",
+     "width": 74,
+     "x": 945,
+     "y": 345,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.2
     }
    ]
   },
@@ -296,6 +305,15 @@
      "anim": "pop",
      "bg": "#1B3A8F",
      "fg": "#FFFFFF"
+    },
+    {
+     "type": "logo",
+     "width": 74,
+     "x": 945,
+     "y": 345,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.2
     }
    ],
    "cut": true

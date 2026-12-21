@@ -180,6 +180,15 @@
      "anim": "up",
      "shadow": true,
      "color": "#A9CCFF"
+    },
+    {
+     "type": "logo",
+     "width": 74,
+     "x": 945,
+     "y": 345,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.2
     }
    ]
   },
@@ -225,6 +234,15 @@
      "anim": "up",
      "shadow": false,
      "color": "#0D1A33"
+    },
+    {
+     "type": "logo",
+     "width": 74,
+     "x": 945,
+     "y": 345,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.2
     }
    ],
    "cut": true

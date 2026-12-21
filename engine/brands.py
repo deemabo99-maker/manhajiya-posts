@@ -53,7 +53,7 @@ NABIGHA = {
         "almarai-bold": "Tajawal-Bold.ttf",
         "almarai-xb": "Tajawal-Bold.ttf",
     },
-    "logo": os.path.join(ROOT, "nabigha", "brand", "logo.png"),
+    "logo": os.path.join(ROOT, "nabigha", "brand", "logo-full.png"),   # the full original logo: hexagon + name (owner, 22 Dec 2026)
     "contact": {"whatsapp": "00962777034598", "instagram": ""},
 }
 
