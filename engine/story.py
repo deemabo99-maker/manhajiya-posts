@@ -16,12 +16,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 from kit import C, RING, font, linear_gradient, rgb  # noqa: E402
 
+# brand overrides for the status frame (engine/nabigha_posts.py sets name and mid for المؤسسة النابغة)
+STORY = {}
+
 SW, SH = 1080, 1920
 
 
 def story(src, dst):
     s = kit.S
-    bg = linear_gradient((SW * s, SH * s), [C["night"], "#3A1250", C["purple"]], 110)
+    bg = linear_gradient((SW * s, SH * s), [C["night"], STORY.get("mid", "#3A1250"), C["purple"]], 110)
     d = ImageDraw.Draw(bg)
     # dots + plus motifs
     for i in range(7):
@@ -55,7 +58,7 @@ def story(src, dst):
 
     # top line
     d = ImageDraw.Draw(bg)
-    d.text((SW / 2 * s, 150 * s), "المنهجية للخدمات البحثية والعلمية", font=font("almarai-xb", 40),
+    d.text((SW / 2 * s, 150 * s), STORY.get("name", "المنهجية للخدمات البحثية والعلمية"), font=font("almarai-xb", 40),
            fill="#FFFFFF", anchor="mm", direction="rtl", language="ar")
 
     # bottom: CTA + WhatsApp pill
