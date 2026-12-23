@@ -335,6 +335,53 @@ def sprite_photo(e):
     return _finish(img)
 
 
+def sprite_weekstrip(e):
+    """A single week of the plan: seven day cells read right-to-left, the day that carries
+    the week's one deliverable filled with gold foil, the rest quiet ivory. `title` sits on a
+    gold rail above the cells and `out` names the deliverable under the gold day.
+    Written for the daily reel of 23 Dec 2026 (the weekly-outcome plan)."""
+    w = e.get("w", 900)
+    rail, cellh = 74, 128
+    h = rail + cellh + 70
+    img, m = rrect(w, h, 26, fill="#FFFFFF" if e.get("light", True) else (255, 255, 255, 30),
+                   outline=C["gold"], ow=2)
+    d = ImageDraw.Draw(img)
+    bar = Image.new("L", img.size, 0)
+    bd = ImageDraw.Draw(bar)
+    bd.rounded_rectangle([m, m, m + w * SS, m + rail * SS], radius=26 * SS, fill=255)
+    bd.rectangle([m, m + (rail - 28) * SS, m + w * SS, m + rail * SS], fill=255)
+    fill_mask(img, bar, None, GOLD, 0)
+    d.text((m + w / 2 * SS, m + rail / 2 * SS), e["title"], font=font("cairo", e.get("tsize", 32), 900),
+           fill=rgb(C["deep"]), anchor="mm", **_kw(e["title"]))
+
+    days = e.get("days", ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"])
+    mark = e.get("mark", 3)
+    pad = 16
+    cw = (w - 2 * pad) / len(days)
+    top = m + (rail + 14) * SS
+    for i, nm in enumerate(days):
+        x0 = m + (w - pad - (i + 1) * cw) * SS          # right-to-left
+        xc = x0 + cw / 2 * SS
+        box = Image.new("L", img.size, 0)
+        ImageDraw.Draw(box).rounded_rectangle(
+            [x0 + 5 * SS, top, x0 + (cw - 5) * SS, top + cellh * SS], radius=16 * SS, fill=255)
+        if i == mark:
+            fill_mask(img, box, None, GOLD_SOFT, 45)
+            dayc, numc = rgb(C["deep"]), rgb(C["forest"])
+        else:
+            fill_mask(img, box, C["cream"])
+            dayc, numc = rgb(C["muted"]), rgb("#AFB9B2")
+        d.text((xc, top + 42 * SS), nm, font=font("cairo", 24, 900 if i == mark else 700),
+               fill=dayc, anchor="mm", **_kw(nm))
+        d.text((xc, top + 90 * SS), e.get("ticks", ["٣٠٠", "٣٠٠", "٣٠٠", "مخرج", "٣٠٠", "—", "مراجعة"])[i],
+               font=font("cairo", 22, 800 if i == mark else 700), fill=numc, anchor="mm",
+               **_kw(e.get("ticks", ["—"] * 7)[i]))
+    if e.get("out"):
+        d.text((m + w / 2 * SS, m + (rail + cellh + 42) * SS), e["out"], font=font("cairo", 27, 800),
+               fill=rgb(C["forest"]), anchor="mm", **_kw(e["out"]))
+    return _finish(img)
+
+
 def sprite_arch(e):
     """Mihrab arch: gold rim, emerald fill with a faint star lattice, glowing top."""
     w, h = e.get("w", 760), e.get("h", 1100)
@@ -1985,7 +2032,7 @@ SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
     "tick": sprite_tick, "step": sprite_step, "star": sprite_star, "line": sprite_line,
-    "photo": sprite_photo, "arch": sprite_arch, "badge": sprite_badge,
+    "photo": sprite_photo, "arch": sprite_arch, "weekstrip": sprite_weekstrip, "badge": sprite_badge,
     "seal": sprite_seal, "scale5": sprite_scale5, "bar": sprite_bar, "quote": sprite_quote,
     "slide": sprite_slide_card,
     "fullbleed": sprite_fullbleed,

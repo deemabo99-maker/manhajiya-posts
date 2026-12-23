@@ -53,7 +53,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              "board",
              # asa batch-09: the invitation, each mark against it, one strand of the
              # method and the cord they braid into -- each is read whole
-             "baitmail", "redflag", "strandcol", "cordpill"}
+             "baitmail", "redflag", "strandcol", "cordpill",
+             # asa daily 23 Dec 2026: the week strip -- every day cell carries text
+             "weekstrip"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 
