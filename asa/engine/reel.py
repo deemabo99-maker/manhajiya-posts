@@ -2028,6 +2028,64 @@ def sprite_cordpill(e):
     return _finish(img)
 
 
+# ------------------------------------------------------------------ 24 Dec 2026
+def sprite_titlesplit(e):
+    """The thesis title read the way a committee reads it: the title itself on a ruled
+    plate, and beneath it the questions it has to answer, each in its own column with the
+    part of the title that answers it. Pair it with `unroll`, `hinge` or `glide`."""
+    w, h = e.get("w", 900), e.get("h", 520)
+    img, m = rrect(w, h, 26, fill=C["ivory"], outline=C["gold"], ow=2.4)
+    d = ImageDraw.Draw(img)
+    pad = 34
+
+    cap = e.get("cap")
+    ty = m + 96 * SS
+    if cap:
+        fc = font("cairo", 24, 900)
+        lt, tt, rt, bt = fc.getbbox(cap, **_kw(cap))
+        pw = (rt - lt) + 40 * SS
+        d.rounded_rectangle([m + (w - pad) * SS - pw, m + 26 * SS,
+                             m + (w - pad) * SS, m + 74 * SS], radius=24 * SS,
+                            fill=rgb(C["emerald"]))
+        d.text((m + (w - pad) * SS - pw / 2, m + 51 * SS), cap, font=fc,
+               fill=rgb(C["gold_lt"]), anchor="mm", **_kw(cap))
+    else:
+        ty = m + 60 * SS
+
+    lines = e.get("lines", [])
+    step = e.get("step", 56)
+    for ln in lines:
+        d.text((m + w / 2 * SS, ty), ln, font=rfit(ln, w - 2 * pad - 24, e.get("size", 40), 900),
+               fill=rgb(C["deep"]), anchor="mm", **_kw(ln))
+        ty += step * SS
+    ty += 6 * SS
+    d.rectangle([m + (pad + 14) * SS, ty, m + (w - pad - 14) * SS, ty + 3 * SS],
+                fill=rgb(C["gold"]))
+
+    cols = e.get("cols", [])
+    if cols:
+        top = ty + 30 * SS
+        bot = m + (h - 26) * SS
+        colw = (w - 2 * pad) / max(len(cols), 1)
+        for i, col in enumerate(cols):
+            cx = m + (w - pad) * SS - (i + 0.5) * colw * SS
+            if i:
+                sx = m + (w - pad) * SS - i * colw * SS
+                d.rectangle([sx - 1 * SS, top + 10 * SS, sx + 1 * SS, bot - 10 * SS],
+                            fill=rgb(C["sand"]))
+            lab = col.get("q", "")
+            d.text((cx, top + 20 * SS), lab, font=rfit(lab, colw - 40, 25, 900),
+                   fill=rgb(C["gold_dk"]), anchor="mm", **_kw(lab))
+            d.rectangle([cx - (colw - 96) / 2 * SS, top + 44 * SS,
+                         cx + (colw - 96) / 2 * SS, top + 46 * SS], fill=rgb(C["gold"]))
+            vy = top + 78 * SS
+            for vl in col.get("v", []):
+                d.text((cx, vy), vl, font=rfit(vl, colw - 30, e.get("vsize", 27), 800),
+                       fill=rgb(C["ink"]), anchor="mm", **_kw(vl))
+                vy += 38 * SS
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2054,6 +2112,7 @@ SPRITES = {
     "casecard": sprite_casecard, "whycard": sprite_whycard,
     "baitmail": sprite_baitmail, "redflag": sprite_redflag,
     "strandcol": sprite_strandcol, "cordpill": sprite_cordpill,
+    "titlesplit": sprite_titlesplit,
 }
 
 

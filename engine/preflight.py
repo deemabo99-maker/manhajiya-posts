@@ -55,7 +55,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              # method and the cord they braid into -- each is read whole
              "baitmail", "redflag", "strandcol", "cordpill",
              # asa daily 23 Dec 2026: the week strip -- every day cell carries text
-             "weekstrip"}
+             "weekstrip",
+             # asa daily 24 Dec 2026: the title plate -- the title and all three columns are read
+             "titlesplit"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 
