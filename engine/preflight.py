@@ -57,7 +57,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              # asa daily 23 Dec 2026: the week strip -- every day cell carries text
              "weekstrip",
              # asa daily 24 Dec 2026: the title plate -- the title and all three columns are read
-             "titlesplit"}
+             "titlesplit",
+             # asa daily 25 Dec 2026: the search field and the keyword chips -- each is read whole
+             "searchbar", "kwchips"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 

@@ -2086,6 +2086,101 @@ def sprite_titlesplit(e):
     return _finish(img)
 
 
+# ------------------------------------------------------------------ 25 Dec 2026
+def sprite_searchbar(e):
+    """How a paper is actually found: a search field on a white plate with the query
+    typed into it, and under it the line of results it returned. `hits` is the count
+    shown; tone "red" means the search came back empty, "ok" means it found the work."""
+    w, h = e.get("w", 880), e.get("h", 300)
+    img, m = rrect(w, h, 26, fill=C["ivory"], outline=C["sand"], ow=2.4)
+    d = ImageDraw.Draw(img)
+    # the field
+    fx0, fx1 = m + 40 * SS, m + (w - 40) * SS
+    fy0, fy1 = m + 46 * SS, m + 146 * SS
+    d.rounded_rectangle([fx0, fy0, fx1, fy1], radius=50 * SS, fill="#FFFFFF",
+                        outline=rgb(C["gold"]), width=int(2.4 * SS))
+    q = e.get("query", "")
+    fq = rfit(q, w - 230, e.get("size", 32), 800)
+    d.text((fx1 - 34 * SS, (fy0 + fy1) / 2), q, font=fq, fill=rgb(C["ink"]),
+           anchor="rm", **_kw(q))
+    # magnifier on the left of the field
+    gx, gy, r = fx0 + 54 * SS, (fy0 + fy1) / 2, 21 * SS
+    d.ellipse([gx - r, gy - r, gx + r, gy + r], outline=rgb(C["gold_dk"]), width=int(4 * SS))
+    d.line([gx + r * 0.72, gy + r * 0.72, gx + r * 1.5, gy + r * 1.5],
+           fill=rgb(C["gold_dk"]), width=int(4.5 * SS))
+    # the result line
+    tone = e.get("tone", "red")
+    col = C["red"] if tone == "red" else C["jade"]
+    ry = m + 214 * SS
+    band = Image.new("L", img.size, 0)
+    ImageDraw.Draw(band).rounded_rectangle([m + 40 * SS, ry - 40 * SS, m + (w - 40) * SS, ry + 40 * SS],
+                                           radius=18 * SS, fill=38)
+    tint = Image.new("RGBA", img.size, rgb(col))
+    tint.putalpha(band)
+    img.alpha_composite(tint)
+    d = ImageDraw.Draw(img)
+    res = e.get("result", "")
+    fr = rfit(res, w - 140, e.get("ressize", 32), 900)
+    d.text((m + (w - 66) * SS, ry), res, font=fr, fill=rgb(col), anchor="rm", **_kw(res))
+    d.rectangle([m + 46 * SS, ry - 30 * SS, m + 52 * SS, ry + 30 * SS], fill=rgb(col))
+    return _finish(img)
+
+
+def sprite_kwchips(e):
+    """The keyword line itself, chip by chip: each `chips` entry is {"t": word,
+    "ok": true/false}. An accepted term sits on gold, a vague one on a pale plate
+    struck through in red -- the whole lesson of the scene in one card."""
+    w = e.get("w", 900)
+    chips = e["chips"]
+    cap = e.get("cap")
+    fs = e.get("size", 32)
+    f = font("cairo", fs, 900)
+    rowh = e.get("rowh", 86)
+    pad = 34
+    # lay the chips out right-to-left, wrapping
+    rows, cur, curw = [], [], 0.0
+    avail = w - 2 * pad
+    for c in chips:
+        b = f.getbbox(c["t"], **_kw(c["t"]))
+        cw = (b[2] - b[0]) / SS + 56
+        if cur and curw + cw + 18 > avail:
+            rows.append((cur, curw))
+            cur, curw = [], 0.0
+        cur.append((c, cw))
+        curw += cw + 18
+    if cur:
+        rows.append((cur, curw))
+    head = 74 if cap else 26
+    h = e.get("h", head + len(rows) * rowh + 26)
+    img, m = rrect(w, h, 24, fill=C["ivory"], outline=C["gold"], ow=2.4)
+    d = ImageDraw.Draw(img)
+    if cap:
+        d.text((m + (w - 40) * SS, m + 44 * SS), cap, font=font("cairo", e.get("capsize", 30), 900),
+               fill=rgb(C["forest"]), anchor="rm", **_kw(cap))
+        d.rectangle([m + 40 * SS, m + 68 * SS, m + (w - 40) * SS, m + 71 * SS], fill=rgb(C["sand"]))
+    for ri, (row, _) in enumerate(rows):
+        x = m + (w - pad) * SS
+        cy = m + (head + rowh * ri + rowh / 2) * SS
+        ch = rowh - 26
+        for c, cw in row:
+            ok = c.get("ok", True)
+            x0 = x - cw * SS
+            if ok:
+                d.rounded_rectangle([x0, cy - ch / 2 * SS, x, cy + ch / 2 * SS],
+                                    radius=ch / 2 * SS, fill=rgb(C["gold"]))
+                fg = C["deep"]
+            else:
+                d.rounded_rectangle([x0, cy - ch / 2 * SS, x, cy + ch / 2 * SS],
+                                    radius=ch / 2 * SS, fill=rgb(C["cream"]),
+                                    outline=rgb(C["red"]), width=int(2.2 * SS))
+                fg = "#8E2B2B"
+            d.text(((x0 + x) / 2, cy), c["t"], font=f, fill=rgb(fg), anchor="mm", **_kw(c["t"]))
+            if not ok:
+                d.line([x0 + 16 * SS, cy, x - 16 * SS, cy], fill=rgb(C["red"]), width=int(3 * SS))
+            x = x0 - 18 * SS
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2113,6 +2208,7 @@ SPRITES = {
     "baitmail": sprite_baitmail, "redflag": sprite_redflag,
     "strandcol": sprite_strandcol, "cordpill": sprite_cordpill,
     "titlesplit": sprite_titlesplit,
+    "searchbar": sprite_searchbar, "kwchips": sprite_kwchips,
 }
 
 
