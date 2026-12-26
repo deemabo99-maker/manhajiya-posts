@@ -2181,6 +2181,59 @@ def sprite_kwchips(e):
     return _finish(img)
 
 
+
+def sprite_echopair(e):
+    """Two chapters side by side on one plate, each row a tab naming the chapter and the
+    sentence it carries. A row with `strike` is struck through in red -- that is how the
+    same sentence appearing twice is shown: the results chapter stated it, the discussion
+    chapter only repeated it. `link` draws the copy-arrow between the two rows."""
+    w = e.get("w", 880)
+    rows = e["rows"]
+    rowh = e.get("rowh", 128)
+    gap = e.get("gap", 30)
+    pad = 26
+    h = e.get("h", pad * 2 + len(rows) * rowh + (len(rows) - 1) * gap)
+    img, m = rrect(w, h, 24, fill=C["ivory"], outline=C["sand"], ow=2.4)
+    d = ImageDraw.Draw(img)
+    tabw = e.get("tabw", 200)
+    for i, r in enumerate(rows):
+        tone = r.get("tone", "gold")
+        col = C["red"] if tone == "red" else C["gold"]
+        y0 = m + (pad + i * (rowh + gap)) * SS
+        y1 = y0 + rowh * SS
+        cy = (y0 + y1) / 2
+        x_r = m + (w - pad) * SS
+        x_l = m + pad * SS
+        # the row plate
+        d.rounded_rectangle([x_l, y0, x_r, y1], radius=20 * SS, fill="#FFFFFF",
+                            outline=rgb(col), width=int(2.2 * SS))
+        # the chapter tab on the right
+        tx1 = x_r - 14 * SS
+        tx0 = tx1 - tabw * SS
+        d.rounded_rectangle([tx0, y0 + 14 * SS, tx1, y1 - 14 * SS], radius=16 * SS, fill=rgb(col))
+        tag = r.get("tag", "")
+        d.text(((tx0 + tx1) / 2, cy), tag, font=rfit(tag, tabw - 26, e.get("tagsize", 27), 900),
+               fill=rgb(C["deep"] if tone != "red" else C["ivory"]), anchor="mm", **_kw(tag))
+        # the sentence
+        text = r.get("text", "")
+        avail = (tx0 - x_l) / SS - 46
+        ft = rfit(text, avail, e.get("size", 31), 800)
+        tr = tx0 - 26 * SS
+        d.text((tr, cy), text, font=ft, fill=rgb(C["ink"] if not r.get("strike") else "#8E2B2B"),
+               anchor="rm", **_kw(text))
+        if r.get("strike"):
+            l, t, rr_, b = ft.getbbox(text, **_kw(text))
+            d.line([tr - (rr_ - l), cy, tr, cy], fill=rgb(C["red"]), width=int(3 * SS))
+        # the copy-arrow linking this row to the next
+        if e.get("link", True) and i < len(rows) - 1:
+            ax = m + (w / 2) * SS
+            d.line([ax, y1 + 5 * SS, ax, y1 + (gap - 5) * SS], fill=rgb(C["gold_dk"]), width=int(3 * SS))
+            ay = y1 + (gap - 5) * SS
+            d.polygon([(ax, ay + 7 * SS), (ax - 9 * SS, ay - 6 * SS), (ax + 9 * SS, ay - 6 * SS)],
+                      fill=rgb(C["gold_dk"]))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2209,6 +2262,7 @@ SPRITES = {
     "strandcol": sprite_strandcol, "cordpill": sprite_cordpill,
     "titlesplit": sprite_titlesplit,
     "searchbar": sprite_searchbar, "kwchips": sprite_kwchips,
+    "echopair": sprite_echopair,
 }
 
 
