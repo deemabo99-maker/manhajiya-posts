@@ -1,0 +1,367 @@
+{
+ "title": "مشروع تخرجك.. يصمد أم يسقط؟ — برج يُبنى بالجاذبية",
+ "service": "مشاريع تخرج البكالوريوس",
+ "format": "a tower built under gravity: project blocks fall from above the frame, land with squash-and-stretch and a damped rebound while the tower compresses under each one; two wrong blocks ('فكرة واسعة جداً', 'ترك الكتابة للنهاية') land crooked, rock and topple off the tower, tumbling away; six good blocks taper into a pyramid (problem → objectives → previous studies → method & tool → application & results → clear presentation); headline 'مشروعك يصمد!' slams with a shake and the WhatsApp pill drops onto the top as the crown — CTA mid-reel as the tower's last piece; a light closing card pops three questions to ask before choosing an idea and types the rule with a pen underline, website pill",
+ "music": {
+  "mood": "tower",
+  "bpm": 100
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 0,
+  "t": 13.0
+ },
+ "scenes": [
+  {
+   "bg": "purple",
+   "dur": 14.4,
+   "glow": "#E8457E",
+   "camera": {
+    "from": 1.0,
+    "to": 1.03,
+    "x": 540,
+    "y": 900
+   },
+   "shake": [
+    {
+     "t": 0.67,
+     "amp": 10,
+     "dur": 0.3
+    },
+    {
+     "t": 10.4,
+     "amp": 20,
+     "dur": 0.45
+    },
+    {
+     "t": 11.72,
+     "amp": 10,
+     "dur": 0.3
+    }
+   ],
+   "sfx": [
+    {
+     "t": 11.9,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "stack",
+     "x": 540,
+     "y": 900,
+     "w": 880,
+     "h": 680,
+     "base": 1236,
+     "bh": 96,
+     "w0": 880,
+     "dw": 52,
+     "bad_w": 560,
+     "t": 0,
+     "blocks": [
+      {
+       "text": "مشكلة حقيقية ومحددة",
+       "num": "1",
+       "color": "#7B1FA2",
+       "t": 0.25
+      },
+      {
+       "text": "فكرة واسعة جداً",
+       "bad": true,
+       "side": "left",
+       "t": 1.55
+      },
+      {
+       "text": "أهداف قابلة للقياس",
+       "num": "2",
+       "color": "#9627C4",
+       "t": 3.55
+      },
+      {
+       "text": "دراسات سابقة قريبة",
+       "num": "3",
+       "color": "#C2309E",
+       "t": 4.45
+      },
+      {
+       "text": "ترك الكتابة للنهاية",
+       "bad": true,
+       "side": "right",
+       "t": 5.4
+      },
+      {
+       "text": "منهج وأداة مناسبان",
+       "num": "4",
+       "color": "#E8457E",
+       "t": 7.3
+      },
+      {
+       "text": "تطبيق ونتائج",
+       "num": "5",
+       "color": "#E9686B",
+       "t": 8.2
+      },
+      {
+       "text": "عرض واضح للجنة",
+       "num": "6",
+       "color": "#F28C28",
+       "t": 9.1
+      },
+      {
+       "crown": true,
+       "scale": 0.86,
+       "t": 11.3
+      }
+     ],
+     "ground": true,
+     "ghost": true
+    },
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1
+    },
+    {
+     "type": "text",
+     "text": "مشروع تخرجك..",
+     "font": "kufi",
+     "size": 50,
+     "x": 540,
+     "y": 345,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 2.35
+    },
+    {
+     "type": "text",
+     "text": "يصمد أم يسقط؟",
+     "font": "kufi",
+     "size": 80,
+     "x": 515,
+     "y": 448,
+     "t": 0,
+     "anim": "slam",
+     "dur": 0.22,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm",
+     "out": 2.35
+    },
+    {
+     "type": "text",
+     "text": "الفكرة الواسعة تسقط",
+     "font": "kufi",
+     "size": 60,
+     "x": 515,
+     "y": 455,
+     "t": 2.4,
+     "anim": "slam",
+     "dur": 0.26,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm",
+     "out": 3.45
+    },
+    {
+     "type": "text",
+     "text": "ابنِه طبقة فوق طبقة",
+     "font": "kufi",
+     "size": 60,
+     "x": 515,
+     "y": 455,
+     "t": 3.5,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 6.0
+    },
+    {
+     "type": "text",
+     "text": "والتأجيل يُسقطه أيضاً",
+     "font": "kufi",
+     "size": 60,
+     "x": 515,
+     "y": 455,
+     "t": 6.05,
+     "anim": "slam",
+     "dur": 0.26,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm",
+     "out": 7.25
+    },
+    {
+     "type": "text",
+     "text": "طبقة.. فطبقة..",
+     "font": "kufi",
+     "size": 60,
+     "x": 515,
+     "y": 455,
+     "t": 7.3,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 10.0
+    },
+    {
+     "type": "text",
+     "text": "مشروعك يصمد!",
+     "font": "kufi",
+     "size": 76,
+     "x": 515,
+     "y": 400,
+     "t": 10.15,
+     "anim": "slam",
+     "dur": 0.26,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm"
+    },
+    {
+     "type": "text",
+     "text": "نرشدك في كل طبقة",
+     "font": "almarai-xb",
+     "size": 40,
+     "x": 540,
+     "y": 492,
+     "t": 11.85,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true
+    }
+   ]
+  },
+  {
+   "bg": "light",
+   "dur": 5.6,
+   "glow": "#E8457E",
+   "elements": [
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.2
+    },
+    {
+     "type": "text",
+     "text": "قبل أن تختار فكرتك",
+     "font": "kufi",
+     "size": 64,
+     "x": 540,
+     "y": 440,
+     "t": 0.1,
+     "anim": "slam",
+     "dur": 0.26,
+     "color": "#4B1A5E",
+     "shadow": false,
+     "wght": 900
+    },
+    {
+     "type": "text",
+     "text": "اسأل ثلاثة أسئلة",
+     "font": "kufi",
+     "size": 64,
+     "x": 540,
+     "y": 545,
+     "t": 0.3,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": false,
+     "wght": 900,
+     "gradient": "ring"
+    },
+    {
+     "type": "pill",
+     "text": "ما المشكلة بالضبط؟",
+     "size": 40,
+     "bg": "#7B1FA2",
+     "x": 540,
+     "y": 690,
+     "t": 0.75,
+     "anim": "pop",
+     "dur": 0.35
+    },
+    {
+     "type": "pill",
+     "text": "هل تتوفر بياناتها؟",
+     "size": 40,
+     "bg": "#C2309E",
+     "x": 540,
+     "y": 800,
+     "t": 0.95,
+     "anim": "pop",
+     "dur": 0.35
+    },
+    {
+     "type": "pill",
+     "text": "هل تنجزها في وقتك؟",
+     "size": 40,
+     "bg": "#F28C28",
+     "x": 540,
+     "y": 910,
+     "t": 1.15,
+     "anim": "pop",
+     "dur": 0.35
+    },
+    {
+     "type": "typewriter",
+     "text": "فكرة محددة تبني مشروعاً متيناً",
+     "x": 540,
+     "y": 1040,
+     "size": 44,
+     "font": "kufi",
+     "wght": 900,
+     "color": "#1E1A22",
+     "shadow": false,
+     "t": 1.75,
+     "every": 0.2
+    },
+    {
+     "type": "mark",
+     "kind": "underline",
+     "x0": 230,
+     "x1": 850,
+     "y": 1085,
+     "t": 3.0,
+     "dur": 0.5,
+     "color": "#E8457E",
+     "width": 8
+    },
+    {
+     "type": "pill",
+     "text": "almanhajiya.com",
+     "size": 30,
+     "fname": "latin",
+     "bg": "#4B1A5E",
+     "x": 540,
+     "y": 1175,
+     "t": 3.4,
+     "anim": "up",
+     "dur": 0.4
+    }
+   ]
+  }
+ ],
+ "caption": "🧱 مشروع تخرجك.. يصمد أم يسقط؟\n\nمشروع التخرج يُبنى طبقة فوق طبقة، وكل طبقة تحمل التي فوقها:\n✅ ابدأ بمشكلة حقيقية ومحددة، فالفكرة الواسعة جداً لا تجد أرضاً تقف عليها.\n✅ صغ أهدافاً قابلة للقياس، واقرأ دراسات سابقة قريبة من موضوعك.\n✅ اختر منهجاً وأداة تناسب أهدافك، ثم طبّق وحلّل واكتب نتائجك.\n✅ اختم بعرض واضح يقود اللجنة من المشكلة إلى النتيجة.\n\n💡 وتذكّر: ترك الكتابة إلى الأسبوع الأخير يُسقط أمتن الأفكار، فاكتب كل مرحلة في وقتها.\n\nفي المنهجية نرشدك في كل مرحلة من مشروع تخرجك ونراجعها معك، فزوروا موقعنا أو راسلونا على واتساب 🤝\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n🌐 زوروا موقعنا: almanhajiya.com\n\n#المنهجية #مشروع_التخرج #طلاب_البكالوريوس #البحث_العلمي #منهجية_البحث #نصائح_للطلاب #الحياة_الجامعية"
+}

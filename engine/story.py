@@ -63,7 +63,7 @@ def story(src, dst):
 
     # bottom: CTA + WhatsApp pill
     yb = y0 + ch + 120
-    d.text((SW / 2 * s, yb * s), "استشارة مجانية.. راسلنا الآن", font=font("kufi", 50, 900),
+    d.text((SW / 2 * s, yb * s), STORY.get("cta", "نسعد بإرشادك.. راسلنا الآن"), font=font("kufi", 50, 900),
            fill=rgb(C["gold"]), anchor="mm", direction="rtl", language="ar")
     num = kit.CONTACT["whatsapp"]
     fnum, flab = font("latin", 40), font("almarai-xb", 36)

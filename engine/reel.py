@@ -3898,6 +3898,482 @@ class DynBoard:
             _overlay_draw(frame, (pp[0] - 22, pp[1] - 22, pp[0] + 26, pp[1] + 30), fp)
 
 
+def _smooth(u):
+    u = clamp(u)
+    return u * u * (3 - 2 * u)
+
+
+def sprite_sheetpage(sh, w, h):
+    """batch-10: one page of the `peel` stack, in three layers so its marks can animate after
+    it is uncovered: paper (with tag, title, margin guides), the per-line boxes (highlight
+    rectangles / tick and label positions) and the text on top."""
+    paper = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(paper)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 18, fill=rgb(sh.get("paper", "#FFFDF8")))
+    # faint ruled lines (a real thesis page), quiet enough to sit behind text
+    for yy in range(sh.get("y0", 236) + 34, h - 30, 92):
+        d.line([(46, yy), (w - 46, yy)], fill=(232, 224, 238, 255), width=2)
+    if sh.get("guides"):
+        for gx in (54, w - 54):
+            for yy in range(24, h - 24, 22):
+                d.line([(gx, yy), (gx, yy + 11)], fill=rgb(C["pink"])[:3] + (200,), width=3)
+        for gy in (30, h - 30):
+            for xx in range(24, w - 24, 22):
+                d.line([(xx, gy), (xx + 11, gy)], fill=rgb(C["pink"])[:3] + (200,), width=3)
+    text = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    lines = []
+    if sh.get("tag"):
+        tg = sprite_pill(sh["tag"], 26, bg=sh.get("tag_bg", C["purple"]), padx=26)
+        paper.alpha_composite(tg, (w - 40 - tg.width + 6, 22))
+    if sh.get("title"):
+        ts = sprite_text(sh["title"], "kufi", sh.get("title_size", 40), 900, sh.get("title_color", C["plum"]), shadow=False)
+        text.alpha_composite(ts, (w - 56 - ts.width + 40, sh.get("title_y", 128) - ts.height // 2))
+    if sh.get("cta"):
+        lg = sprite_logo(sh.get("logo_w", 150))
+        text.alpha_composite(lg, ((w - lg.width) // 2, 40))
+        yy = 40 + lg.height + 10
+        for ln in sh.get("lines", []):
+            s_ = sprite_text(ln["text"], ln.get("font", "kufi"), ln.get("size", 44), ln.get("wght", 900),
+                             ln.get("color", C["plum"]), shadow=False)
+            text.alpha_composite(s_, ((w - s_.width) // 2, yy - 40))
+            yy += ln.get("gap", 70)
+        if sh.get("chips"):
+            sprs = [sprite_pill(c_, 28, bg=col, padx=28) for c_, col in zip(sh["chips"], [C["purple"], C["magenta"], C["orange"], C["pink"]])]
+            tot = sum(s_.width for s_ in sprs) - 10 * (len(sprs) - 1)
+            xx = (w + tot) // 2
+            for s_ in sprs:
+                xx -= s_.width
+                text.alpha_composite(s_, (xx, yy - 18))
+                xx += 10
+            yy += 96
+        wa = sprite_whatsapp(sh.get("wa_scale", 0.84))
+        text.alpha_composite(wa, ((w - wa.width) // 2, yy - 6))
+        return paper, text, lines
+    y = sh.get("y0", 236)
+    for ln in sh.get("lines", []):
+        s_ = sprite_text(ln["text"], ln.get("font", "almarai-xb"), ln.get("size", 35), None,
+                         ln.get("color", C["ink"]), shadow=False)
+        right = w - 64 - (54 if ln.get("tick") else 0)
+        x0 = right - (s_.width - 80)
+        text.alpha_composite(s_, (int(x0 - 40), int(y - s_.height / 2)))
+        info = dict(ln, box=(x0 - 12, y - 26, right + 12, y + 28), y=y, right=w - 64)
+        if ln.get("label"):
+            lb = sprite_pill(ln["label"], 25, bg=ln.get("hl_col", C["pink"]), padx=18)
+            info["label_spr"] = lb
+        if ln.get("src"):
+            info["src_spr"] = sprite_pill(ln["src"], 22, fname="latin", bg=ln.get("hl_col", C["pink"]), padx=14)
+        lines.append(info)
+        y += ln.get("gap", 92)
+    return paper, text, lines
+
+
+class DynPeel:
+    """batch-10 `peel`: a stack of pages whose top page is peeled back live, corner first, to
+    uncover the layer beneath — a true page fold, not a fade: the corner travels across the
+    sheet, the fold line is the perpendicular bisector of corner→fingertip, the folded flap
+    is the page's own back (mirrored ghost of its print, creased dark at the fold) laid over
+    the front, it throws a soft shadow onto the page below, and the uncovered page gets a
+    contact shadow along the fold. `peels` [[t, dur, corner], ...] with corner bl/br/tl/tr;
+    `teases` [[t, amount, dur]] lift a corner and let it drop back (the hook's "look
+    underneath" beat). Once uncovered, each page's marks play in: highlighter strokes sweep
+    across a line (RTL), source numbers pop, labels slide in, green ticks draw on."""
+
+    def __init__(self, e):
+        self.e = e
+        self.w, self.h = int(e.get("w", 820)), int(e.get("h", 660))
+        self.x0, self.y0 = int(e["x"] - self.w / 2), int(e["y"] - self.h / 2)
+        self.pages = [sprite_sheetpage(sh, self.w, self.h) for sh in e["sheets"]]
+        self.peels = e.get("peels", [])
+        self.teases = e.get("teases", [])
+        self._cache = {}
+        yy, xx = np.mgrid[0:RH, 0:RW].astype(np.float32)
+        self.xx, self.yy = xx, yy
+        # shadow card under the stack
+        sh = Image.new("RGBA", (self.w + 120, self.h + 120), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([60, 74, self.w + 60, self.h + 74], 22, fill=(10, 0, 20, 150))
+        self.shadow = sh.filter(ImageFilter.GaussianBlur(24))
+        # peeled pages drop into a discard pile below the stack: the page's back only (its print
+        # shows through mirrored and faint, never readable) -- imagery for the lower third
+        self.pile = []
+        if e.get("pile"):
+            k = e.get("pile_scale", 0.5)
+            pw, ph = int(self.w * k), int(self.h * k)
+            for i, (pt0, pdur, *rest) in enumerate(self.peels):
+                pg = Image.new("RGBA", (pw + 40, ph + 40), (0, 0, 0, 0))
+                sdw = Image.new("L", pg.size, 0)
+                ImageDraw.Draw(sdw).rounded_rectangle([24, 30, pw + 24, ph + 30], 12, fill=150)
+                pg.paste((10, 0, 20, 255), (0, 0), sdw.filter(ImageFilter.GaussianBlur(10)))
+                bk = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+                ImageDraw.Draw(bk).rounded_rectangle([0, 0, pw - 1, ph - 1], 12, fill=(244, 238, 249, 255))
+                ghost = self.pages[i][0].copy()
+                ghost.alpha_composite(self.pages[i][1])
+                ghost = _mul_alpha(ghost.transpose(Image.FLIP_LEFT_RIGHT).resize((pw, ph), Image.BILINEAR), 0.09)
+                bk.alpha_composite(ghost)
+                pg.alpha_composite(bk, (20, 20))
+                slot = e["pile"][i % len(e["pile"])]
+                self.pile.append(dict(t=pt0 + pdur * 0.78, spr=pg, x=slot[0], y=slot[1], rot=slot[2]))
+
+    def times(self):
+        out = [(p[0] + 0.05, "peel") for p in self.peels]
+        out += [(tz[0], "flick") for tz in self.teases]
+        for i in range(1, len(self.pages)):
+            r = self.reveal_t(i)
+            for j, ln in enumerate(self.pages[i][2]):
+                if ln.get("tick"):
+                    out.append((r + 0.35 + j * 0.28 + 0.1, "tick"))
+                elif ln.get("hl"):
+                    out.append((r + 0.35 + j * 0.28, "pen"))
+        return out
+
+    def reveal_t(self, i):
+        if i == 0:
+            return self.e.get("t", 0)
+        p = self.peels[i - 1]
+        return p[0] + p[1] * 0.55
+
+    def page_img(self, i, t):
+        """Page i with its marks animated relative to the moment it was uncovered."""
+        paper, text, lines = self.pages[i]
+        lt = t - self.reveal_t(i) - 0.35
+        done = lt > 0.28 * len(lines) + 0.8
+        key = (i, "done" if done else round(lt, 3))
+        if key in self._cache:
+            return self._cache[key]
+        img = paper.copy()
+        d = ImageDraw.Draw(img)
+        top = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
+        for j, ln in enumerate(lines):
+            q = clamp((lt - j * 0.28) / 0.4) if not done else 1.0
+            if q <= 0:
+                continue
+            x0, y0, x1, y1 = ln["box"]
+            if ln.get("hl"):
+                xa = x1 - (x1 - x0) * ease_out_cubic(q)
+                d.rounded_rectangle([xa, y0, x1, y1], 8, fill=rgb(ln["hl"]))
+            if ln.get("tick"):
+                cx, cy, r = ln["right"] - 18, ln["y"], 20
+                qq = ease_out_back(q)
+                rr = r * qq
+                td = ImageDraw.Draw(top)
+                td.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=rgb(C["green"]))
+                if q > 0.4:
+                    u = clamp((q - 0.4) / 0.6)
+                    pts = [(cx - 9, cy + 1), (cx - 2, cy + 8), (cx + 10, cy - 7)]
+                    seg = pts[:2] if u < 0.45 else pts
+                    if u < 0.45:
+                        k = u / 0.45
+                        seg = [pts[0], (pts[0][0] + (pts[1][0] - pts[0][0]) * k, pts[0][1] + (pts[1][1] - pts[0][1]) * k)]
+                    else:
+                        k = (u - 0.45) / 0.55
+                        seg = [pts[0], pts[1], (pts[1][0] + (pts[2][0] - pts[1][0]) * k, pts[1][1] + (pts[2][1] - pts[1][1]) * k)]
+                    td.line(seg, fill=(255, 255, 255, 255), width=5, joint="curve")
+            if ln.get("wave"):
+                xa = x1 - (x1 - x0) * ease_out_cubic(q)
+                pts = [(xx, y1 + 2 + 4 * math.sin(xx * 0.45)) for xx in np.arange(x1, xa, -3)]
+                if len(pts) > 1:
+                    d.line(pts, fill=rgb(C["pink"]), width=3)
+            if "src_spr" in ln:
+                s_ = ln["src_spr"]
+                sc = ease_out_back(clamp((q - 0.3) / 0.7))
+                if sc > 0.05:
+                    s2 = s_.resize((max(1, int(s_.width * sc)), max(1, int(s_.height * sc))), Image.BILINEAR)
+                    top.alpha_composite(s2, (int(ln["box"][0] - 14 - s_.width / 2 - s2.width / 2),
+                                             int(ln["y"] - s2.height / 2)))
+            if "label_spr" in ln:
+                s_ = ln["label_spr"]
+                u = ease_out_cubic(clamp((q - 0.4) / 0.6))
+                if u > 0.02:
+                    lx = 40 + (1 - u) * 60
+                    top.alpha_composite(_mul_alpha(s_, u), (int(lx), int(ln["y"] - s_.height / 2)))
+        img.alpha_composite(text)
+        img.alpha_composite(top)
+        if len(self._cache) > 64:
+            self._cache.clear()
+        self._cache[key] = img
+        return img
+
+    def _peel_state(self, t):
+        """(index of the page on top, fold progress 0..1 or None, corner)."""
+        top = 0
+        for i, (t0, dur, *rest) in enumerate(self.peels):
+            if t >= t0 + dur:
+                top = i + 1
+            elif t >= t0:
+                u = (t - t0) / dur
+                u = u * u * (3 - 2 * u)
+                return i, 0.02 + u * 0.98, rest[0] if rest else "bl"
+        for t0, amt, dur in self.teases:
+            if t0 <= t < t0 + dur:
+                u = (t - t0) / dur
+                return top, amt * math.sin(math.pi * u) ** 1.2, "bl"
+        return top, None, None
+
+    def draw(self, frame, t):
+        e = self.e
+        if t < e.get("t", 0):
+            return
+        a = clamp((t - e.get("t", 0)) / 0.25)
+        for pl in self.pile:
+            q = (t - pl["t"]) / 0.55
+            if q <= 0:
+                continue
+            u = ease_out_back(clamp(q), 1.2)
+            y = e["y"] + (pl["y"] - e["y"]) * u
+            x = e["x"] + (pl["x"] - e["x"]) * u
+            rot = pl["rot"] * u + (1 - clamp(q)) * 40 * (1 if pl["rot"] > 0 else -1)
+            place(frame, pl["spr"].rotate(-rot, resample=Image.BICUBIC, expand=True), x, y, clamp(q * 3))
+        top, p, corner = self._peel_state(t)
+        n_left = len(self.pages) - top
+        frame.alpha_composite(_mul_alpha(self.shadow, a), (self.x0 - 60, self.y0 - 60))
+        # paper edges of the pages still waiting underneath (a real stack)
+        for k in range(min(n_left - 1, 3), 0, -1):
+            edge = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
+            ImageDraw.Draw(edge).rounded_rectangle([0, 0, self.w - 1, self.h - 1], 18,
+                                                   fill=(236 - 14 * k, 228 - 14 * k, 240 - 12 * k, 255))
+            frame.alpha_composite(_mul_alpha(edge, a), (self.x0 + 7 * k, self.y0 + 8 * k))
+        if p is None:
+            frame.alpha_composite(_mul_alpha(self.page_img(top, t), a), (self.x0, self.y0))
+            return
+        under = self.page_img(top + 1, t) if top + 1 < len(self.pages) else None
+        front = self.page_img(top, t)
+        x0, y0, w, h = self.x0, self.y0, self.w, self.h
+        cs = {"bl": ((x0, y0 + h), (x0 + w, y0)), "br": ((x0 + w, y0 + h), (x0, y0)),
+              "tl": ((x0, y0), (x0 + w, y0 + h)), "tr": ((x0 + w, y0), (x0, y0 + h))}[corner]
+        c = np.array(cs[0], dtype=np.float32)
+        far = np.array(cs[1], dtype=np.float32)
+        diag = float(np.linalg.norm(far - c))
+        n = (far - c) / diag
+        dist_q = p * diag * 2.25
+        m = c + n * dist_q / 2
+        mdotn = float(m @ n)
+        # signed distance of every pixel from the fold line (+ = side that stays put)
+        sd = self.xx * n[0] + self.yy * n[1] - mdotn
+        if under is not None:
+            frame.alpha_composite(under, (x0, y0))
+            # contact shadow on the uncovered page, just beyond the fold
+            cs_a = (np.exp(-np.clip(-sd, 0, None) / 46.0) * (sd < 0) * 120).astype("uint8")
+            sha = Image.new("RGBA", (RW, RH), (24, 4, 34, 0))
+            ul = Image.new("L", (RW, RH), 0)
+            ul.paste(under.getchannel("A"), (x0, y0))
+            sha.putalpha(Image.fromarray(np.minimum(cs_a, np.asarray(ul))))
+            frame.alpha_composite(sha)
+        # front page, cut at the fold
+        layer = Image.new("RGBA", (RW, RH), (0, 0, 0, 0))
+        layer.paste(front, (x0, y0))
+        keep = (sd >= 0)
+        la = np.asarray(layer.getchannel("A"))
+        layer.putalpha(Image.fromarray((la * keep).astype("uint8")))
+        frame.alpha_composite(layer)
+        # the flap: the page's back, reflected across the fold
+        back = Image.new("RGBA", (RW, RH), (0, 0, 0, 0))
+        bk = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        ImageDraw.Draw(bk).rounded_rectangle([0, 0, w - 1, h - 1], 18, fill=(246, 240, 250, 255))
+        ghost = _mul_alpha(front, 0.10)
+        bk.alpha_composite(ghost)
+        back.paste(bk, (x0, y0))
+        A = (1 - 2 * n[0] * n[0], -2 * n[0] * n[1], 2 * mdotn * n[0],
+             -2 * n[0] * n[1], 1 - 2 * n[1] * n[1], 2 * mdotn * n[1])
+        flap = back.transform((RW, RH), Image.AFFINE, A, resample=Image.BILINEAR)
+        fa = np.asarray(flap.getchannel("A")).astype(np.float32) * (sd > 0)
+        fade = 1.0 - clamp((p - 0.82) / 0.18)
+        fa *= fade
+        # soft shadow the lifted flap throws onto the page below it
+        shm = Image.fromarray((fa * 0.45).astype("uint8")).filter(ImageFilter.GaussianBlur(16))
+        shl = Image.new("RGBA", (RW, RH), (20, 2, 30, 0))
+        shl.putalpha(shm)
+        frame.alpha_composite(shl, (int(-n[0] * 10), int(-n[1] * 10 + 8)))
+        # crease shading: darker right at the fold, brightening towards the flap's tip
+        shade = 0.80 + 0.20 * np.clip(sd / 140.0, 0, 1)
+        arr = np.asarray(flap).astype(np.float32)
+        arr[..., :3] *= shade[..., None]
+        arr[..., 3] = fa
+        frame.alpha_composite(Image.fromarray(arr.clip(0, 255).astype("uint8"), "RGBA"))
+
+
+def sprite_block(text, w, h, col, num=None, bad=False):
+    """batch-10: one slab of the `stack` tower — a brand-coloured block with a visible
+    thickness (darker underside), a number disc and its label; a 'bad' block is grey-violet
+    with a red cross badge."""
+    dep = 16
+    img = Image.new("RGBA", (w * SS, (h + dep) * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    base = rgb("#8F7F9C") if bad else rgb(col)
+    dark = tuple(int(v * 0.62) for v in base[:3]) + (255,)
+    d.rounded_rectangle([0, dep * SS, w * SS - 1, (h + dep) * SS - 1], 18 * SS, fill=dark)
+    face = Image.new("L", img.size, 0)
+    ImageDraw.Draw(face).rounded_rectangle([0, 0, w * SS - 1, h * SS - 1], 18 * SS, fill=255)
+    stops = ["#9C8CA8", "#7E6E8C"] if bad else [col, _shade(col, 0.82)]
+    g = linear_gradient(img.size, stops, 0)
+    img.paste(g, (0, 0), face)
+    d = ImageDraw.Draw(img)
+    d.line([(24 * SS, 7 * SS), (w * SS - 24 * SS, 7 * SS)], fill=(255, 255, 255, 90), width=3 * SS)
+    cx, cy = (w - h / 2) * SS, h / 2 * SS
+    r = (h / 2 - 14) * SS
+    if bad:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgb("#E0315B"))
+        k = r * 0.45
+        d.line([(cx - k, cy - k), (cx + k, cy + k)], fill="#FFFFFF", width=6 * SS)
+        d.line([(cx - k, cy + k), (cx + k, cy - k)], fill="#FFFFFF", width=6 * SS)
+    elif num:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255, 255))
+        d.text((cx, cy + 2 * SS), num, font=font("latin", 30), fill=rgb(col), anchor="mm")
+    f, _ = _fit_font(text, "kufi", 42, (w - h - 50), 900)
+    d.text((cx - r - 22 * SS, cy), text, font=f, fill="#FFFFFF", anchor="rm", **_kw(text))
+    return _finish(img)
+
+
+def _shade(col, k):
+    r, g, b, _ = rgb(col)
+    return "#%02X%02X%02X" % (int(r * k), int(g * k), int(b * k))
+
+
+class DynStack:
+    """batch-10 `stack`: a tower built under gravity. Each block falls in from above the frame
+    (accelerating, y ~ t²), lands with a squash-and-stretch and a damped rebound while the
+    blocks under it compress for a beat; widths taper so the tower reads as a pyramid. A
+    `bad` block lands crooked and offset, wobbles with a growing rock, then tips over its
+    edge and tumbles away under gravity (fading as it leaves the safe zone) while the tower
+    shudders. A `crown` (the WhatsApp pill) can drop onto the top as the final piece.
+    Blocks: {"text", "color", "num", "t", "bad", "side"}; `base` = y of the tower's foot."""
+
+    def __init__(self, e):
+        self.e = e
+        self.bh = e.get("bh", 84)
+        w0, dw = e.get("w0", 880), e.get("dw", 50)
+        self.blocks = []
+        k = 0
+        for b in e["blocks"]:
+            if b.get("crown"):
+                spr = sprite_whatsapp(b.get("scale", 0.9))
+                slot = k
+                self.blocks.append(dict(b, spr=spr, slot=slot, w=spr.width))
+                continue
+            w = w0 - dw * k
+            spr = sprite_block(b["text"], int(w if not b.get("bad") else e.get("bad_w", 560)), self.bh,
+                               b.get("color", C["purple"]), b.get("num"), b.get("bad", False))
+            self.blocks.append(dict(b, spr=spr, slot=k, w=w))
+            if not b.get("bad"):
+                k += 1
+        self.fall = e.get("fall", 0.42)
+
+    def times(self):
+        out = []
+        for b in self.blocks:
+            out.append((b["t"] + self.fall - 0.02, "block"))
+            if b.get("bad"):
+                out.append((b["t"] + self.fall + 1.0, "topple"))
+        return out
+
+    def _rest_y(self, slot, crown=False, spr=None):
+        y = self.e["base"] - slot * self.bh
+        if crown:
+            return y - spr.height / 2 + 14
+        return y - self.bh / 2 - 8
+
+    def _ground(self):
+        """A stage floor in perspective under the tower: plum floor running to the bottom edge
+        with converging grid lines and a ring-gradient lip — imagery, so it may bleed."""
+        if getattr(self, "_g", None) is None:
+            e = self.e
+            x, by = e.get("x", 540), e["base"] + 6
+            lay = Image.new("RGBA", (RW, RH), (0, 0, 0, 0))
+            d = ImageDraw.Draw(lay)
+            hw = e.get("w0", 880) / 2 + 60
+            d.polygon([(x - hw, by), (x + hw, by), (RW + 260, RH), (-260, RH)], fill=(36, 9, 47, 150))
+            vx, vy = x, by - 900          # vanishing point above the tower
+            for k in range(-9, 10):
+                xb = x + k * 150
+                xt = vx + (xb - vx) * (1 - 0) * (by - vy) / (RH - vy)
+                d.line([(xt, by), (xb, RH)], fill=(255, 255, 255, 46), width=3)
+            yy = by
+            step = 26
+            while yy < RH:
+                d.line([(0, yy), (RW, yy)], fill=(255, 255, 255, 34), width=2)
+                step *= 1.22
+                yy += step
+            lip = linear_gradient((int(2 * hw), 10), RING, 0)
+            lay.alpha_composite(lip, (int(x - hw), int(by - 4)))
+            self._g = lay
+        return self._g
+
+    def draw(self, frame, t):
+        e = self.e
+        x = e.get("x", 540)
+        if e.get("ground"):
+            frame.alpha_composite(_mul_alpha(self._ground(), clamp((t - e.get("t", 0)) / 0.3)))
+        if e.get("ghost"):               # blueprint: dashed outlines of the slots still to be filled
+            d = ImageDraw.Draw(frame)
+            for b in self.blocks:
+                if b.get("bad") or b.get("crown") or t >= b["t"] + self.fall:
+                    continue
+                w = b["w"]
+                yc = self._rest_y(b["slot"])
+                x0, x1, y0, y1 = x - w / 2, x + w / 2, yc - self.bh / 2, yc + self.bh / 2
+                col = (255, 255, 255, 120)
+                for xx in np.arange(x0, x1, 26):
+                    d.line([(xx, y0), (min(xx + 13, x1), y0)], fill=col, width=3)
+                for yy in np.arange(y0, y1, 22):
+                    d.line([(x0, yy), (x0, min(yy + 11, y1))], fill=col, width=3)
+                    d.line([(x1, yy), (x1, min(yy + 11, y1))], fill=col, width=3)
+        # compression of the whole tower when something lands on it
+        comp = 0.0
+        for b in self.blocks:
+            q = t - (b["t"] + self.fall)
+            if 0 <= q < 0.5:
+                comp += 7 * math.exp(-q * 9) * math.cos(q * 30)
+        for b in self.blocks:
+            t0 = b["t"]
+            if t < t0:
+                continue
+            spr = b["spr"]
+            crown = b.get("crown", False)
+            ry = self._rest_y(b["slot"], crown, spr)
+            q = t - t0
+            sx, sy, rot, dx, al = 1.0, 1.0, 0.0, 0.0, 1.0
+            if q < self.fall:
+                u = q / self.fall
+                y = -260 + (ry + 260) * u * u
+                sy = 1.0 + 0.10 * u            # stretched while falling fast
+                sx = 1.0 - 0.05 * u
+            else:
+                y = ry
+                ql = q - self.fall
+                if ql < 0.45:                    # squash then damped rebound
+                    k = math.exp(-ql * 8) * math.cos(ql * 26)
+                    sy = 1.0 - 0.16 * k
+                    sx = 1.0 + 0.10 * k
+                if b.get("bad"):
+                    side = -1 if b.get("side", "left") == "left" else 1
+                    dx = side * b.get("off", 110)
+                    lean = b.get("lean", 7) * side
+                    tw = ql - 0.35
+                    if tw < 0:
+                        rot = lean * ql / 0.35
+                    elif tw < 0.65:              # rocking that grows
+                        rot = lean + side * 7 * math.sin(tw * 22) * (tw / 0.65)
+                    else:                        # tip over the edge and tumble away
+                        tf = tw - 0.65
+                        rot = lean + side * (110 * tf + 260 * tf * tf)
+                        dx += side * (260 * tf + 220 * tf * tf)
+                        y += 900 * tf * tf - 60 * tf
+                        al = clamp(1 - (y - 1080) / 160) * clamp(1 - (abs(x + dx - 540) - 330) / 160)
+                        if al <= 0:
+                            continue
+                    y += -comp * 0.3
+            if not b.get("bad") and q >= self.fall:
+                below = sum(1 for o in self.blocks if not o.get("bad") and not o.get("crown")
+                            and o["slot"] <= b["slot"] and t >= o["t"] + self.fall)
+                y += comp * (b["slot"] + 1) / max(below, 1) * 0.6
+            s2 = spr
+            if abs(sx - 1) > 0.004 or abs(sy - 1) > 0.004:
+                s2 = spr.resize((max(1, int(spr.width * sx)), max(1, int(spr.height * sy))), Image.BILINEAR)
+            if abs(rot) > 0.05:
+                s2 = s2.rotate(-rot, resample=Image.BICUBIC, expand=True)
+            # anchor squash at the block's foot
+            yy = y + (spr.height - spr.height * sy) / 2 if q >= self.fall else y
+            place(frame, s2, x + dx, yy, al)
+
+
 def _mul_rgb(img, f):
     arr = np.asarray(img, dtype=np.float32).copy()
     arr[..., :3] *= f
@@ -3912,7 +4388,8 @@ DYNAMIC = {"path": DynPath, "chart": DynChart, "typewriter": DynTypewriter, "sca
            "book": DynBook, "flap": DynFlap,
            "odometer": DynOdometer, "ledger": DynLedger, "flight": DynFlight, "formcard": DynFormCard,
            "bell": DynBell, "target": DynTarget,
-           "seam": DynSeam, "board": DynBoard}
+           "seam": DynSeam, "board": DynBoard,
+           "peel": DynPeel, "stack": DynStack}
 
 
 # ------------------------------------------------------------------ animation
@@ -4121,7 +4598,8 @@ class Reel:
                 elif e.get("anim") == "iris":
                     self.sfx.append((t0, "whoosh"))
                 elif e["type"] in ("phone", "proof", "snap", "hourglass", "checklist", "morph", "deck", "book", "flap",
-                                   "odometer", "ledger", "flight", "formcard", "bell", "target", "seam", "board"):   # batch-04/05: scene-local (time, sfx) pairs
+                                   "odometer", "ledger", "flight", "formcard", "bell", "target", "seam", "board",
+                                   "peel", "stack"):   # batch-04/05: scene-local (time, sfx) pairs
                     self.sfx += [(sc["start"] + tt, kd) for tt, kd in DYNAMIC[e["type"]](e).times()]
                 if e.get("anim") == "glitch":     # batch-09
                     self.sfx += [(sc["start"] + b, "glitch") for b in [e.get("t", 0)] + list(e.get("bursts", []))]
@@ -4303,6 +4781,10 @@ MOODS = {
     "split": [[130.81, 155.56, 196.0], [103.83, 130.81, 155.56], [155.56, 196.0, 233.08], [98.0, 123.47, 146.83]],
     # batch-09 — Bb minor, investigative: Bbm - Gb - Db - F (clues pinned and connected)
     "board": [[116.54, 138.59, 174.61], [92.5, 116.54, 138.59], [138.59, 174.61, 207.65], [87.31, 110.0, 130.81]],
+    # batch-10 — A major, layered and curious: A - F#m - D - E (pages lifted one by one)
+    "layers": [[220.0, 277.18, 329.63], [185.0, 220.0, 277.18], [146.83, 185.0, 220.0], [164.81, 207.65, 246.94]],
+    # batch-10 — G minor, building and determined: Gm - Eb - Bb - F (a tower rising block by block)
+    "tower": [[98.0, 116.54, 146.83], [77.78, 98.0, 116.54], [116.54, 146.83, 174.61], [87.31, 110.0, 130.81]],
     "lift": [[196.0, 246.94, 293.66], [146.83, 185.0, 220.0], [164.81, 196.0, 246.94], [130.81, 164.81, 196.0]],
 }
 
@@ -4512,6 +4994,31 @@ def _sfx(out, sr, kind, t0):
             sig[i] = buf[i % period]
             buf[i % period] = 0.497 * (buf[i % period] + buf[(i + 1) % period])
         sig *= 0.16
+    elif kind == "peel":     # batch-10: a page peeled back — a rising band of paper swish plus crinkle ticks
+        ln = min(int(0.7 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        nz = rng.standard_normal(ln)
+        lo = np.convolve(nz, np.ones(6) / 6, mode="same")
+        hi = nz - np.convolve(nz, np.ones(40) / 40, mode="same")
+        env = np.sin(np.pi * np.minimum(pt / 0.62, 1)) ** 1.5
+        sig = 0.10 * env * (lo * (1 - pt / 0.7) + hi * (pt / 0.7))
+        for k in range(6):
+            c0 = int(rng.uniform(0.05, 0.55) * sr)
+            if c0 < ln - 200:
+                sig[c0:c0 + 200] += 0.05 * np.exp(-np.arange(200) / 30) * rng.standard_normal(200)
+    elif kind == "block":    # batch-10: a solid block lands on the tower — woody knock with a low body
+        ln = min(int(0.35 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = 0.30 * np.exp(-pt * 22) * np.sin(2 * np.pi * (95 + 60 * np.exp(-pt * 40)) * pt)
+        sig += 0.12 * np.exp(-pt * 60) * np.sin(2 * np.pi * 820 * pt) + 0.05 * np.exp(-pt * 90) * rng.standard_normal(ln)
+    elif kind == "topple":   # batch-10: a wrong block tips and tumbles away — a falling whistle and a far thud
+        ln = min(int(0.9 * sr), n - p0)
+        pt = np.arange(ln) / sr
+        sig = 0.06 * np.exp(-pt * 3) * np.sin(2 * np.pi * (900 * np.exp(-pt * 2.2)) * pt)
+        t2 = int(0.62 * sr)
+        if t2 < ln:
+            q = pt[: ln - t2]
+            sig[t2:] += 0.22 * np.exp(-q * 14) * np.sin(2 * np.pi * (70 + 40 * np.exp(-q * 30)) * q)
     else:
         return
     ln = min(len(sig), n - p0)

@@ -1974,3 +1974,215 @@ TEMPLATES = {
     "route_timeline": route_timeline,
     "laptop_class": laptop_class,
 }
+
+
+# ------------------------------------------------------------------ batch-10
+def venn_methods(p):
+    """Dark: one giant two-circle Venn is the focal point — the right circle in the ring
+    gradient (quantitative), the left in warm orange (qualitative), and the lens where they
+    overlap glows magenta (mixed); each circle names its tools in short lines, a highlighter
+    rule under it says what decides (choosing the research method)."""
+    from PIL import Image, ImageDraw, ImageFilter
+    from kit import s as sc, rgb, linear_gradient
+    c = Canvas(C["night"])
+    c.gradient_bg([C["night"], "#2E0D3D", C["plum"]], angle=100)
+    c.glow(700, 700, 420, C["purple"], 120)
+    c.glow(330, 760, 360, C["orange"], 70)
+    c.dots(70, 300, 6, 3, gap=24, color="#FFFFFF", alpha=70)
+    c.plus(1030, 1080, color="#FFFFFF")
+    c.plus(46, 1110, color="#FFFFFF")
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 76, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=90, color="#000000"))
+    c.text((W - 66, 146), p["title2"], font("kufi", 76, 900), gradient=list(reversed(WARM)), angle=0, anchor="ra")
+    cy, r = 690, 312
+    cxr, cxl = 712, 368
+    # translucent discs
+    for cx, col, a in ((cxl, C["orange"], 60), (cxr, C["purple"], 80)):
+        lay = Image.new("RGBA", c.im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(lay).ellipse([sc(cx - r), sc(cy - r), sc(cx + r), sc(cy + r)], fill=rgb(col)[:3] + (a,))
+        c.im = Image.alpha_composite(c.im, lay)
+    # the overlap lens, glowing magenta
+    m1 = Image.new("L", c.im.size, 0)
+    ImageDraw.Draw(m1).ellipse([sc(cxl - r), sc(cy - r), sc(cxl + r), sc(cy + r)], fill=255)
+    m2 = Image.new("L", c.im.size, 0)
+    ImageDraw.Draw(m2).ellipse([sc(cxr - r), sc(cy - r), sc(cxr + r), sc(cy + r)], fill=255)
+    from PIL import ImageChops
+    lens = ImageChops.multiply(m1, m2)
+    c.paste_masked(c.grad_for(lens, [C["magenta"], C["pink"]], 90), lens.point(lambda v: int(v * 0.85)))
+    c.ring(cxr, cy, r, 12, stops=RING, angle=60)
+    c.ring(cxl, cy, r, 12, stops=[C["yellow"], C["orange"], C["pink"]], angle=120)
+    # labels
+    tf, itf, smf = font("kufi", 46, 900), font("almarai-xb", 27), font("almarai-bold", 24)
+    for cx, (lab, sub, items) in ((cxr + 120, p["right"]), (cxl - 120, p["left"])):
+        c.text((cx, cy - 190), lab, tf, fill="#FFFFFF", anchor="mm")
+        c.text((cx, cy - 132), sub, smf, fill="#F1E3F7", anchor="mm")
+        for k, it in enumerate(items):
+            yy = cy - 50 + k * 76
+            w_, _ = measure(it, itf)
+            c.shape("round", [cx - w_ / 2 - 18, yy - 26, cx + w_ / 2 + 18, yy + 26], fill=(255, 255, 255, 34), radius=26)
+            c.text((cx, yy), it, itf, fill="#FFFFFF", anchor="mm")
+    mid = (cxl + cxr) / 2
+    lab, sub = p["mid"]
+    c.text((mid, cy - 18), lab, font("kufi", 36, 900), fill="#FFFFFF", anchor="mm",
+           shadow=dict(offset=(0, 4), blur=8, alpha=90, color="#3A0030"))
+    for k, ln in enumerate(sub.split("\n")):
+        c.text((mid, cy + 40 + k * 36), ln, font("almarai-xb", 25), fill="#FFF3F8", anchor="mm")
+    # the deciding rule
+    lf = font("kufi", 36, 900)
+    lw_, _ = measure(p["line"], lf)
+    c.shape("round", [W / 2 - lw_ / 2 - 40, 1060, W / 2 + lw_ / 2 + 40, 1136], gradient=[C["orange"], C["pink"], C["magenta"]],
+            angle=0, radius=38, shadow=dict(offset=(0, 12), blur=22, alpha=90, color="#000000"))
+    c.text((W / 2, 1097), p["line"], lf, fill="#FFFFFF", anchor="mm")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def _keycap(c, cx, cy, w, h, label, top, side, ink="#FFFFFF", f=None, strike=False, depth=16):
+    c.shape("round", [cx - w / 2, cy - h / 2 + depth, cx + w / 2, cy + h / 2 + depth], fill=side, radius=22,
+            shadow=dict(offset=(0, 14), blur=18, alpha=90, color="#14031C"))
+    if isinstance(top, list):
+        c.shape("round", [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], gradient=top, angle=90, radius=22)
+    else:
+        c.shape("round", [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], fill=top, radius=22)
+    c.shape("round", [cx - w / 2 + 14, cy - h / 2 + 10, cx + w / 2 - 14, cy + h / 2 - 16], fill=(255, 255, 255, 30), radius=16)
+    c.text((cx, cy - 3), label, f, fill=ink, anchor="mm")
+    if strike:
+        tw, _ = measure(label, f)
+        c.line([(cx - tw / 2 - 12, cy + 4), (cx + tw / 2 + 12, cy - 8)], "#E0315B", 6)
+
+
+def keycaps(p):
+    """Vivid purple: a mechanical keyboard is the focal point. The top row's keys are dull and
+    struck through (vague verbs); two rows of big glossy ring-gradient keycaps carry the
+    measurable verbs; the wide space bar types a model objective (writing research
+    objectives)."""
+    c = Canvas(C["purple"])
+    c.gradient_bg([C["purple"], C["violet"], C["plum"]], angle=125)
+    c.glow(820, 420, 340, C["pink"], 80)
+    c.glow(200, 1050, 320, C["orange"], 70)
+    c.dots(860, 1080, 6, 3, gap=24, color="#FFFFFF", alpha=80)
+    c.plus(60, 300, color="#FFFFFF")
+    c.logo(150, 112, 150)
+    c.text((W - 66, 36), p["title1"], font("kufi", 76, 900), fill="#FFFFFF", anchor="ra",
+           shadow=dict(offset=(0, 8), blur=18, alpha=90, color="#2A0035"))
+    c.text((W - 66, 146), p["title2"], font("kufi", 76, 900), gradient=[C["yellow"], C["gold"], "#FFFFFF"], angle=0,
+           anchor="ra")
+    # keyboard plate
+    x0, y0, x1, y1 = 70, 330, 1010, 1060
+    c.shape("round", [x0, y0, x1, y1], fill="#2A0B38", radius=46,
+            shadow=dict(offset=(0, 26), blur=40, alpha=120, color="#0D0214"))
+    c.shape("round", [x0 + 14, y0 + 14, x1 - 14, y1 - 14], fill="#371049", radius=36)
+    # vague row
+    tagf = font("almarai-xb", 24)
+    c.text((x1 - 50, y0 + 52), p["bad_tag"], tagf, fill="#D9C2E6", anchor="ra")
+    vf = font("kufi", 36, 800)
+    for k, v in enumerate(p["bad"]):
+        cx = x1 - 160 - k * 250
+        _keycap(c, cx, y0 + 130, 210, 92, v, "#8D7C9A", "#5E4F6B", ink="#EDE4F2", f=vf, strike=True, depth=12)
+    c.text((x1 - 50, y0 + 222), p["good_tag"], tagf, fill="#FFE7A8", anchor="ra")
+    gf = font("kufi", 44, 900)
+    tops = [[C["yellow"], C["orange"]], [C["orange"], C["pink"]], [C["pink"], C["magenta"]]]
+    sides = ["#B4560E", "#A9284F", "#7E1666"]
+    for row in range(2):
+        for k in range(3):
+            v = p["good"][row * 3 + k]
+            cx = x1 - 175 - k * 290 - (20 if row else 0)
+            cy = y0 + 320 + row * 150
+            _keycap(c, cx, cy, 250, 116, v, tops[(k + row) % 3], sides[(k + row) % 3], f=gf)
+    # space bar with a model objective
+    sy = y0 + 625
+    _keycap(c, (x0 + x1) / 2, sy, 800, 100, p["space"], "#FFFFFF", "#C9B6D6", ink=C["plum"], f=font("kufi", 34, 900), depth=14)
+    c.text((W / 2, 1110), p["line"], font("almarai-xb", 30), fill="#FFFFFF", anchor="ma")
+    c.footer(y=1262, dark=True, cta=p["cta"])
+    return c
+
+
+def _person(c, cx, cy, k, col):
+    c.shape("ellipse", [cx - 7 * k, cy - 18 * k, cx + 7 * k, cy - 4 * k], fill=col)
+    c.shape("round", [cx - 11 * k, cy - 1 * k, cx + 11 * k, cy + 18 * k], fill=col, radius=8 * k)
+
+
+def population_lens(p):
+    """Light: a crowd of tiny figures fills a panel (the study population); a big ring-gradient
+    magnifying glass is the focal point — inside it a few figures appear large and in brand
+    colours (the sample drawn from it); three rule cards underneath (population vs sample)."""
+    from PIL import Image, ImageDraw
+    from kit import s as sc
+    c = Canvas(C["paper"])
+    c.gradient_bg(["#FFFFFF", C["paper"], C["mist"]], angle=90)
+    c.glow(820, 560, 360, C["purple"], 45)
+    c.glow(200, 1000, 300, C["orange"], 40)
+    c.plus(1030, 310, color=C["ink"])
+    c.dots(40, 1060, 5, 3, gap=22, color=C["purple"], alpha=90)
+    c.logo(150, 112, 150)
+    c.text((W - 66, 40), p["title1"], font("kufi", 76, 900), fill=C["plum"], anchor="ra")
+    c.text((W - 66, 150), p["title2"], font("kufi", 76, 900), gradient=[C["orange"], C["pink"], C["magenta"]],
+           angle=0, anchor="ra")
+    # population panel
+    px0, py0, px1, py1 = 70, 310, 1010, 830
+    c.shape("round", [px0, py0, px1, py1], fill="#FFFFFF", radius=34,
+            shadow=dict(offset=(0, 18), blur=30, alpha=55, color="#2A0F3A"))
+    c.text((px1 - 34, py0 + 26), p["pop_label"], font("kufi", 32, 900), fill=C["plum"], anchor="ra")
+    c.text((px1 - 34, py0 + 80), p["pop_sub"], font("almarai-bold", 24), fill=C["muted"], anchor="ra")
+    import random
+    rnd = random.Random(7)
+    pts = []
+    for j in range(7):
+        for i in range(19):
+            x = px0 + 52 + i * 48 + (24 if j % 2 else 0)
+            y = py0 + 150 + j * 47
+            if x > px1 - 40:
+                continue
+            pts.append((x + rnd.uniform(-5, 5), y + rnd.uniform(-4, 4)))
+    lx, ly, lr = 380, 585, 162
+    for (x, y) in pts:
+        if (x - lx) ** 2 + (y - ly) ** 2 < (lr + 14) ** 2:
+            continue
+        _person(c, x, y, 0.8, "#CDBFD8")
+    # inside the lens: magnified, coloured sample
+    sub = Canvas((0, 0, 0, 0))
+    sub.shape("ellipse", [lx - lr, ly - lr, lx + lr, ly + lr], fill="#FBF6FF")
+    cols = [C["purple"], C["magenta"], C["pink"], C["orange"], C["violet"]]
+    k = 0
+    for (x, y) in pts:
+        mx, my = lx + (x - lx) * 1.9, ly + (y - ly) * 1.9
+        if (mx - lx) ** 2 + (my - ly) ** 2 < (lr - 18) ** 2:
+            picked = (k % 2 == 0)
+            _person(sub, mx, my, 1.55, cols[k % 5] if picked else "#BBA9C8")
+            k += 1
+    mask = Image.new("L", c.im.size, 0)
+    ImageDraw.Draw(mask).ellipse([sc(lx - lr), sc(ly - lr), sc(lx + lr), sc(ly + lr)], fill=255)
+    c.paste_masked(sub.im, mask)
+    # handle + rim
+    ang = math.radians(42)
+    hx0, hy0 = lx + (lr + 4) * math.cos(ang), ly + (lr + 4) * math.sin(ang)
+    hx1, hy1 = lx + (lr + 150) * math.cos(ang), ly + (lr + 150) * math.sin(ang)
+    c.line([(hx0, hy0), (hx1, hy1)], C["plum"], 34)
+    c.line([(hx0 + 6, hy0 + 6), (hx0 + 40, hy0 + 40)], C["orange"], 34)
+    c.ring(lx, ly, lr + 16, 22, stops=RING, angle=40, shadow=True)
+    # sample callout
+    cx_, cy_ = 800, 690
+    c.shape("round", [cx_ - 190, cy_ - 62, cx_ + 190, cy_ + 62], gradient=[C["purple"], C["magenta"]], angle=0, radius=30,
+            shadow=dict(offset=(0, 12), blur=20, alpha=70, color="#2A0F3A"))
+    c.text((cx_, cy_ - 22), p["sample_label"], font("kufi", 34, 900), fill="#FFFFFF", anchor="mm")
+    c.text((cx_, cy_ + 26), p["sample_sub"], font("almarai-xb", 24), fill="#FBE9F5", anchor="mm")
+    c.line([(cx_ - 190, cy_), (lx + lr + 30, cy_ - 40)], C["magenta"], 4)
+    # rule cards
+    rf, df = font("kufi", 28, 900), font("almarai-bold", 23)
+    cw, gap = 290, 35
+    for i, (t1, t2) in enumerate(p["rules"]):
+        cx = 1010 - cw / 2 - i * (cw + gap)
+        y0 = 885
+        c.shape("round", [cx - cw / 2, y0, cx + cw / 2, y0 + 200], fill="#FFFFFF", radius=26,
+                shadow=dict(offset=(0, 12), blur=22, alpha=45, color="#2A0F3A"))
+        c.shape("round", [cx - cw / 2, y0, cx + cw / 2, y0 + 12], fill=cols[i * 2 % 5], radius=6)
+        c.shape("ellipse", [cx - 24, y0 + 30, cx + 24, y0 + 78], gradient=RING, angle=45 + 30 * i)
+        c.text((cx, y0 + 54), str(i + 1), font("latin", 26), fill="#FFFFFF", anchor="mm")
+        c.text((cx, y0 + 116), t1, rf, fill=C["ink"], anchor="mm")
+        c.text((cx, y0 + 162), t2, df, fill=C["muted"], anchor="mm")
+    c.footer(y=1262, dark=False, cta=p["cta"])
+    return c
+
+
+TEMPLATES.update({"venn_methods": venn_methods, "keycaps": keycaps, "population_lens": population_lens})

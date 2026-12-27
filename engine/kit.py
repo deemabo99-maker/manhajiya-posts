@@ -273,7 +273,7 @@ class Canvas:
         return h
 
     # -- shared footer -----------------------------------------------------
-    def footer(self, y=1236, dark=False, cta="للاستشارة المجانية تواصل معنا"):
+    def footer(self, y=1236, dark=False, cta="نسعد بإرشادك.. تواصل معنا"):
         """WhatsApp pill + social handle. y = vertical centre of the row."""
         ink = "#FFFFFF" if dark else C["ink"]
         sub = "#E9DDF0" if dark else C["muted"]

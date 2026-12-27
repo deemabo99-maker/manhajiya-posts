@@ -59,7 +59,10 @@ BOX_TYPES = {"phone", "proof", "snap",
              # asa daily 24 Dec 2026: the title plate -- the title and all three columns are read
              "titlesplit",
              # asa daily 25 Dec 2026: the search field and the keyword chips -- each is read whole
-             "searchbar", "kwchips"}
+             "searchbar", "kwchips",
+             # batch-10: the peeled page stack (every page carries text) and the block tower --
+             # each declared box holds all of its text
+             "peel", "stack"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 

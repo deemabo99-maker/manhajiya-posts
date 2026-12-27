@@ -1,0 +1,394 @@
+{
+ "title": "ماذا يرى Turnitin؟ — صفحات تُقشَّر",
+ "service": "التدقيق اللغوي وفحص Turnitin والتنسيق",
+ "format": "layers peeled back one by one: a thesis page lies on a stack; in the hook its corner lifts and drops back ('ماذا يرى Turnitin؟'), then the page is peeled off corner-first with a true fold (mirrored back, crease shading, cast shadow) to uncover the similarity report — highlighter strokes sweep across three lines, each labelled with its cause; the next peel (opposite corner) uncovers the fixes, ticked one by one; the next uncovers the language-and-formatting page with dashed margin guides, ticked; the last peel uncovers the CTA page (logo, 'نراجع معك قبل التسليم', three chips, WhatsApp pill) — CTA at the end as the bottom of the stack",
+ "music": {
+  "mood": "layers",
+  "bpm": 92
+ },
+ "fadein": 0.04,
+ "cover": {
+  "scene": 0,
+  "t": 4.6
+ },
+ "scenes": [
+  {
+   "bg": "dark",
+   "dur": 19.8,
+   "glow": "#C2309E",
+   "camera": {
+    "from": 1.0,
+    "to": 1.04,
+    "x": 540,
+    "y": 880
+   },
+   "shake": [
+    {
+     "t": 0.2,
+     "amp": 8,
+     "dur": 0.25
+    },
+    {
+     "t": 15.7,
+     "amp": 14,
+     "dur": 0.4
+    }
+   ],
+   "sfx": [
+    {
+     "t": 16.1,
+     "kind": "ding"
+    }
+   ],
+   "elements": [
+    {
+     "type": "peel",
+     "x": 540,
+     "y": 870,
+     "w": 820,
+     "h": 640,
+     "t": 0,
+     "sheets": [
+      {
+       "tag": "مسودة · الفصل الثاني",
+       "tag_bg": "#9627C4",
+       "title": "الإطار النظري",
+       "lines": [
+        {
+         "text": "التعلّم الذاتي مهارة أساسية،",
+         "color": "#3C3444"
+        },
+        {
+         "text": "وهو أساس التعلّم مدى الحياة،",
+         "color": "#3C3444"
+        },
+        {
+         "text": "ويتطلب تنظيم الوقت والأهداف،",
+         "color": "#3C3444"
+        },
+        {
+         "text": "ويرتبط بالدافعية والثقة.",
+         "color": "#3C3444"
+        }
+       ],
+       "title_y": 142,
+       "y0": 252
+      },
+      {
+       "tag": "تقرير التشابه",
+       "tag_bg": "#E8457E",
+       "title": "الإطار النظري",
+       "lines": [
+        {
+         "text": "التعلّم الذاتي مهارة أساسية،",
+         "hl": "#FFD3E0",
+         "hl_col": "#E8457E",
+         "label": "اقتباس بلا تنصيص"
+        },
+        {
+         "text": "وهو أساس التعلّم مدى الحياة،",
+         "hl": "#FFE2BD",
+         "hl_col": "#F28C28",
+         "label": "مصدر غير موثّق"
+        },
+        {
+         "text": "ويتطلب تنظيم الوقت والأهداف،",
+         "hl": "#EAD5F6",
+         "hl_col": "#9627C4",
+         "label": "صياغة قريبة جداً"
+        },
+        {
+         "text": "ويرتبط بالدافعية والثقة.",
+         "color": "#3C3444"
+        }
+       ],
+       "title_y": 142,
+       "y0": 252
+      },
+      {
+       "tag": "العلاج قبل التسليم",
+       "tag_bg": "#1FAF5A",
+       "title": "كيف تعالجه؟",
+       "lines": [
+        {
+         "text": "النص الحرفي «بين علامتي تنصيص»",
+         "tick": true
+        },
+        {
+         "text": "كل فكرة منقولة (المؤلف، السنة)",
+         "tick": true
+        },
+        {
+         "text": "أعد الصياغة بفهمك لا بتبديل الكلمات",
+         "tick": true
+        },
+        {
+         "text": "كل مرجع في المتن موجود في القائمة",
+         "tick": true
+        }
+       ],
+       "title_y": 142,
+       "y0": 252
+      },
+      {
+       "tag": "اللغة والتنسيق",
+       "tag_bg": "#C2309E",
+       "title": "اللمسة الأخيرة",
+       "guides": true,
+       "lines": [
+        {
+         "text": "تدقيق لغوي وإملائي",
+         "tick": true
+        },
+        {
+         "text": "علامات الترقيم في مكانها",
+         "tick": true
+        },
+        {
+         "text": "العناوين والهوامش وفق دليل جامعتك",
+         "tick": true
+        },
+        {
+         "text": "قائمة المراجع بنمط APA",
+         "tick": true
+        }
+       ],
+       "title_y": 142,
+       "y0": 252
+      },
+      {
+       "cta": true,
+       "logo_w": 150,
+       "lines": [
+        {
+         "text": "نراجع معك قبل التسليم",
+         "size": 46
+        }
+       ],
+       "chips": [
+        "اللغة",
+        "الاقتباس",
+        "التنسيق"
+       ],
+       "wa_scale": 0.86
+      }
+     ],
+     "teases": [
+      [
+       0.55,
+       0.1,
+       0.9
+      ]
+     ],
+     "peels": [
+      [
+       2.1,
+       1.05,
+       "bl"
+      ],
+      [
+       6.5,
+       1.0,
+       "tr"
+      ],
+      [
+       10.7,
+       1.0,
+       "br"
+      ],
+      [
+       14.6,
+       1.05,
+       "tl"
+      ]
+     ],
+     "pile": [
+      [
+       400,
+       1640,
+       -13
+      ],
+      [
+       680,
+       1600,
+       10
+      ],
+      [
+       500,
+       1720,
+       -4
+      ],
+      [
+       620,
+       1560,
+       16
+      ]
+     ]
+    },
+    {
+     "type": "logo",
+     "width": 90,
+     "x": 935,
+     "y": 342,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1
+    },
+    {
+     "type": "text",
+     "text": "قبل أن تسلّم رسالتك..",
+     "font": "kufi",
+     "size": 46,
+     "x": 540,
+     "y": 345,
+     "t": 0,
+     "anim": "fade",
+     "dur": 0.1,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 2.35
+    },
+    {
+     "type": "text",
+     "text": "ماذا يرى Turnitin؟",
+     "font": "kufi",
+     "size": 72,
+     "x": 515,
+     "y": 445,
+     "t": 0,
+     "anim": "slam",
+     "dur": 0.22,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "ring",
+     "out": 2.35
+    },
+    {
+     "type": "text",
+     "text": "التقرير يلوّن التشابه",
+     "font": "kufi",
+     "size": 46,
+     "x": 540,
+     "y": 345,
+     "t": 2.55,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 6.6
+    },
+    {
+     "type": "text",
+     "text": "فاعرف سببه أولاً",
+     "font": "kufi",
+     "size": 72,
+     "x": 515,
+     "y": 445,
+     "t": 2.7,
+     "anim": "slam",
+     "dur": 0.26,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm",
+     "out": 6.6
+    },
+    {
+     "type": "text",
+     "text": "رسالتك بثقة أكبر",
+     "font": "kufi",
+     "size": 46,
+     "x": 540,
+     "y": 345,
+     "t": 15.3,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900
+    },
+    {
+     "type": "text",
+     "text": "يوم التسليم",
+     "font": "kufi",
+     "size": 72,
+     "x": 515,
+     "y": 445,
+     "t": 15.45,
+     "anim": "slam",
+     "dur": 0.26,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "ring"
+    },
+    {
+     "type": "text",
+     "text": "ثم عالج كل سبب",
+     "font": "kufi",
+     "size": 46,
+     "x": 540,
+     "y": 345,
+     "t": 6.95,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 10.8
+    },
+    {
+     "type": "text",
+     "text": "وثّق وأعد الصياغة",
+     "font": "kufi",
+     "size": 72,
+     "x": 515,
+     "y": 445,
+     "t": 7.1,
+     "anim": "slam",
+     "dur": 0.26,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "ring",
+     "out": 10.8
+    },
+    {
+     "type": "text",
+     "text": "وقبل التسليم..",
+     "font": "kufi",
+     "size": 46,
+     "x": 540,
+     "y": 345,
+     "t": 11.15,
+     "anim": "up",
+     "dur": 0.35,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "out": 14.7
+    },
+    {
+     "type": "text",
+     "text": "اللغة والتنسيق",
+     "font": "kufi",
+     "size": 72,
+     "x": 515,
+     "y": 445,
+     "t": 11.3,
+     "anim": "slam",
+     "dur": 0.26,
+     "color": "#FFFFFF",
+     "shadow": true,
+     "wght": 900,
+     "gradient": "warm",
+     "out": 14.7
+    }
+   ]
+  }
+ ],
+ "caption": "🔍 ماذا يرى Turnitin تحت صفحات رسالتك؟\n\nتقرير التشابه لا يتهمك بالسرقة، بل يلوّن كل جملة تشبه مصدراً آخر. المهم أن تعرف سبب التشابه قبل أن تعالجه:\n✅ نص حرفي بلا علامتي تنصيص: ضعه «بين علامتي تنصيص» مع التوثيق.\n✅ فكرة منقولة بلا توثيق: أضف (المؤلف، السنة) في المتن، والمرجع في القائمة.\n✅ صياغة قريبة جداً من الأصل: افهم الفكرة ثم اكتبها بأسلوبك، فتبديل الكلمات بمرادفاتها لا يكفي.\n\n💡 وقبل التسليم، لمسة أخيرة: تدقيق لغوي وإملائي، وعلامات ترقيم في مكانها، وعناوين وهوامش وفق دليل جامعتك.\n\nفي المنهجية نراجع معك تقرير التشابه واللغة والتنسيق قبل التسليم، فزوروا موقعنا أو راسلونا على واتساب 🤝\n\n📞 للتواصل والاستفسار:\n📱 رقم الهاتف: 00962778707204\n💬 تواصل معنا مباشرة عبر واتساب: wa.me/962778707204\n🌐 زوروا موقعنا: almanhajiya.com\n\n#المنهجية #Turnitin #الاقتباس_والتوثيق #التدقيق_اللغوي #الأمانة_العلمية #البحث_العلمي #نصائح_للباحثين"
+}
