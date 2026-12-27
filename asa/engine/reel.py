@@ -2234,6 +2234,55 @@ def sprite_echopair(e):
     return _finish(img)
 
 
+def sprite_narrowplate(e):
+    """One tier of the narrowing funnel: a trapezoid plate that tapers downward, with its
+    stage label inside and a small counter disc at the leading (right) edge. Stack several
+    with decreasing `w` and pair them with `wipe` or `settle` so the funnel closes in."""
+    w, h = e.get("w", 820), e.get("h", 120)
+    taper = e.get("taper", 52)
+    img, m = canvas(w, h)
+    pts = [(m, m), (m + w * SS, m),
+           (m + (w - taper) * SS, m + h * SS), (m + taper * SS, m + h * SS)]
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    drop_shadow(img, mask, alpha=0.34, blur=12, dy=8)
+    tone = e.get("tone", "dark")
+    if tone == "gold":
+        fill_mask(img, mask, None, GOLD, 40)
+        label, note, disc_fill, disc_fg = rgb(C["deep"]), rgb(C["gold_dk"]), C["deep"], C["gold_lt"]
+    elif tone == "light":
+        fill_mask(img, mask, C["ivory"])
+        label, note, disc_fill, disc_fg = rgb(C["forest"]), rgb(C["muted"]), None, C["deep"]
+    else:
+        fill_mask(img, mask, (255, 255, 255, 30))
+        label, note, disc_fill, disc_fg = rgb(C["ivory"]), rgb(C["mint"]), None, C["deep"]
+    ol = Image.new("L", img.size, 0)
+    ImageDraw.Draw(ol).polygon(pts, outline=255, width=int(2.4 * SS))
+    fill_mask(img, ol, None, GOLD, 30)
+    d = ImageDraw.Draw(img)
+    tx = m + w / 2 * SS
+    if e.get("n"):
+        cx, cy = m + (w - 58) * SS, m + h / 2 * SS
+        disc = Image.new("L", img.size, 0)
+        ImageDraw.Draw(disc).ellipse([cx - 27 * SS, cy - 27 * SS, cx + 27 * SS, cy + 27 * SS], fill=255)
+        if disc_fill:
+            fill_mask(img, disc, disc_fill)
+        else:
+            fill_mask(img, disc, None, GOLD, 45)
+        d.text((cx, cy + 1 * SS), str(e["n"]), font=font("cairo", 29, 900),
+               fill=rgb(disc_fg), anchor="mm")
+        tx = m + (w - 58) / 2 * SS
+    if e.get("note"):
+        d.text((tx, m + (h / 2 - 21) * SS), e["text"], font=font("cairo", e.get("size", 36), 900),
+               fill=label, anchor="mm", **_kw(e["text"]))
+        d.text((tx, m + (h / 2 + 27) * SS), e["note"], font=font("cairo", e.get("notesize", 25), 700),
+               fill=note, anchor="mm", **_kw(e["note"]))
+    else:
+        d.text((tx, m + h / 2 * SS), e["text"], font=font("cairo", e.get("size", 36), 900),
+               fill=label, anchor="mm", **_kw(e["text"]))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2262,7 +2311,7 @@ SPRITES = {
     "strandcol": sprite_strandcol, "cordpill": sprite_cordpill,
     "titlesplit": sprite_titlesplit,
     "searchbar": sprite_searchbar, "kwchips": sprite_kwchips,
-    "echopair": sprite_echopair,
+    "echopair": sprite_echopair, "narrowplate": sprite_narrowplate,
 }
 
 
