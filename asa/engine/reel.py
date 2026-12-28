@@ -2283,6 +2283,98 @@ def sprite_narrowplate(e):
     return _finish(img)
 
 
+# ------------------------------------------------------------------ day-sprite 28 Dec
+def sprite_confound(e):
+    """The lurking (confounding) variable drawn as a diagram: the independent on the right
+    and the dependent on the left joined by a solid gold arrow, with a dashed box above
+    them sending a dashed arrow down to each -- the third variable that may explain both.
+    Pair the dashed box with `settle` on a later beat so the explanation lands last."""
+    w, h = e.get("w", 900), e.get("h", 430)
+    tone = e.get("tone", "light")
+    img, m = canvas(w, h)
+    d = ImageDraw.Draw(img)
+    box_w, box_h, r = e.get("bw", 318), e.get("bh", 104), 20
+    bot_y = m + (h - box_h - (48 if e.get("note") else 8)) * SS
+    right_x = m + (w - box_w - 10) * SS
+    left_x = m + 10 * SS
+    if tone == "light":
+        bfill, bline, btext = C["ivory"], C["forest"], C["deep"]
+        hline, htext = C["gold_dk"], C["gold_dk"]
+        note_c = C["muted"]
+    else:
+        bfill, bline, btext = None, C["gold_lt"], C["ivory"]
+        hline, htext = C["gold_lt"], C["gold_lt"]
+        note_c = C["mint"]
+
+    def box(x0, y0, label, size, dashed=False, outline=None, fill=None):
+        mask = Image.new("L", img.size, 0)
+        md = ImageDraw.Draw(mask)
+        md.rounded_rectangle([x0, y0, x0 + box_w * SS, y0 + box_h * SS], radius=r * SS, fill=255)
+        if not dashed:
+            drop_shadow(img, mask, alpha=0.30, blur=11, dy=7)
+            if fill:
+                fill_mask(img, mask, fill)
+            else:
+                fill_mask(img, mask, (255, 255, 255, 34))
+            ol = Image.new("L", img.size, 0)
+            ImageDraw.Draw(ol).rounded_rectangle([x0, y0, x0 + box_w * SS, y0 + box_h * SS],
+                                                 radius=r * SS, outline=255, width=int(2.6 * SS))
+            fill_mask(img, ol, outline or bline)
+        else:
+            dash(x0, y0, x0 + box_w * SS, y0, outline or hline)
+            dash(x0, y0 + box_h * SS, x0 + box_w * SS, y0 + box_h * SS, outline or hline)
+            dash(x0, y0, x0, y0 + box_h * SS, outline or hline)
+            dash(x0 + box_w * SS, y0, x0 + box_w * SS, y0 + box_h * SS, outline or hline)
+        d.text((x0 + box_w / 2 * SS, y0 + box_h / 2 * SS), label,
+               font=font("cairo", size, 900), fill=rgb(htext if dashed else btext),
+               anchor="mm", **_kw(label))
+
+    def dash(x0, y0, x1, y1, col, seg=15, gap=11, width=2.6):
+        ln = math.hypot(x1 - x0, y1 - y0)
+        if ln < 1:
+            return
+        ux, uy = (x1 - x0) / ln, (y1 - y0) / ln
+        s = 0.0
+        while s < ln:
+            t_end = min(s + seg * SS, ln)
+            d.line([x0 + ux * s, y0 + uy * s, x0 + ux * t_end, y0 + uy * t_end],
+                   fill=rgb(col), width=int(width * SS))
+            s = t_end + gap * SS
+
+    def head(x, y, ux, uy, col, size=15):
+        px, py = -uy, ux
+        d.polygon([(x, y),
+                   (x - ux * size * SS + px * size * 0.6 * SS, y - uy * size * SS + py * size * 0.6 * SS),
+                   (x - ux * size * SS - px * size * 0.6 * SS, y - uy * size * SS - py * size * 0.6 * SS)],
+                  fill=rgb(col))
+
+    # the solid relationship, right to left
+    ay = bot_y + box_h / 2 * SS
+    d.line([right_x - 14 * SS, ay, left_x + box_w * SS + 22 * SS, ay], fill=rgb(hline), width=int(5 * SS))
+    head(left_x + box_w * SS + 12 * SS, ay, -1, 0, hline, 17)
+
+    box(right_x, bot_y, e.get("cause", "س"), e.get("size", 34), fill=bfill)
+    box(left_x, bot_y, e.get("effect", "ص"), e.get("size", 34), fill=bfill)
+
+    # the hidden third variable above, with dashed arrows down to both
+    top_x = m + (w - box_w) / 2 * SS
+    top_y = m + 6 * SS
+    if e.get("hidden"):
+        box(top_x, top_y, e["hidden"], e.get("hsize", e.get("size", 34)), dashed=True)
+        for tx, sgn in ((right_x + box_w / 2 * SS, 1), (left_x + box_w / 2 * SS, -1)):
+            sx = top_x + box_w / 2 * SS + sgn * box_w * 0.30 * SS
+            sy = top_y + box_h * SS
+            ex, ey = tx, bot_y - 16 * SS
+            ln = math.hypot(ex - sx, ey - sy)
+            dash(sx, sy, ex - (ex - sx) / ln * 20 * SS, ey - (ey - sy) / ln * 20 * SS, hline)
+            head(ex, ey, (ex - sx) / ln, (ey - sy) / ln, hline, 16)
+    if e.get("note"):
+        d.text((m + w / 2 * SS, bot_y + box_h * SS + 30 * SS), e["note"],
+               font=font("cairo", e.get("notesize", 24), 700), fill=rgb(note_c), anchor="mm",
+               **_kw(e["note"]))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2312,6 +2404,7 @@ SPRITES = {
     "titlesplit": sprite_titlesplit,
     "searchbar": sprite_searchbar, "kwchips": sprite_kwchips,
     "echopair": sprite_echopair, "narrowplate": sprite_narrowplate,
+    "confound": sprite_confound,
 }
 
 

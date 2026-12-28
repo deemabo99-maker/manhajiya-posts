@@ -62,7 +62,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              "searchbar", "kwchips",
              # batch-10: the peeled page stack (every page carries text) and the block tower --
              # each declared box holds all of its text
-             "peel", "stack"}
+             "peel", "stack",
+             # asa daily 28 Dec 2026: the confounding-variable diagram -- all three boxes are read
+             "confound"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 
