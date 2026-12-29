@@ -2375,6 +2375,86 @@ def sprite_confound(e):
     return _finish(img)
 
 
+def sprite_pgauge(e):
+    """The significance gauge: a horizontal track read right-to-left from 0 upward, a gold
+    dashed threshold at 0.05 splitting it into a 'significant' zone on the right and a
+    'not significant' zone on the left, and a disc marker sitting at the observed value.
+    Give `p` and `thresh` as fractions of the track (0-1) and pair the marker with `settle`
+    so the reading lands after the track is drawn."""
+    w, h = e.get("w", 900), e.get("h", 360)
+    tone = e.get("tone", "light")
+    img, m = canvas(w, h)
+    d = ImageDraw.Draw(img)
+    pad = e.get("pad", 60)
+    track_h = e.get("track", 26)
+    ty = m + e.get("ty", 150) * SS
+    x_right = m + (w - pad) * SS
+    x_left = m + pad * SS
+    tw = x_right - x_left
+
+    if tone == "light":
+        zone_ok, zone_no = C["jade"], C["sand"]
+        line_c, lab_c, note_c = C["gold_dk"], C["deep"], C["muted"]
+        disc_fill, disc_text, disc_ring = C["ivory"], C["deep"], C["forest"]
+    else:
+        zone_ok, zone_no = C["jade"], C["forest"]
+        line_c, lab_c, note_c = C["gold_lt"], C["ivory"], C["mint"]
+        disc_fill, disc_text, disc_ring = C["ivory"], C["deep"], C["gold_lt"]
+
+    def xv(v):
+        return x_right - clamp(v) * tw
+
+    thr = clamp(e.get("thresh", 0.22))
+    x_thr = xv(thr)
+
+    # the track: the significant side on the right, the rest on the left
+    for x0, x1, col in ((x_thr, x_right, zone_ok), (x_left, x_thr, zone_no)):
+        mask = Image.new("L", img.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([x0, ty, x1, ty + track_h * SS],
+                                              radius=track_h / 2 * SS, fill=255)
+        drop_shadow(img, mask, alpha=0.22, blur=9, dy=5)
+        fill_mask(img, mask, col)
+
+    # the threshold, dashed, with its label above
+    s = ty - 54 * SS
+    while s < ty + (track_h + 54) * SS:
+        d.line([x_thr, s, x_thr, min(s + 13 * SS, ty + (track_h + 54) * SS)],
+               fill=rgb(line_c), width=int(4 * SS))
+        s += 24 * SS
+    tl = e.get("threshlabel", "حدّ الدلالة ٠٫٠٥")
+    d.text((x_thr, ty - 82 * SS), tl, font=font("cairo", e.get("tsize", 25), 900),
+           fill=rgb(line_c), anchor="mm", **_kw(tl))
+
+    # the two zone names, under their own halves
+    for txt, cx in ((e.get("ok", "دالّة"), (x_thr + x_right) / 2),
+                    (e.get("no", "غير دالّة"), (x_left + x_thr) / 2)):
+        d.text((cx, ty + (track_h + 46) * SS), txt, font=font("cairo", e.get("zsize", 27), 800),
+               fill=rgb(lab_c), anchor="mm", **_kw(txt))
+
+    # the observed reading, a disc on the track
+    if e.get("p") is not None:
+        px = xv(clamp(e["p"]))
+        r = e.get("r", 50) * SS
+        cy = ty + track_h / 2 * SS
+        mask = Image.new("L", img.size, 0)
+        ImageDraw.Draw(mask).ellipse([px - r, cy - r, px + r, cy + r], fill=255)
+        drop_shadow(img, mask, alpha=0.34, blur=13, dy=8)
+        fill_mask(img, mask, disc_fill)
+        ring = Image.new("L", img.size, 0)
+        ImageDraw.Draw(ring).ellipse([px - r, cy - r, px + r, cy + r],
+                                     outline=255, width=int(3.4 * SS))
+        fill_mask(img, ring, disc_ring)
+        pl = e.get("plabel", "p = 0.08")
+        d.text((px, cy), pl, font=font("latin", e.get("psize", 27), 900),
+               fill=rgb(disc_text), anchor="mm")
+
+    if e.get("note"):
+        d.text((m + w / 2 * SS, m + (h - 26) * SS), e["note"],
+               font=font("cairo", e.get("notesize", 24), 700), fill=rgb(note_c),
+               anchor="mm", **_kw(e["note"]))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2397,6 +2477,7 @@ SPRITES = {
     "critrow": sprite_critrow, "forkboard": sprite_forkboard,
     "testplate": sprite_testplate, "shelfrow": sprite_shelfrow,
     "cutmap": sprite_cutmap, "journalslot": sprite_journalslot,
+    "pgauge": sprite_pgauge,
     "knotball": sprite_knotball, "sieve": sprite_sieve, "qplate": sprite_qplate,
     "casecard": sprite_casecard, "whycard": sprite_whycard,
     "baitmail": sprite_baitmail, "redflag": sprite_redflag,
