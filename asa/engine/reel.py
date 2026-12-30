@@ -2455,6 +2455,116 @@ def sprite_pgauge(e):
     return _finish(img)
 
 
+
+def sprite_errmatrix(e):
+    """The decision matrix: truth in the population across the top (two columns, read
+    right-to-left) against the statistical decision down the right edge (two rows), and
+    four cells — two correct decisions on one diagonal, the Type I and Type II errors on
+    the other. Pass `cells` as four dicts (`tag`, `label`, `kind`: ok / err) in reading
+    order: top-right, top-left, bottom-right, bottom-left."""
+    w, h = e.get("w", 940), e.get("h", 620)
+    tone = e.get("tone", "light")
+    img, m = canvas(w, h)
+    d = ImageDraw.Draw(img)
+    pad = e.get("pad", 8)
+    head = e.get("head", 92)      # the column-header band
+    side = e.get("side", 150)     # the row-header column, on the right (RTL)
+    gap = e.get("gap", 14)
+
+    if tone == "light":
+        head_c, head_tx = C["deep"], C["gold_lt"]
+        side_c, side_tx = C["forest"], C["mint"]
+        ok_c, ok_tx, ok_tag = C["jade"], C["ivory"], C["gold_lt"]
+        er_c, er_tx, er_tag = C["red"], C["ivory"], C["red_lt"]
+        note_c = C["muted"]
+    else:
+        head_c, head_tx = C["gold_dk"], C["ivory"]
+        side_c, side_tx = C["deep"], C["gold_lt"]
+        ok_c, ok_tx, ok_tag = C["forest"], C["mint"], C["gold_lt"]
+        er_c, er_tx, er_tag = C["red"], C["ivory"], C["red_lt"]
+        note_c = C["mint"]
+
+    x0 = m + pad * SS
+    x1 = m + (w - pad) * SS
+    y0 = m + pad * SS
+    note_room = 70 * SS if e.get("note") else 0
+    y1 = m + (h - pad) * SS - note_room
+    xs = x1 - side * SS                 # the row headers sit between xs and x1
+    cell_w = (xs - x0 - gap * SS) / 2
+    cell_h = (y1 - y0 - head * SS - gap * SS * 2) / 2
+    r = e.get("radius", 16) * SS
+
+    def plate(bx0, by0, bx1, by1, col, shadow=True):
+        mask = Image.new("L", img.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([bx0, by0, bx1, by1], radius=r, fill=255)
+        if shadow:
+            drop_shadow(img, mask, alpha=0.26, blur=11, dy=6)
+        fill_mask(img, mask, col)
+
+    # column headers — the truth in the population
+    cols = e.get("cols", ["الفرضية الصفرية صحيحة", "الفرضية الصفرية خاطئة"])
+    for i, txt in enumerate(cols[:2]):
+        cx0 = x0 + (1 - i) * (cell_w + gap * SS)
+        plate(cx0, y0, cx0 + cell_w, y0 + head * SS, head_c)
+        d.text((cx0 + cell_w / 2, y0 + head / 2 * SS), txt,
+               font=font("cairo", e.get("colsize", 26), 900), fill=rgb(head_tx),
+               anchor="mm", **_kw(txt))
+
+    # the corner caption, above the row headers
+    corner = e.get("corner", "الحقيقة في المجتمع")
+    if corner:
+        cwords = corner.split(" ")
+        half = (len(cwords) + 1) // 2
+        clines = [" ".join(cwords[:half]), " ".join(cwords[half:])] if len(cwords) > 1 else [corner]
+        clines = [ln for ln in clines if ln]
+        cf = font("cairo", e.get("cornersize", 19), 800)
+        for k, ln in enumerate(clines):
+            d.text((xs + side / 2 * SS,
+                    y0 + head / 2 * SS + (k - (len(clines) - 1) / 2) * 28 * SS),
+                   ln, font=cf, fill=rgb(note_c), anchor="mm", **_kw(ln))
+
+    # row headers — the decision taken, down the right edge
+    rows = e.get("rows", ["رفضنا الصفرية", "لم نرفض الصفرية"])
+    for j, txt in enumerate(rows[:2]):
+        ry0 = y0 + head * SS + gap * SS + j * (cell_h + gap * SS)
+        plate(xs, ry0, x1, ry0 + cell_h, side_c)
+        words = txt.split(" ")
+        lines = [" ".join(words[:1]), " ".join(words[1:])] if len(words) > 1 else [txt]
+        fs = e.get("rowsize", 25)
+        for k, ln in enumerate(lines):
+            d.text((xs + side / 2 * SS, ry0 + cell_h / 2 + (k - (len(lines) - 1) / 2) * 38 * SS),
+                   ln, font=font("cairo", fs, 900), fill=rgb(side_tx), anchor="mm", **_kw(ln))
+
+    # the four cells
+    cells = e.get("cells", [])
+    for n, cell in enumerate(cells[:4]):
+        j, i = divmod(n, 2)
+        cx0 = x0 + (1 - i) * (cell_w + gap * SS)
+        cy0 = y0 + head * SS + gap * SS + j * (cell_h + gap * SS)
+        err = cell.get("kind") == "err"
+        plate(cx0, cy0, cx0 + cell_w, cy0 + cell_h, er_c if err else ok_c)
+        tag = cell.get("tag", "")
+        lab = cell.get("label", "")
+        cxm = cx0 + cell_w / 2
+        if tag:
+            d.text((cxm, cy0 + cell_h * 0.34), tag,
+                   font=font("cairo", e.get("tagsize", 30), 900),
+                   fill=rgb(er_tag if err else ok_tag), anchor="mm", **_kw(tag))
+            d.text((cxm, cy0 + cell_h * 0.66), lab,
+                   font=font("cairo", e.get("labsize", 24), 700),
+                   fill=rgb(er_tx if err else ok_tx), anchor="mm", **_kw(lab))
+        else:
+            d.text((cxm, cy0 + cell_h / 2), lab,
+                   font=font("cairo", e.get("labsize", 26), 800),
+                   fill=rgb(er_tx if err else ok_tx), anchor="mm", **_kw(lab))
+
+    if e.get("note"):
+        d.text((m + w / 2 * SS, m + (h - 24) * SS), e["note"],
+               font=font("cairo", e.get("notesize", 25), 700), fill=rgb(note_c),
+               anchor="mm", **_kw(e["note"]))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2486,6 +2596,7 @@ SPRITES = {
     "searchbar": sprite_searchbar, "kwchips": sprite_kwchips,
     "echopair": sprite_echopair, "narrowplate": sprite_narrowplate,
     "confound": sprite_confound,
+    "errmatrix": sprite_errmatrix,
 }
 
 
