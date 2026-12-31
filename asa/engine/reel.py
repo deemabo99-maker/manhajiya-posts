@@ -2565,6 +2565,68 @@ def sprite_errmatrix(e):
     return _finish(img)
 
 
+
+def sprite_revlane(e):
+    """Two correction routes side by side: each lane starts from a labelled pill on the
+    right and runs left through its milestones, the short route above the long one.
+    New for 31 Dec 2026 (post-viva corrections)."""
+    lanes = e["lanes"]
+    w, h = e.get("w", 950), e.get("h", 150 * len(lanes) + 60)
+    tone = e.get("tone", "light")
+    if tone == "dark":
+        img, m = rrect(w, h, 22, fill="#0A2619", outline=C["gold_dk"], ow=2)
+        txt_main, txt_sub, track = C["mint"], C["gold_lt"], C["gold_dk"]
+    else:
+        img, m = rrect(w, h, 22, fill="#FFFFFF", outline=C["sand"], ow=2)
+        txt_main, txt_sub, track = C["deep"], C["muted"], C["sand"]
+    d = ImageDraw.Draw(img)
+    laneh = (h - 60) / len(lanes)
+    for i, ln in enumerate(lanes):
+        cy = m + (34 + laneh * (i + 0.5)) * SS
+        label = ln["label"]
+        heavy = ln.get("weight", "light") == "heavy"
+        fl = rfit(label, 230, 27, 900)
+        l, t, r, b = fl.getbbox(label, **_kw(label))
+        pw = (r - l) + 46 * SS
+        px = m + (w - 30) * SS - pw / 2
+        pill = Image.new("L", img.size, 0)
+        ImageDraw.Draw(pill).rounded_rectangle(
+            [px - pw / 2, cy - 30 * SS, px + pw / 2, cy + 30 * SS], radius=30 * SS, fill=255)
+        if heavy:
+            fill_mask(img, pill, C["emerald"])
+            d.rounded_rectangle([px - pw / 2, cy - 30 * SS, px + pw / 2, cy + 30 * SS],
+                                radius=30 * SS, outline=rgb(C["gold"]), width=int(2 * SS))
+            pill_fg = C["gold_lt"]
+        else:
+            fill_mask(img, pill, None, GOLD, 40)
+            pill_fg = C["deep"]
+        d.text((px, cy), label, font=fl, fill=rgb(pill_fg), anchor="mm", **_kw(label))
+        # the track running leftwards, with one dot per milestone
+        x1 = px - pw / 2 - 26 * SS
+        x0 = m + 40 * SS
+        d.rounded_rectangle([x0, cy - 4 * SS, x1, cy + 4 * SS], radius=4 * SS, fill=rgb(track))
+        stops = ln["stops"]
+        n = len(stops)
+        for k, st in enumerate(stops):
+            sx = x1 - (k + 0.5) * (x1 - x0) / n
+            rd = 15 * SS
+            if heavy:
+                d.ellipse([sx - rd, cy - rd, sx + rd, cy + rd], fill=rgb(C["emerald"]),
+                          outline=rgb(C["gold"]), width=int(3 * SS))
+            else:
+                knob = Image.new("L", img.size, 0)
+                ImageDraw.Draw(knob).ellipse([sx - rd, cy - rd, sx + rd, cy + rd], fill=255)
+                fill_mask(img, knob, None, GOLD, 60)
+            cap = st
+            fc = rfit(cap, (x1 - x0) / SS / n - 14, 21, 800)
+            d.text((sx, cy + 36 * SS), cap, font=fc, fill=rgb(txt_main if heavy else txt_sub),
+                   anchor="mm", **_kw(cap))
+        note = ln.get("note", "")
+        if note:
+            d.text((x1, cy - 40 * SS), note, font=rfit(note, (x1 - x0) / SS - 20, 22, 700),
+                   fill=rgb(txt_sub), anchor="rm", **_kw(note))
+    return _finish(img)
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2597,6 +2659,7 @@ SPRITES = {
     "echopair": sprite_echopair, "narrowplate": sprite_narrowplate,
     "confound": sprite_confound,
     "errmatrix": sprite_errmatrix,
+    "revlane": sprite_revlane,
 }
 
 
