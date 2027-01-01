@@ -2627,6 +2627,90 @@ def sprite_revlane(e):
                    fill=rgb(txt_sub), anchor="rm", **_kw(note))
     return _finish(img)
 
+def _girih_pts(cx, cy, r, inner=0.76, rot=0.0):
+    """The eight-point star (girih) as a 16-vertex polygon, in supersampled units."""
+    pts = []
+    for k in range(16):
+        q = r if k % 2 == 0 else r * inner
+        a = math.radians(k * 22.5 + rot)
+        pts.append((cx + q * math.cos(a), cy + q * math.sin(a)))
+    return pts
+
+
+def sprite_mashrabiya(e):
+    """A pierced mashrabiya panel: a girih lattice of eight-point stars on a wooden ground,
+    with empty seats where `girihcell` elements land on top of it (1 Jan 2027)."""
+    w, h = e.get("w", 940), e.get("h", 680)
+    cols, rows = e.get("cols", 4), e.get("rows", 2)
+    tone = e.get("tone", "light")
+    if tone == "dark":
+        ground, strut, seat = [C["deep"], C["night"]], C["gold_dk"], C["night"]
+    else:
+        ground, strut, seat = [C["sand"], C["cream"]], C["gold_dk"], C["cream"]
+    img, m = rrect(w, h, 34, gradient=ground, angle=120, outline=GOLD, ow=4)
+    d = ImageDraw.Draw(img)
+    cw, ch = w / cols, h / rows
+    r = min(cw, ch) * 0.40
+    lat = Image.new("L", img.size, 0)
+    dl = ImageDraw.Draw(lat)
+    # the lattice: a star per seat, and half-stars offset between them, drawn as thin struts
+    for ry in range(rows):
+        for cx_i in range(cols):
+            x = m + (cx_i + 0.5) * cw * SS
+            y = m + (ry + 0.5) * ch * SS
+            dl.line(_girih_pts(x, y, r * SS) + [_girih_pts(x, y, r * SS)[0]], fill=255, width=int(3 * SS))
+            dl.line(_girih_pts(x, y, r * 0.58 * SS, rot=22.5)
+                    + [_girih_pts(x, y, r * 0.58 * SS, rot=22.5)[0]], fill=255, width=int(2 * SS))
+            for k in range(8):
+                a = math.radians(k * 45 + 22.5)
+                dl.line([(x + r * 0.9 * SS * math.cos(a), y + r * 0.9 * SS * math.sin(a)),
+                         (x + r * 1.55 * SS * math.cos(a), y + r * 1.55 * SS * math.sin(a))],
+                        fill=255, width=int(2 * SS))
+    fill_mask(img, lat, None, GOLD_SOFT, 45)
+    # the seats read as shadowed recesses, so an opened star later reads as light coming through
+    for ry in range(rows):
+        for cx_i in range(cols):
+            x = m + (cx_i + 0.5) * cw * SS
+            y = m + (ry + 0.5) * ch * SS
+            sm = Image.new("L", img.size, 0)
+            ImageDraw.Draw(sm).polygon(_girih_pts(x, y, r * 0.66 * SS), fill=255)
+            fill_mask(img, sm, seat)
+    if e.get("caption"):
+        d.text((m + w / 2 * SS, m + h * SS - 26 * SS), e["caption"], font=font("cairo", 26, 700),
+               fill=rgb(C["muted"] if tone == "light" else C["sand"]), anchor="mm", **_kw(e["caption"]))
+    return _finish(img)
+
+
+def sprite_girihcell(e):
+    """One star of the mashrabiya, opened: light behind it and a skill named inside.
+    `lit` keeps it gold — the single skill that stays chosen for the year."""
+    r = e.get("r", 96)
+    img, m = canvas(2 * r, 2 * r, 26)
+    cx = cy = m + r * SS
+    star = Image.new("L", img.size, 0)
+    ImageDraw.Draw(star).polygon(_girih_pts(cx, cy, r * SS), fill=255)
+    if e.get("lit"):
+        halo = star.filter(ImageFilter.GaussianBlur(20 * SS)).point(lambda v: int(v * 0.85))
+        layer = Image.new("RGBA", img.size, rgb(C["gold_lt"])[:3] + (0,))
+        layer.putalpha(halo)
+        img.alpha_composite(layer)
+        fill_mask(img, star, None, GOLD, 45)
+        label_col, ring_col = C["deep"], C["ivory"]
+    else:
+        fill_mask(img, star, None, [C["forest"], C["emerald"], C["deep"]], 120)
+        label_col, ring_col = C["ivory"], C["gold_lt"]
+    ring = Image.new("L", img.size, 0)
+    ImageDraw.Draw(ring).polygon(_girih_pts(cx, cy, r * SS), outline=255, width=int(4 * SS))
+    fill_mask(img, ring, ring_col)
+    txt = e.get("text", "")
+    size = e.get("size", 27)
+    while size > 15 and font("cairo", size, 800).getlength(txt) > r * SS * 1.34:
+        size -= 1
+    ImageDraw.Draw(img).text((cx, cy + 2 * SS), txt, font=font("cairo", size, 800),
+                             fill=rgb(label_col), anchor="mm", **_kw(txt))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2660,6 +2744,7 @@ SPRITES = {
     "confound": sprite_confound,
     "errmatrix": sprite_errmatrix,
     "revlane": sprite_revlane,
+    "mashrabiya": sprite_mashrabiya, "girihcell": sprite_girihcell,
 }
 
 
