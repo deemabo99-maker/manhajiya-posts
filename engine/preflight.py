@@ -64,7 +64,9 @@ BOX_TYPES = {"phone", "proof", "snap",
              # each declared box holds all of its text
              "peel", "stack",
              # asa daily 28 Dec 2026: the confounding-variable diagram -- all three boxes are read
-             "confound"}
+             "confound",
+             # asa daily 2 Jan 2027: the Variable View row card -- chip, label and example are read whole
+             "varcard"}
 TEXT_TYPES = {"text", "whatsapp", "pill", "check", "step", "chapter", "bar", "scale5",
               "counter", "badge", "seal", "stamp", "quote", "note", "emblem", "logo"}
 

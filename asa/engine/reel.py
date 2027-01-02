@@ -211,7 +211,8 @@ def sprite_doc(e):
 
 def sprite_stamp(e):
     text = e["text"]
-    col = C["red"] if e.get("color", "red") == "red" else C["jade"]
+    # "gold" added 2 Jan 2027: jade ink disappears on the night ground
+    col = {"red": C["red"], "jade": C["jade"], "gold": C["gold_lt"]}.get(e.get("color", "red"), C["jade"])
     f = font("messiri", e.get("size", 56), 700)
     l, t, r, b = f.getbbox(text, **_kw(text))
     tw = (r - l) / SS
@@ -2711,6 +2712,39 @@ def sprite_girihcell(e):
     return _finish(img)
 
 
+def sprite_varcard(e):
+    """One row of the SPSS Variable View, laid out as a workshop card (2 Jan 2027):
+    a gold chip on the right carrying the column's Latin name, the Arabic meaning beside
+    it, and a worked example underneath. `light` for the ivory scenes."""
+    w, h = e.get("w", 840), e.get("h", 140)
+    if e.get("light"):
+        img, m = rrect(w, h, 26, fill="#FFFFFF", outline=C["gold"], ow=2)
+        label, note = rgb(C["ink"]), rgb(C["muted"])
+    else:
+        img, m = rrect(w, h, 26, fill=(255, 255, 255, 30), outline=C["gold"], ow=2, shadow=False)
+        label, note = rgb(C["ivory"]), rgb(C["mint"])
+    d = ImageDraw.Draw(img)
+    # the gold chip: the column as SPSS itself writes it, in Latin
+    key = e.get("key", "Name")
+    fk = font("latin", e.get("keysize", 34))
+    kw_ = (fk.getbbox(key)[2] - fk.getbbox(key)[0]) / SS
+    cw, chh = kw_ + 46, 62
+    cx1 = m + (w - 22) * SS
+    chip = Image.new("L", img.size, 0)
+    ImageDraw.Draw(chip).rounded_rectangle([cx1 - cw * SS, m + (h / 2 - chh / 2) * SS,
+                                            cx1, m + (h / 2 + chh / 2) * SS],
+                                           radius=16 * SS, fill=255)
+    fill_mask(img, chip, None, GOLD, 30)
+    d.text((cx1 - cw / 2 * SS, m + h / 2 * SS), key, font=fk, fill=rgb(C["deep"]), anchor="mm")
+    tx = cx1 - (cw + 26) * SS
+    d.text((tx, m + (h / 2 - 22) * SS), e["text"], font=font("cairo", e.get("size", 36), 800),
+           fill=label, anchor="rm", **_kw(e["text"]))
+    if e.get("note"):
+        d.text((tx, m + (h / 2 + 32) * SS), e["note"], font=font("cairo", e.get("notesize", 27), 600),
+               fill=note, anchor="rm", **_kw(e["note"]))
+    return _finish(img)
+
+
 SPRITES = {
     "text": sprite_text, "pill": sprite_pill, "whatsapp": sprite_whatsapp, "emblem": sprite_emblem,
     "doc": sprite_doc, "stamp": sprite_stamp, "note": sprite_note, "check": sprite_check_row,
@@ -2745,6 +2779,7 @@ SPRITES = {
     "errmatrix": sprite_errmatrix,
     "revlane": sprite_revlane,
     "mashrabiya": sprite_mashrabiya, "girihcell": sprite_girihcell,
+    "varcard": sprite_varcard,
 }
 
 
@@ -3225,6 +3260,9 @@ def render(spec_path, out_path):
            "-g", str(gop), "-keyint_min", str(gop), "-sc_threshold", "0", "-flags", "+cgop",
            "-r", str(FPS), "-fps_mode", "cfr", "-pix_fmt", "yuv420p",
            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+           # 2 Jan 2027: deliver at broadcast loudness with a true-peak ceiling, so the
+           # reel is not played back quiet next to everything else in the feed
+           "-af", "loudnorm=I={}:TP=-2.0:LRA=9,alimiter=limit=0.66:level=disabled".format(spec.get("loudness", -14.5)),
            "-c:a", "aac", "-profile:a", "aac_low", "-ar", "48000", "-ac", "2",
            "-b:a", spec.get("abitrate", "192k"),
            "-shortest", "-movflags", "+faststart", "-use_editlist", "0", out_path]

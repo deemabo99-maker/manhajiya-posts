@@ -1,0 +1,99 @@
+{
+  "title": "شاشة المتغيرات في SPSS",
+  "service": "تدريب عملي على SPSS خطوة بخطوة",
+  "mood": "insight",
+  "bpm": 96,
+  "music_seed": 102,
+  "grain": 2.0,
+  "vignette": 0.05,
+  "fadein": 0.2,
+  "cover_scene": 0,
+  "cover_t": 3.2,
+  "scenes": [
+    {
+      "bg": "night",
+      "dur": 4.2,
+      "shake": 3.1,
+      "motion": {"kind": "crane", "amount": 0.06},
+      "elements": [
+        {"type": "emblem", "width": 96, "x": 946, "y": 340, "t": 0.05, "anim": "fade", "dur": 0.6},
+        {"type": "text", "text": "أكاديمية العلماء العرب", "font": "cairo", "size": 34, "wght": 800, "x": 620, "y": 340, "t": 0.2, "anim": "fade", "color": "#EED9A0"},
+        {"type": "text", "text": "قبل أوّل رقمٍ في SPSS", "font": "cairo", "size": 80, "wght": 900, "x": 540, "y": 478, "t": 0.1, "anim": "pop", "gradient": "gold"},
+        {"type": "text", "text": "اضبط شاشة المتغيّرات", "font": "cairo", "size": 80, "wght": 900, "x": 540, "y": 588, "t": 0.55, "anim": "pop", "gradient": "gold"},
+        {"type": "text", "text": "أكثر أخطاء التحليل تبدأ قبل التحليل", "font": "cairo", "size": 36, "wght": 800, "x": 540, "y": 700, "t": 1.4, "anim": "wipe", "color": "#DCEBDF"},
+        {"type": "photo", "name": "stressed", "height": 800, "x": 540, "bottom": 1925, "t": 0.4, "anim": "rise", "dur": 0.95},
+        {"type": "stamp", "text": "عشر دقائق تكفي", "color": "gold", "size": 34, "rot": -7, "x": 300, "y": 1070, "t": 2.9, "anim": "slam", "dur": 0.45}
+      ]
+    },
+    {
+      "bg": "ivory",
+      "dur": 4.2,
+      "shake": null,
+      "motion": {"kind": "push", "amount": 0.055},
+      "elements": [
+        {"type": "emblem", "width": 96, "x": 946, "y": 340, "t": 0.05, "anim": "fade", "dur": 0.6},
+        {"type": "text", "text": "أكاديمية العلماء العرب", "font": "cairo", "size": 34, "wght": 800, "x": 620, "y": 340, "t": 0.2, "anim": "fade", "color": "#8C6A1F"},
+        {"type": "text", "text": "شاشتان.. وواحدة تُضبط أولاً", "font": "cairo", "size": 56, "wght": 900, "x": 540, "y": 462, "t": 0.1, "anim": "up", "color": "#0B2E1E"},
+        {"type": "datasheet", "w": 780, "h": 190, "cols": 5, "rows": 3, "x": 540, "y": 680, "t": 0.45, "anim": "zoom", "dur": 0.65},
+        {"type": "check", "text": "Data View: صفوفٌ وأرقام", "light": true, "w": 820, "size": 40, "x": 540, "y": 900, "t": 1.2, "anim": "wipe", "dur": 0.5},
+        {"type": "check", "text": "Variable View: تعريف كل عمود", "light": true, "w": 820, "size": 40, "x": 540, "y": 1055, "t": 2.0, "anim": "wipe", "dur": 0.5}
+      ]
+    },
+    {
+      "bg": "deep",
+      "dur": 4.4,
+      "shake": null,
+      "motion": {"kind": "crane", "amount": 0.05},
+      "elements": [
+        {"type": "emblem", "width": 96, "x": 946, "y": 340, "t": 0.05, "anim": "fade", "dur": 0.6},
+        {"type": "text", "text": "أكاديمية العلماء العرب", "font": "cairo", "size": 34, "wght": 800, "x": 620, "y": 340, "t": 0.2, "anim": "fade", "color": "#EED9A0"},
+        {"type": "text", "text": "أربعة أعمدة تستحقّ عنايةً خاصة", "font": "cairo", "size": 48, "wght": 900, "x": 540, "y": 452, "t": 0.1, "anim": "up", "color": "#EED9A0"},
+        {"type": "varcard", "key": "Name", "text": "اسمٌ قصير بلا مسافات", "note": "مثل Q1 وQ2", "size": 40, "notesize": 34, "w": 880, "h": 180, "x": 540, "y": 680, "t": 0.5, "anim": "wipe", "dur": 0.55},
+        {"type": "varcard", "key": "Label", "text": "نصّ الفقرة كاملاً", "note": "فيظهر في الجداول بدل الاسم", "size": 40, "notesize": 34, "w": 880, "h": 180, "x": 540, "y": 900, "t": 1.6, "anim": "wipe", "dur": 0.55}
+      ]
+    },
+    {
+      "bg": "deep",
+      "dur": 4.4,
+      "shake": null,
+      "motion": {"kind": "crane", "amount": 0.05},
+      "elements": [
+        {"type": "emblem", "width": 96, "x": 946, "y": 340, "t": 0.05, "anim": "fade", "dur": 0.6},
+        {"type": "text", "text": "أكاديمية العلماء العرب", "font": "cairo", "size": 34, "wght": 800, "x": 620, "y": 340, "t": 0.2, "anim": "fade", "color": "#EED9A0"},
+        {"type": "text", "text": "ويُكمّلها عمودان اثنان", "font": "cairo", "size": 48, "wght": 900, "x": 540, "y": 452, "t": 0.1, "anim": "up", "color": "#EED9A0"},
+        {"type": "varcard", "key": "Values", "text": "معنى كل رقم", "note": "1 = لا أوافق بشدة", "size": 40, "notesize": 34, "w": 880, "h": 180, "x": 540, "y": 680, "t": 0.4, "anim": "wipe", "dur": 0.55},
+        {"type": "varcard", "key": "Measure", "text": "مستوى القياس", "note": "اسمي أو رتبي أو كمي", "size": 40, "notesize": 34, "w": 880, "h": 180, "x": 540, "y": 900, "t": 1.5, "anim": "wipe", "dur": 0.55}
+      ]
+    },
+    {
+      "bg": "ivory",
+      "dur": 4.0,
+      "shake": null,
+      "motion": {"kind": "push", "amount": 0.05},
+      "elements": [
+        {"type": "emblem", "width": 96, "x": 946, "y": 340, "t": 0.05, "anim": "fade", "dur": 0.6},
+        {"type": "text", "text": "أكاديمية العلماء العرب", "font": "cairo", "size": 34, "wght": 800, "x": 620, "y": 340, "t": 0.2, "anim": "fade", "color": "#8C6A1F"},
+        {"type": "text", "text": "ومستوى القياس ليس حقلاً شكلياً", "font": "cairo", "size": 52, "wght": 900, "x": 540, "y": 462, "t": 0.1, "anim": "up", "color": "#0B2E1E"},
+        {"type": "text", "text": "عليه تُبنى الرسوم، ومنه يُعرف الاختبار المناسب", "font": "cairo", "size": 36, "wght": 700, "x": 540, "y": 556, "t": 0.6, "anim": "wipe", "color": "#5E6B62"},
+        {"type": "pill", "text": "اسمي", "font": "cairo", "size": 36, "wght": 800, "style": "gold", "x": 830, "y": 686, "t": 1.0, "anim": "pop", "dur": 0.4},
+        {"type": "pill", "text": "رتبي", "font": "cairo", "size": 36, "wght": 800, "style": "emerald", "x": 540, "y": 686, "t": 1.3, "anim": "pop", "dur": 0.4},
+        {"type": "pill", "text": "كمي", "font": "cairo", "size": 36, "wght": 800, "style": "gold", "x": 250, "y": 686, "t": 1.6, "anim": "pop", "dur": 0.4},
+        {"type": "varcard", "key": "Scale", "text": "الأرقام تُفتح افتراضياً على Scale", "note": "فالمتغيّرات المرمّزة تُضبط يدوياً", "size": 38, "notesize": 34, "light": true, "w": 880, "h": 180, "x": 540, "y": 930, "t": 2.1, "anim": "rise", "dur": 0.55}
+      ]
+    },
+    {
+      "bg": "night",
+      "dur": 3.2,
+      "shake": null,
+      "motion": {"kind": "crane", "amount": 0.055},
+      "elements": [
+        {"type": "emblem", "width": 96, "x": 946, "y": 340, "t": 0.05, "anim": "fade", "dur": 0.6},
+        {"type": "text", "text": "أكاديمية العلماء العرب", "font": "cairo", "size": 34, "wght": 800, "x": 620, "y": 340, "t": 0.2, "anim": "fade", "color": "#EED9A0"},
+        {"type": "text", "text": "عشر دقائق الآن.. تختصر ساعات", "font": "cairo", "size": 62, "wght": 900, "x": 540, "y": 486, "t": 0.1, "anim": "pop", "gradient": "gold"},
+        {"type": "text", "text": "والملفّ الذي يُعرَّف جيداً.. يُحلَّل بثقة", "font": "cairo", "size": 36, "wght": 700, "x": 540, "y": 588, "t": 0.6, "anim": "wipe", "color": "#DCEBDF"},
+        {"type": "photo", "name": "grad-man", "height": 800, "x": 540, "bottom": 1925, "t": 0.3, "anim": "rise", "dur": 0.9},
+        {"type": "pill", "text": "asa-academy.net", "font": "latin", "size": 36, "style": "gold", "x": 540, "y": 1140, "t": 1.4, "anim": "pop", "dur": 0.45}
+      ]
+    }
+  ]
+}
